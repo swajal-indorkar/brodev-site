@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 — Notion Study Desk · bro.dev UI Concept</title>
+  <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background-color: #FBFBFB;
+        background-image: none;
+        
+        color: #2F3033;
+        min-height: 100vh;
+        line-height: 1.45;
+      }
+      .mono { font-family: ui-monospace, SFMono-Regular, monospace; }
+      .muted-sm { font-size: 12px; color: #6B6F76; font-weight: 600; }
+      .masthead {
+        position: sticky; top: 0; z-index: 20;
+        background: rgba(251,251,251,0.94);
+        border-bottom: 1px solid #E6E6E2;
+        backdrop-filter: blur(10px);
+      }
+      .masthead-inner {
+        max-width: 1220px; margin: 0 auto; padding: 12px 24px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .brand-logo {
+        width: 38px; height: 38px; border-radius: 12px;
+        background: #2563EB; color: #FFFFFF;
+        display: grid; place-items: center; font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 800; font-size: 15px;
+        border: 1px solid #E6E6E2;
+      }
+      .brand-name { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 700; font-size: 18px; line-height: 1.05; }
+      .brand-handle { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; color: #6B6F76; }
+      .nav { display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 700; }
+      .nav a { color: #2F3033; text-decoration: none; opacity: 0.88; }
+      .count-pill {
+        background: #2563EB; color: #FFFFFF; font-size: 11px;
+        padding: 1px 6px; border-radius: 999px; margin-left: 3px;
+      }
+      .back-pill {
+        background: #F2F2EF; border: 1px solid #E6E6E2; padding: 5px 10px;
+        border-radius: 12px; font-size: 12px;
+      }
+      .search {
+        width: 220px; padding: 8px 12px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, monospace;
+        background: #FFFFFF; color: #2F3033; border: 1px solid #E6E6E2; border-radius: 12px;
+        outline: none;
+      }
+      .shell {
+        max-width: 1220px; margin: 0 auto; padding: 28px 24px 56px;
+        display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 26px; align-items: start;
+      }
+      .main-col { display: flex; flex-direction: column; gap: 28px; }
+      .paper-card {
+        background: #FFFFFF; border: 1px solid #E6E6E2; border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      }
+      .hero-card { padding: 28px 30px; }
+      .hero-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+      .tag {
+        font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 700;
+        padding: 4px 10px; border-radius: 12px; display: inline-block;
+      }
+      .accent-tag { background: #2563EB; color: #FFFFFF; }
+      .soft-tag { background: #F2F2EF; color: #2F3033; border: 1px solid #E6E6E2; }
+      .hero-title {
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 700; letter-spacing: -0.025em;
+        font-size: clamp(32px, 4vw, 48px); line-height: 1.06; margin-bottom: 12px;
+      }
+      .hero-title .hl { background: #EFF6FF; color: #2563EB; padding: 0 8px; border-radius: 4px; }
+      .hero-desc { font-size: 16px; color: #6B6F76; max-width: 600px; margin-bottom: 20px; }
+      .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 440px; }
+      .stat {
+        background: #F2F2EF; border: 1px solid #E6E6E2; border-radius: 12px;
+        padding: 12px 14px; display: flex; flex-direction: column;
+      }
+      .stat-val { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 22px; font-weight: 800; color: #2563EB; }
+      .stat-lbl { font-size: 11px; font-family: ui-monospace, SFMono-Regular, monospace; color: #6B6F76; }
+      .section { display: flex; flex-direction: column; gap: 14px; }
+      .sec-head {
+        display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px;
+        border-bottom: 1px solid #E6E6E2; padding-bottom: 8px;
+      }
+      .sec-head h2 { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
+      .subj-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .subj-card {
+        background: #FFFFFF; border: 1px solid #E6E6E2; border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04); padding: 16px 18px;
+      }
+      .subj-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+      .code { font-size: 11px; font-weight: 700; color: #2563EB; }
+      .pill-mini {
+        font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 700; padding: 2px 7px;
+        border-radius: 999px; background: #EFF6FF; color: #2563EB;
+      }
+      .pill-mini.soft { background: #F2F2EF; color: #6B6F76; }
+      .subj-name { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+      .subj-desc { font-size: 13px; color: #6B6F76; }
+      .filters { display: flex; gap: 6px; }
+      .fbtn {
+        font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; font-weight: 700; padding: 5px 11px;
+        border: 1px solid #E6E6E2; background: #FFFFFF; color: #2F3033; border-radius: 8px;
+      }
+      .fbtn.active { background: #2563EB; color: #FFFFFF; }
+      .pyq-card {
+        background: #FFFFFF; border: 1px solid #E6E6E2; border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04); padding: 16px 18px;
+      }
+      .pyq-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+      .pyq-q { font-size: 15px; font-weight: 700; line-height: 1.35; }
+      .pyq-ans {
+        margin-top: 10px; padding: 10px 12px; font-size: 13px; color: #6B6F76;
+        background: #F2F2EF; border-radius: 12px; border-left: 3px solid #2563EB;
+      }
+      .reels-box { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+      .reels-head {
+        display: flex; justify-content: space-between; align-items: center;
+        font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; font-weight: 700;
+      }
+      .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2563EB; margin-right: 6px; }
+      .phone-preview {
+        aspect-ratio: 9 / 16; max-height: 360px; margin: 0 auto; width: 202px;
+        border-radius: 12px; border: 1px solid #E6E6E2; color: #FFFFFF;
+        padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+      }
+      .pp-badge { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 700; background: #2563EB; color: #FFFFFF; padding: 3px 8px; border-radius: 999px; }
+      .pp-big { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 28px; font-weight: 800; line-height: 1.05; }
+      .pp-play {
+        width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.18);
+        border: 1.5px solid rgba(255,255,255,0.65); display: grid; place-items: center; font-size: 16px;
+      }
+      .pp-foot { font-size: 10px; opacity: 0.78; }
+      .queue { display: flex; flex-direction: column; gap: 6px; }
+      .q-item {
+        display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600;
+        padding: 8px 10px; border-radius: 12px; border: 1px solid #E6E6E2; background: #F2F2EF;
+      }
+      .q-item.active { background: #EFF6FF; color: #2563EB; border-color: #2563EB; }
+      @media (max-width: 900px) {
+        .shell { grid-template-columns: 1fr; }
+        .subj-grid { grid-template-columns: 1fr; }
+        .search { display: none; }
+      }
+      .hero-card{border-left:4px solid #2563EB;}
+    </style>
+</head>
+<body>
+
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="brand">
+          <div class="brand-logo">&gt;_</div>
+          <div>
+            <div class="brand-name">bro.dev</div>
+            <div class="brand-handle">@bro.dev404</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#subjects">Subjects</a>
+          <a href="#pyqs">PYQ Vault</a>
+          <a href="#reels">Reels <span class="count-pill">3</span></a>
+          <a href="index.html" class="back-pill">← All 10 Styles</a>
+        </nav>
+        <input class="search" type="search" placeholder="Search OS, Kernel, PYQ..." readonly />
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="main-col">
+        <div class="paper-card hero-card">
+          <div class="hero-eyebrow">
+            <span class="tag accent-tag">RTMNU B.TECH CSE · IV SEM</span>
+            <span class="tag soft-tag">STYLE 03 · NOTION STUDY DESK</span>
+          </div>
+          <h1 class="hero-title">B.Tech CSE concepts in <span class="hl">60 seconds.</span></h1>
+          <p class="hero-desc">Simple Hinglish intuition + exam-ready English blueprints, diagrams, and solved PYQs — built by <strong>bro.dev</strong>.</p>
+          <div class="stats-row">
+            <div class="stat"><span class="stat-val">3</span><span class="stat-lbl">60fps Reels</span></div>
+            <div class="stat"><span class="stat-val">12</span><span class="stat-lbl">Exam PYQs</span></div>
+            <div class="stat"><span class="stat-val">4/12</span><span class="stat-lbl">Revised</span></div>
+          </div>
+        </div>
+
+        <div id="subjects" class="section">
+          <div class="sec-head">
+            <h2>IV Sem Subjects</h2>
+            <span class="mono muted-sm">BCSE4T12 · BCSE4T13 · BMD4T14</span>
+          </div>
+          <div class="subj-grid">
+            <div class="subj-card">
+              <div class="subj-top"><span class="mono code">BCSE4T12</span><span class="pill-mini">3 REELS</span></div>
+              <div class="subj-name">Operating System</div>
+              <div class="subj-desc">Unit 1 complete: Objectives, Functions, Processes, Syscalls &amp; Dual Mode.</div>
+            </div>
+            <div class="subj-card">
+              <div class="subj-top"><span class="mono code">BCSE4T13</span><span class="pill-mini">PYQs</span></div>
+              <div class="subj-name">Artificial Intelligence</div>
+              <div class="subj-desc">Agents, PEAS, BFS/DFS, A* search &amp; logic blueprints.</div>
+            </div>
+            <div class="subj-card">
+              <div class="subj-top"><span class="mono code">BMD4T14</span><span class="pill-mini">PYQs</span></div>
+              <div class="subj-name">Quantum Computing</div>
+              <div class="subj-desc">Qubits, Superposition, Bloch sphere, H/X/CNOT gates.</div>
+            </div>
+            <div class="subj-card">
+              <div class="subj-top"><span class="mono code">OE-II &amp; LABS</span><span class="pill-mini soft">SOON</span></div>
+              <div class="subj-name">Labs &amp; Electives</div>
+              <div class="subj-desc">Hardware Lab, OS/AI Practicals, Technical Writing &amp; UHV.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pyqs" class="section">
+          <div class="sec-head">
+            <h2>PYQ Vault</h2>
+            <div class="filters">
+              <span class="fbtn active">All</span><span class="fbtn">OS</span><span class="fbtn">AI</span><span class="fbtn">Quantum</span>
+            </div>
+          </div>
+          <div class="pyq-card">
+            <div class="pyq-meta">
+              <span class="tag soft-tag">OS · UNIT 1</span>
+              <span class="tag accent-tag">7M</span>
+              <span class="tag soft-tag">RTMNU SEE</span>
+            </div>
+            <div class="pyq-q">Explain the objectives and four core functions of an Operating System with a neat layered diagram.</div>
+            <div class="pyq-ans">
+              <strong>Answer Blueprint:</strong> 3 Objectives (Convenience, Efficiency, Evolve) · 4 Functions (Process, Memory, File, I/O &amp; Security) · Draw 4-layer stack: User ↔ Apps ↔ OS Kernel ↔ Hardware.
+            </div>
+          </div>
+          <div class="pyq-card">
+            <div class="pyq-meta">
+              <span class="tag soft-tag">OS · UNIT 1</span>
+              <span class="tag accent-tag">4M</span>
+            </div>
+            <div class="pyq-q">What is Dual-Mode Operation? Why is the hardware Mode Bit essential for OS protection?</div>
+          </div>
+        </div>
+      </section>
+
+      <aside id="reels" class="reels-col">
+        <div class="paper-card reels-box">
+          <div class="reels-head">
+            <span><span class="dot"></span> REELS FEED</span>
+            <span class="mono muted-sm">60 FPS</span>
+          </div>
+          <div class="phone-preview" style="background:#1A1D24;">
+            <div class="pp-badge">OS · UNIT 1 · PART 01</div>
+            <div class="pp-big">What is<br/>an OS?</div>
+            <div class="pp-play">▶</div>
+            <div class="pp-foot mono">0:49 · 1080×1920</div>
+          </div>
+          <div class="queue">
+            <div class="q-item active"><span>PART 01 · OS Bridge &amp; Functions</span><span class="mono">0:49</span></div>
+            <div class="q-item"><span>PART 02 · Process, Shell &amp; Syscalls</span><span class="mono">0:46</span></div>
+            <div class="q-item"><span>PART 03 · Kernels &amp; Dual Mode</span><span class="mono">0:53</span></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+    
+</body>
+</html>

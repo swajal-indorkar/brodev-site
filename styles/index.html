@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bro.dev — 10 UI Style Concepts</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, system-ui, sans-serif; background: #0E0F12; color: #F4F4F6; padding: 36px 24px 64px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    h1 { font-size: 36px; letter-spacing: -0.03em; margin-bottom: 8px; }
+    p { color: #9CA3AF; margin-bottom: 28px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+    .g-card { text-decoration: none; color: inherit; background: #17191E; border: 1px solid #272A32; border-radius: 14px; overflow: hidden; transition: transform .15s ease, border-color .15s ease; }
+    .g-card:hover { transform: translateY(-3px); border-color: #60A5FA; }
+    .g-swatch { height: 110px; padding: 14px; display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid; }
+    .g-bar { width: 56px; height: 12px; border-radius: 999px; }
+    .g-chip { font-family: ui-monospace, monospace; font-weight: 800; font-size: 14px; padding: 4px 10px; border-radius: 8px; }
+    .g-meta { padding: 14px 16px; }
+    .g-name { font-weight: 800; font-size: 17px; margin-bottom: 3px; }
+    .g-vibe { font-size: 12px; color: #93C5FD; font-weight: 600; margin-bottom: 6px; }
+    .g-best { font-size: 12px; color: #9CA3AF; line-height: 1.35; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>bro.dev — Pick 1 of 10 UI Styles</h1>
+    <p>Har card pe click karke poora individual page preview dekh sakte ho (Header + Hero + Subjects + PYQ Vault + Reels Feed).</p>
+    <div class="grid">
+        <a class="g-card" href="style-01-swiss-minimal.html">
+          <div class="g-swatch" style="background:#FFFFFF; border-color:#0038FF;">
+            <span class="g-bar" style="background:#0038FF;"></span>
+            <span class="g-chip" style="background:#F7F8FA; color:#0A0A0C; border:1px solid #0038FF;">01</span>
+          </div>
+          <div class="g-meta">
+            <div class="g-name">Swiss Minimal</div>
+            <div class="g-vibe">Stripe Press · Ultra Clean White</div>
+            <div class="g-best">Crisp, distraction-free premium academic brand</div>
+          </div>
+        </a>
+
+        <a class="g-card" href="style-02-obsidian-pro.html">
+          <div class="g-swatch" style="background:#09090B; border-color:#10B981;">
+            <span class="g-bar" style="background:#10B981;"></span>
+            <span class="g-chip" style="background:#111114; color:#FAFAFA; border:1px solid #10B981;">02</span>
+          </div>
+          <div class="g-meta">
+            <div class="g-name">Obsidian Pro</div>
+            <div class="g-vibe">Linear · Vercel Dark</div>
+            <div class="g-best">Sleek modern CS developer look (no loud neon)</div>
+          </div>
+        </a>
+
+        <a class="g-card" href="style-03-notion-desk.html">
+          <div class="g-swatch" style="background:#FBFBFB; border-color:#2563EB;">
+            <span class="g-bar" style="background:#2563EB;"></span>
+            <span class="g-chip" style="background:#FFFFFF; color:#2F3033; border:1px solid #2563EB;">03</span>
+          </div>
+          <div class="g-meta">
+            <div class="g-name">Notion Study Desk</div>
+            <div class="g-vibe">Apple Notes · Calm Light</div>
+            <div class="g-best">Super friendly, clean reading comfort for long revision</div>
+          </div>
+        </a>
+
+        <a class="g-card" href="style-04-blueprint-cad.html">
+          <div class="g-swatch" style="background:#0B2545; border-color:#F59E0B;">
+            <span class="g-bar" style="background:#F59E0B;"></span>
+            <span class="g-chip" style="background:#103159; color:#F0F6FC; border:1px solid #F59E0B;">04</span>
+          </div>
+          <div class="g-meta">
+            <div class="g-name">Blueprint Architect</div>
+            <div class="g-vibe">Engineering Drafting Sheet</div>
+            <div class="g-best">Hardcore B.Tech / Systems engineering identity</div>
+          </div>
+        </a>
+
+        <a class="g-card" href="style-05-bento-modern.html">
+          <div class="g-swatch" style="background:#F1F3F7; border-color:#4F46E5;">
+            <span class="g-bar" style="background:#4F46E5;"></span>
+            <span class="g-chip" style="background:#FFFFFF; color:#111827; border:1px solid #4F46E5;">05</span>
+          </div>
+          <div class="g-meta">
+            <div class="g-name">Bento Modern</div>
+            <div class="g-vibe">Apple · Raycast Light Cards</div>
+            <div class="g-best">Playful, polished app-like product feel</div>
+          </div>
+        </a>
+
+        <a class="g-card" href="style-06-terminal-dev.html">
+          <div class="g-swatch" style="background:#0D1117; border-color:#3FB950;">
+            <span class="g-bar" style="background:#3FB950;"></span>
+            <span class="g-chip" style="background:#161B22; color:#E6EDF3; border:1px solid #3FB950;">06</span>
+          </div>
+          <div class="g-meta">
+            <div class="g-name">Terminal / Dev Shell</div>
+            <div class="g-vibe">GitHub Dark · Monospace CLI</div>
+            <div class="g-best">Instant @bro.dev404 coder cred &amp; hacker vibe</div>
+          </div>
+        </a>
+
+        <a class="g-card" href="style-07-terracotta-mag.html">
+          <div class="g-swatch" style="background:#FAF6F0; border-color:#C4552D;">
+            <span class="g-bar" style="background:#C4552D;"></span>
+            <span class="g-chip" style="background:#FFFDF9; color:#231B16; border:1px solid #C4552D;">07</span>
+          </div>
+          <div class="g-meta">
+            <div class="g-name">Warm Terracotta</div>
+            <div class="g-vibe">Kinfolk · Editorial Magazine</div>
+            <div class="g-best">Tasteful, mature luxury-journal aesthetic</div>
+          </div>
+        </a>
+
+        <a class="g-card" href="style-08-neobrutalist-pop.html">
+          <div class="g-swatch" style="background:#FFFDF2; border-color:#FF6B35;">
+            <span class="g-bar" style="background:#FF6B35;"></span>
+            <span class="g-chip" style="background:#FFFFFF; color:#0C0C0C; border:1px solid #FF6B35;">08</span>
+          </div>
+          <div class="g-meta">
+            <div class="g-name">Neo-Brutalist Pop</div>
+            <div class="g-vibe">Gumroad · Figma Gen-Z</div>
+            <div class="g-best">High-energy Instagram creator standout style</div>
+          </div>
+        </a>
+
+        <a class="g-card" href="style-09-midnight-glass.html">
+          <div class="g-swatch" style="background:#0B1220; border-color:#38BDF8;">
+            <span class="g-bar" style="background:#38BDF8;"></span>
+            <span class="g-chip" style="background:rgba(255,255,255,0.06); color:#F8FAFC; border:1px solid #38BDF8;">09</span>
+          </div>
+          <div class="g-meta">
+            <div class="g-name">Midnight Glass</div>
+            <div class="g-vibe">macOS Frosted Slate</div>
+            <div class="g-best">Futuristic, cinematic polished dark UI</div>
+          </div>
+        </a>
+
+        <a class="g-card" href="style-10-matcha-focus.html">
+          <div class="g-swatch" style="background:#F1F5EF; border-color:#2E6F4E;">
+            <span class="g-bar" style="background:#2E6F4E;"></span>
+            <span class="g-chip" style="background:#FAFDF8; color:#18241C; border:1px solid #2E6F4E;">10</span>
+          </div>
+          <div class="g-meta">
+            <div class="g-name">Matcha Focus</div>
+            <div class="g-vibe">Calm Botanical Study</div>
+            <div class="g-best">Relaxed late-night study vibe, zero eye strain</div>
+          </div>
+        </a></div>
+  </div>
+</body>
+</html>
