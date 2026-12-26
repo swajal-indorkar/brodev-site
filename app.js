@@ -2,29 +2,35 @@ const REELS = [
   {
     id: "os-p1",
     badge: "OS · UNIT 1 · PART 01",
+    shortLabel: "PART 01",
     title: "OS Bridge, Objectives, Functions & Evolution",
     duration: "0:49",
     src: "videos/os_part1.mp4",
     poster: "assets/poster_p1.jpg",
     note: "Exam cue: Draw the 4-layer stack (User → Apps → Kernel → HW) + list 4 core functions.",
+    relatedNotes: ["os-q1", "os-q5"],
   },
   {
     id: "os-p2",
     badge: "OS · UNIT 1 · PART 02",
+    shortLabel: "PART 02",
     title: "Program vs Process, Files, Shell & System Calls",
     duration: "0:46",
     src: "videos/os_part2.mp4",
     poster: "assets/poster_p2.jpg",
     note: "Exam cue: Passive Disk file vs Active RAM Process (PID) + fork/read/write/exit trap.",
+    relatedNotes: ["os-q2", "os-q6"],
   },
   {
     id: "os-p3",
     badge: "OS · UNIT 1 · PART 03",
+    shortLabel: "PART 03",
     title: "Kernel Architectures & Dual-Mode Operation",
     duration: "0:53",
     src: "videos/os_part3.mp4",
     poster: "assets/poster_p3.jpg",
     note: "Exam cue: Monolithic vs Micro vs Layered (L0→L3) + CPU Mode Bit 1 (User) ⇄ 0 (Kernel).",
+    relatedNotes: ["os-q3", "os-q4"],
   },
 ];
 
@@ -33,7 +39,7 @@ const SUBJECTS = [
     code: "BCSE4T12 · PCC-IV",
     key: "OS",
     name: "Operating System",
-    status: "3 REELS LIVE",
+    status: "3 REELS + 6 NOTES",
     soon: false,
     desc: "Unit 1 complete: Objectives, Functions, Evolution, Processes, Syscalls, Kernels & Dual Mode.",
   },
@@ -41,15 +47,15 @@ const SUBJECTS = [
     code: "BCSE4T13 · PCC-V",
     key: "AI",
     name: "Artificial Intelligence",
-    status: "PYQs READY",
+    status: "3 NOTES + PYQs",
     soon: false,
-    desc: "Intelligent agents, BFS/DFS/A* search, heuristics, knowledge representation & logic.",
+    desc: "Intelligent agents, PEAS framework, BFS/DFS/A* search, heuristics & Turing Test.",
   },
   {
     code: "BMD4T14 · MDM-II",
     key: "QC",
     name: "Quantum Computing",
-    status: "PYQs READY",
+    status: "3 NOTES + PYQs",
     soon: false,
     desc: "Qubits, superposition, Bloch sphere, quantum gates (X, H, CNOT) & entanglement.",
   },
@@ -70,6 +76,10 @@ const PYQS = [
     unit: "Unit 1",
     year: "RTMNU SEE Pattern",
     marks: "7M",
+    reelId: "os-p1",
+    noteTitle: "OS Objectives, Functions & 4-Layer Bridge",
+    noteImg: "assets/notes/os-q1.webp",
+    noteCaption: "Covers the 4-layer bridge diagram, 3 core objectives, 4 functions (2×2 rubric) & OS evolution cue.",
     q: "Explain the objectives and four core functions of an Operating System with a neat layered diagram.",
     points: [
       "3 Core Objectives: Convenience (easy user interface), Efficiency (maximize CPU/RAM/I/O utilization), and Ability to Evolve (support new hardware/features).",
@@ -84,6 +94,10 @@ const PYQS = [
     unit: "Unit 1",
     year: "RTMNU SEE Pattern",
     marks: "6M",
+    reelId: "os-p2",
+    noteTitle: "Program vs Process, Shell & System Calls",
+    noteImg: "assets/notes/os-q2.webp",
+    noteCaption: "Passive Disk Program vs Active RAM Process (PID, PCB, Stack/Heap), Shell & Syscall Trap doorway.",
     q: "Differentiate between Program and Process. Explain the role of Shell and System Calls.",
     points: [
       "Program: Passive, static executable file stored on disk (no CPU, no stack/heap). Process: Active program loaded into RAM with PID, Stack, Heap, Data/Text & PCB.",
@@ -98,6 +112,10 @@ const PYQS = [
     unit: "Unit 1",
     year: "RTMNU SEE Pattern",
     marks: "7M",
+    reelId: "os-p3",
+    noteTitle: "Kernel Architectures Compared",
+    noteImg: "assets/notes/os-q3.webp",
+    noteCaption: "Side-by-side Monolithic, Micro-Kernel & Layered (L0→L3) diagrams plus full exam comparison table.",
     q: "Compare Monolithic, Micro-Kernel, and Layered Kernel architectures with pros and cons.",
     points: [
       "Monolithic (e.g., Linux): All OS services run inside kernel space. Pro: Very fast. Con: Single driver bug can crash entire OS.",
@@ -112,6 +130,10 @@ const PYQS = [
     unit: "Unit 1",
     year: "RTMNU SEE Pattern",
     marks: "4M",
+    reelId: "os-p3",
+    noteTitle: "Dual-Mode Operation & Mode Bit",
+    noteImg: "assets/notes/os-q4.webp",
+    noteCaption: "Hardware Mode Bit cycle (1 = User ⇄ 0 = Kernel), privileged instructions & illegal-op trap handling.",
     q: "What is Dual-Mode Operation? Why is the hardware Mode Bit essential for OS protection?",
     points: [
       "CPU uses a hardware Mode Bit to separate User Mode (bit = 1) from Kernel/Supervisor Mode (bit = 0).",
@@ -126,6 +148,10 @@ const PYQS = [
     unit: "Unit 1",
     year: "RTMNU SEE Pattern",
     marks: "6M",
+    reelId: "os-p1",
+    noteTitle: "Evolution of Operating Systems",
+    noteImg: "assets/notes/os-q5.webp",
+    noteCaption: "1950s Batch → 1960s Multiprogramming → 1970s Time-Sharing → Modern OS timeline with CPU utilization bars.",
     q: "Trace the Evolution of Operating Systems from Batch Systems to Modern OS.",
     points: [
       "Batch OS (1950s): Jobs grouped on punch cards; executed sequentially with high CPU idle time during I/O.",
@@ -141,6 +167,10 @@ const PYQS = [
     unit: "Unit 1",
     year: "RTMNU SEE Pattern",
     marks: "4M",
+    reelId: "os-p2",
+    noteTitle: "File Abstraction & 4 Core Operations",
+    noteImg: "assets/notes/os-q6.webp",
+    noteCaption: "Raw Disk → Named Files pipeline plus open(), read(), write(), close() and permission/I/O benefits.",
     q: "Explain the File Abstraction and its four basic operations in an Operating System.",
     points: [
       "OS hides raw disk sectors/tracks behind a clean named File abstraction (documents, code, images, device files).",
@@ -155,6 +185,10 @@ const PYQS = [
     unit: "Unit 1",
     year: "RTMNU SEE Pattern",
     marks: "7M",
+    reelId: null,
+    noteTitle: "Intelligent Agent & PEAS Framework",
+    noteImg: "assets/notes/ai-q1.webp",
+    noteCaption: "Sensors–Program–Actuators loop, full Automated Taxi PEAS breakdown & 4 agent types.",
     q: "Define an Intelligent Agent and explain PEAS (Performance, Environment, Actuators, Sensors) with an example.",
     points: [
       "An agent perceives its environment through sensors and acts upon it through actuators to maximize a performance measure.",
@@ -169,6 +203,10 @@ const PYQS = [
     unit: "Unit 2",
     year: "RTMNU SEE Pattern",
     marks: "7M",
+    reelId: null,
+    noteTitle: "BFS vs DFS vs A* Search",
+    noteImg: "assets/notes/ai-q2.webp",
+    noteCaption: "Visual traversal trees, f(n) = g(n) + h(n) admissible heuristic rule & complete exam comparison table.",
     q: "Compare Uninformed Search (BFS, DFS) vs Informed Search (A*) with completeness and optimality.",
     points: [
       "BFS explores level-by-level (Queue): Complete & Optimal (unit cost), high space O(b^d).",
@@ -183,6 +221,10 @@ const PYQS = [
     unit: "Unit 1",
     year: "RTMNU SEE Pattern",
     marks: "4M",
+    reelId: null,
+    noteTitle: "The Turing Test (1950)",
+    noteImg: "assets/notes/ai-q3.webp",
+    noteCaption: "Blind text-terminal diagram (C vs B & A), pass rule & 4 AI capabilities (NLP, KR, Reasoning, ML).",
     q: "What is the Turing Test? Briefly state its significance in Artificial Intelligence.",
     points: [
       "Proposed by Alan Turing (1950): A human interrogator chats via text with a human and a machine.",
@@ -197,6 +239,10 @@ const PYQS = [
     unit: "Unit 1",
     year: "RTMNU SEE Pattern",
     marks: "6M",
+    reelId: null,
+    noteTitle: "Classical Bit vs Qubit & Bloch Sphere",
+    noteImg: "assets/notes/qc-q1.webp",
+    noteCaption: "3D Bloch sphere vector diagram, |ψ⟩ = α|0⟩ + β|1⟩ normalization, comparison & Born rule collapse.",
     q: "Differentiate between a Classical Bit and a Qubit. Explain Superposition and Measurement.",
     points: [
       "Classical bit is strictly 0 or 1. A Qubit is a two-level quantum state |ψ⟩ = α|0⟩ + β|1⟩ where |α|² + |β|² = 1.",
@@ -211,6 +257,10 @@ const PYQS = [
     unit: "Unit 2",
     year: "RTMNU SEE Pattern",
     marks: "7M",
+    reelId: null,
+    noteTitle: "Quantum Gates: Pauli-X, H & CNOT",
+    noteImg: "assets/notes/qc-q2.webp",
+    noteCaption: "Exact 2×2 & 4×4 unitary matrices, state actions & Bell-state circuit creating |Φ⁺⟩.",
     q: "Explain the Hadamard (H), Pauli-X, and CNOT quantum gates with matrix representations.",
     points: [
       "Pauli-X acts like a classical NOT gate: flips |0⟩ ↔ |1⟩.",
@@ -225,6 +275,10 @@ const PYQS = [
     unit: "Unit 2",
     year: "RTMNU SEE Pattern",
     marks: "4M",
+    reelId: null,
+    noteTitle: "Quantum Entanglement & Bell State",
+    noteImg: "assets/notes/qc-q3.webp",
+    noteCaption: "Non-separable EPR pair |Φ⁺⟩ = (|00⟩+|11⟩)/√2, Alice/Bob correlation diagram & all 4 Bell states.",
     q: "What is Quantum Entanglement? Give the expression for a Bell State.",
     points: [
       "A joint state of two or more qubits that cannot be factored into individual single-qubit states.",
@@ -235,14 +289,90 @@ const PYQS = [
   },
 ];
 
+// SVG icon templates
+const ICONS = {
+  play: `<svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`,
+  playSm: `<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`,
+  pause: `<svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
+  pauseSm: `<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
+  volOn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9 9 0 0 1 0 13.6"/></svg>`,
+  volOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>`,
+  notes: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-6 6-2.5-2.5L3 19"/></svg>`,
+  bookmark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" width="18" height="18" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>`,
+  bookmarkFill: `<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>`,
+  share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>`,
+};
+
+const SPEEDS = [1, 1.25, 1.5, 2];
+
+// Persisted state helpers
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 let activeReelId = REELS[0].id;
 let activeSubjFilter = "ALL";
+let notesSubjFilter = "ALL";
 let searchTerm = "";
-let revisedSet = new Set(JSON.parse(localStorage.getItem("brodev_revised") || "[]"));
+let revisedSet = new Set(loadJson("brodev_revised", []));
+let savedReels = new Set(loadJson("brodev_saved_reels", []));
+let autoNext = loadJson("brodev_autonext", true);
+let isMuted = loadJson("brodev_muted", false);
+let speedIdx = Math.max(0, SPEEDS.indexOf(loadJson("brodev_speed", 1)));
+
+let overlayOpen = false;
+let slideObserver = null;
+let toastTimer = null;
+let lbItems = [];
+let lbIndex = 0;
+let lbOpen = false;
+
+// Utilities
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function formatTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return "0:00";
+  const s = Math.floor(sec);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 2200);
+}
 
 function saveRevised() {
   localStorage.setItem("brodev_revised", JSON.stringify([...revisedSet]));
-  document.getElementById("stat-done").textContent = `${revisedSet.size}/${PYQS.length}`;
+  const total = PYQS.length;
+  const done = revisedSet.size;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("stat-done").textContent = `${done}/${total}`;
+  document.getElementById("stat-pct").textContent = `${pct}%`;
+  document.getElementById("stat-bar-fill").style.width = `${pct}%`;
+}
+
+function saveBookmarks() {
+  localStorage.setItem("brodev_saved_reels", JSON.stringify([...savedReels]));
+  renderQueue();
+  syncOverlayControls();
 }
 
 function setActiveNav(key) {
@@ -254,63 +384,208 @@ function setActiveNav(key) {
   });
 }
 
+function currentSpeed() {
+  return SPEEDS[speedIdx] || 1;
+}
+
+function subjPillClass(subj) {
+  if (subj === "OS") return "pill-os";
+  if (subj === "AI") return "pill-ai";
+  return "pill-qc";
+}
+
+function matchesSearch(item, q) {
+  if (!q) return true;
+  return (
+    item.q.toLowerCase().includes(q) ||
+    item.noteTitle.toLowerCase().includes(q) ||
+    item.noteCaption.toLowerCase().includes(q) ||
+    item.subj.toLowerCase().includes(q) ||
+    item.unit.toLowerCase().includes(q) ||
+    item.points.some((p) => p.toLowerCase().includes(q))
+  );
+}
+
+// ---------------- Subjects ----------------
 function renderSubjects() {
   const grid = document.getElementById("subject-grid");
-  grid.innerHTML = SUBJECTS.map(
-    (s) => `
-      <button class="subj-card" data-jump="${s.key}">
+  grid.innerHTML = SUBJECTS.map((s) => {
+    const count = s.key === "ALL" ? PYQS.length : PYQS.filter((p) => p.subj === s.key).length;
+    const foot = s.soon ? "Upcoming syllabus" : `${count} Short Note Pics · ${count} PYQs →`;
+    return `
+      <button type="button" class="subj-card" data-jump="${s.key}">
         <div class="subj-top">
           <span class="subj-code">${s.code}</span>
           <span class="subj-status ${s.soon ? "soon" : ""}">${s.status}</span>
         </div>
         <div class="subj-name">${s.name}</div>
         <div class="subj-desc">${s.desc}</div>
+        <div class="subj-foot">${foot}</div>
       </button>
-    `
-  ).join("");
+    `;
+  }).join("");
 
   grid.querySelectorAll(".subj-card").forEach((btn) => {
     btn.addEventListener("click", () => {
       const k = btn.dataset.jump;
-      activeSubjFilter = k;
-      document.querySelectorAll("#pyq-filters .filter-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.subj === k);
-      });
-      renderPyqs();
-      setActiveNav("pyqs");
-      document.getElementById("pyqs").scrollIntoView({ behavior: "smooth" });
+      setNotesFilter(k);
+      setPyqFilter(k);
+      setActiveNav("notes");
+      document.getElementById("notes").scrollIntoView({ behavior: "smooth" });
     });
   });
 }
 
-function selectReel(id, autoplay = false) {
-  const r = REELS.find((x) => x.id === id);
-  if (!r) return;
-  activeReelId = id;
-  const video = document.getElementById("reel-player");
-  const source = document.getElementById("reel-source");
-  video.poster = r.poster;
-  source.src = r.src;
-  video.load();
-  if (autoplay) video.play().catch(() => {});
+function setNotesFilter(k) {
+  notesSubjFilter = k;
+  document.querySelectorAll("#notes-filters .filter-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.subj === k);
+  });
+  renderNotesGallery();
+}
 
+function setPyqFilter(k) {
+  activeSubjFilter = k;
+  document.querySelectorAll("#pyq-filters .filter-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.subj === k);
+  });
+  renderPyqs();
+}
+
+// ---------------- Mobile Reels Preview Rail ----------------
+function renderMobileReelsRail() {
+  const rail = document.getElementById("mobile-reels-rail");
+  if (!rail) return;
+  rail.innerHTML = REELS.map(
+    (r) => `
+      <button type="button" class="mr-card" data-open-reel-id="${r.id}">
+        <img src="${r.poster}" alt="${escapeHtml(r.title)}" loading="lazy" />
+        <span class="mr-dur">${r.duration}</span>
+        <span class="mr-play-badge" aria-hidden="true">${ICONS.playSm}</span>
+        <div class="mr-meta">
+          <div class="mr-part">${r.shortLabel} · 60 FPS</div>
+          <div class="mr-title">${escapeHtml(r.title)}</div>
+        </div>
+      </button>
+    `
+  ).join("");
+
+  rail.querySelectorAll("[data-open-reel-id]").forEach((btn) => {
+    btn.addEventListener("click", () => openReelsOverlay(btn.dataset.openReelId));
+  });
+}
+
+// ---------------- Sidebar Desktop Player ----------------
+const sbFrame = document.getElementById("sb-player-frame");
+const sbVideo = document.getElementById("reel-player");
+const sbPlayBtn = document.getElementById("sb-play-btn");
+const sbTapLayer = document.getElementById("sb-tap-layer");
+const sbCenterInd = document.getElementById("sb-center-indicator");
+const sbMuteBtn = document.getElementById("sb-mute-btn");
+const sbSpeedBtn = document.getElementById("sb-speed-btn");
+const sbTime = document.getElementById("sb-time");
+const sbProgressWrap = document.getElementById("sb-progress-wrap");
+const sbProgressFill = document.getElementById("sb-progress-fill");
+const sbLoading = document.getElementById("sb-loading");
+const sbError = document.getElementById("sb-error");
+const sbRetryBtn = document.getElementById("sb-retry-btn");
+
+function updateSidebarPlayUI() {
+  const playing = !sbVideo.paused && !sbVideo.ended;
+  sbFrame.classList.toggle("playing", playing);
+  sbPlayBtn.innerHTML = playing ? ICONS.pauseSm : ICONS.playSm;
+  sbPlayBtn.setAttribute("aria-label", playing ? "Pause reel" : "Play reel");
+  sbCenterInd.innerHTML = playing ? ICONS.pause : ICONS.play;
+}
+
+function updateSidebarMuteUI() {
+  sbVideo.muted = isMuted;
+  sbMuteBtn.innerHTML = isMuted ? ICONS.volOff : ICONS.volOn;
+  sbMuteBtn.setAttribute("aria-label", isMuted ? "Unmute reel" : "Mute reel");
+}
+
+function updateSidebarSpeedUI() {
+  const sp = currentSpeed();
+  sbVideo.playbackRate = sp;
+  sbSpeedBtn.textContent = `${sp}×`;
+}
+
+function selectReel(id, autoplay = false) {
+  const idx = REELS.findIndex((x) => x.id === id);
+  if (idx === -1) return;
+  const r = REELS[idx];
+  activeReelId = id;
+
+  sbError.hidden = true;
+  sbLoading.hidden = !autoplay;
+  sbVideo.poster = r.poster;
+  if (sbVideo.getAttribute("src") !== r.src) {
+    sbVideo.src = r.src;
+    sbVideo.load();
+  }
+  sbVideo.playbackRate = currentSpeed();
+  sbVideo.muted = isMuted;
+  sbProgressFill.style.width = "0%";
+  sbProgressWrap.setAttribute("aria-valuenow", "0");
+  sbTime.textContent = `0:00 / ${r.duration}`;
+
+  if (autoplay) {
+    sbVideo.play().catch(() => {
+      // Retry muted if browser blocks unmuted autoplay
+      sbVideo.muted = true;
+      sbVideo.play().catch(() => {});
+    });
+  }
+
+  document.getElementById("sidebar-index-tag").textContent = `${idx + 1}/${REELS.length}`;
   document.getElementById("np-badge").textContent = r.badge;
   document.getElementById("np-dur").textContent = r.duration;
   document.getElementById("np-title").textContent = r.title;
   document.getElementById("np-note").textContent = r.note;
 
+  const linksWrap = document.getElementById("np-note-links");
+  linksWrap.innerHTML = (r.relatedNotes || [])
+    .map((nid) => {
+      const note = PYQS.find((p) => p.id === nid);
+      if (!note) return "";
+      return `<button type="button" class="np-note-chip" data-open-note="${nid}">📷 ${nid.toUpperCase()} Note</button>`;
+    })
+    .join("");
+  linksWrap.querySelectorAll("[data-open-note]").forEach((b) => {
+    b.addEventListener("click", () => openNoteLightbox(b.dataset.openNote, r.relatedNotes));
+  });
+
   renderQueue();
+  updateSidebarPlayUI();
+}
+
+function toggleSidebarPlay() {
+  if (sbVideo.paused || sbVideo.ended) {
+    sbVideo.play().catch(() => {
+      sbVideo.muted = true;
+      isMuted = true;
+      updateSidebarMuteUI();
+      sbVideo.play().catch(() => {});
+    });
+  } else {
+    sbVideo.pause();
+  }
 }
 
 function renderQueue() {
   const qEl = document.getElementById("reel-queue");
+  const hint = document.getElementById("queue-hint");
+  if (hint) hint.textContent = autoNext ? "Auto-play next" : "Loop current";
   qEl.innerHTML = REELS.map(
     (r, idx) => `
-      <button class="queue-item ${r.id === activeReelId ? "active" : ""}" data-reel="${r.id}">
-        <img src="${r.poster}" alt="${r.title}" class="q-thumb" />
+      <button type="button" class="queue-item ${r.id === activeReelId ? "active" : ""}" data-reel="${r.id}">
+        <img src="${r.poster}" alt="${escapeHtml(r.title)}" class="q-thumb" />
         <div class="q-info">
-          <div class="q-part">PART 0${idx + 1} · 60 FPS</div>
-          <div class="q-title">${r.title}</div>
+          <div class="q-part">
+            <span>PART 0${idx + 1} · 60 FPS</span>
+            ${savedReels.has(r.id) ? '<span title="Saved">★</span>' : ""}
+          </div>
+          <div class="q-title">${escapeHtml(r.title)}</div>
         </div>
         <span class="q-dur">${r.duration}</span>
       </button>
@@ -322,101 +597,623 @@ function renderQueue() {
   });
 }
 
+function bindProgressScrub(wrapEl, getVideo, onSeek) {
+  let dragging = false;
+  const seekAt = (clientX) => {
+    const v = getVideo();
+    if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
+    const rect = wrapEl.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    v.currentTime = ratio * v.duration;
+    if (onSeek) onSeek(ratio * 100);
+  };
+  wrapEl.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    dragging = true;
+    wrapEl.setPointerCapture?.(e.pointerId);
+    seekAt(e.clientX);
+  });
+  wrapEl.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    e.stopPropagation();
+    seekAt(e.clientX);
+  });
+  wrapEl.addEventListener("pointerup", (e) => {
+    if (!dragging) return;
+    dragging = false;
+    e.stopPropagation();
+  });
+  wrapEl.addEventListener("pointercancel", () => {
+    dragging = false;
+  });
+}
+
+sbTapLayer.addEventListener("click", toggleSidebarPlay);
+sbPlayBtn.addEventListener("click", toggleSidebarPlay);
+sbMuteBtn.addEventListener("click", () => {
+  isMuted = !isMuted;
+  localStorage.setItem("brodev_muted", JSON.stringify(isMuted));
+  updateSidebarMuteUI();
+  syncOverlayControls();
+});
+sbSpeedBtn.addEventListener("click", () => {
+  cycleSpeed();
+});
+sbRetryBtn.addEventListener("click", () => {
+  sbError.hidden = true;
+  sbLoading.hidden = false;
+  sbVideo.load();
+  sbVideo.play().catch(() => {});
+});
+bindProgressScrub(
+  sbProgressWrap,
+  () => sbVideo,
+  (pct) => {
+    sbProgressFill.style.width = `${pct}%`;
+    sbProgressWrap.setAttribute("aria-valuenow", String(Math.round(pct)));
+  }
+);
+sbProgressWrap.addEventListener("keydown", (e) => {
+  if (!Number.isFinite(sbVideo.duration)) return;
+  if (e.key === "ArrowRight") sbVideo.currentTime = Math.min(sbVideo.duration, sbVideo.currentTime + 5);
+  if (e.key === "ArrowLeft") sbVideo.currentTime = Math.max(0, sbVideo.currentTime - 5);
+});
+
+sbVideo.addEventListener("play", updateSidebarPlayUI);
+sbVideo.addEventListener("pause", updateSidebarPlayUI);
+sbVideo.addEventListener("waiting", () => { sbLoading.hidden = false; });
+sbVideo.addEventListener("canplay", () => { sbLoading.hidden = true; });
+sbVideo.addEventListener("playing", () => { sbLoading.hidden = true; sbError.hidden = true; });
+sbVideo.addEventListener("error", () => { sbLoading.hidden = true; sbError.hidden = false; });
+sbVideo.addEventListener("timeupdate", () => {
+  const dur = sbVideo.duration;
+  const r = REELS.find((x) => x.id === activeReelId);
+  if (Number.isFinite(dur) && dur > 0) {
+    const pct = (sbVideo.currentTime / dur) * 100;
+    sbProgressFill.style.width = `${pct}%`;
+    sbProgressWrap.setAttribute("aria-valuenow", String(Math.round(pct)));
+    sbTime.textContent = `${formatTime(sbVideo.currentTime)} / ${formatTime(dur)}`;
+  } else if (r) {
+    sbTime.textContent = `0:00 / ${r.duration}`;
+  }
+});
+sbVideo.addEventListener("ended", () => {
+  if (autoNext) {
+    const idx = REELS.findIndex((x) => x.id === activeReelId);
+    const next = REELS[(idx + 1) % REELS.length];
+    selectReel(next.id, true);
+  } else {
+    sbVideo.currentTime = 0;
+    sbVideo.play().catch(() => {});
+  }
+});
+
+function cycleSpeed() {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  const sp = currentSpeed();
+  localStorage.setItem("brodev_speed", JSON.stringify(sp));
+  updateSidebarSpeedUI();
+  document.querySelectorAll("#ro-feed video").forEach((v) => {
+    v.playbackRate = sp;
+  });
+  syncOverlayControls();
+  showToast(`Playback speed: ${sp}×`);
+}
+
+// ---------------- Fullscreen Reels Theater ----------------
 function renderReelsOverlay() {
   const feed = document.getElementById("ro-feed");
+  const dots = document.getElementById("ro-dots");
+
+  dots.innerHTML = REELS.map(
+    (r, i) => `<span class="ro-dot ${r.id === activeReelId ? "active" : ""}" data-dot-idx="${i}"></span>`
+  ).join("");
+
   feed.innerHTML = REELS.map(
-    (r) => `
-      <div class="ro-slide" data-slide="${r.id}">
-        <div class="ro-card">
-          <video controls playsinline preload="metadata" loop poster="${r.poster}" src="${r.src}"></video>
-          <div class="ro-meta">
-            <span class="ro-pill">${r.badge} · ${r.duration}</span>
-            <div class="ro-title">${r.title}</div>
-            <div class="ro-note">${r.note}</div>
+    (r, idx) => `
+      <div class="ro-slide" data-slide="${r.id}" data-idx="${idx}">
+        <div class="ro-stage">
+          <div class="ro-card paused" data-card="${r.id}">
+            <video
+              playsinline
+              webkit-playsinline
+              preload="${idx === 0 ? "auto" : "metadata"}"
+              poster="${r.poster}"
+              src="${r.src}"
+              data-video="${r.id}"
+            ></video>
+
+            <button type="button" class="ro-tap-area" data-tap="${r.id}" aria-label="Play or pause ${escapeHtml(r.title)}"></button>
+
+            <div class="ro-play-burst" aria-hidden="true">${ICONS.play}</div>
+
+            <div class="ro-loading" hidden aria-hidden="true"><span class="spinner"></span></div>
+
+            <div class="ro-error" hidden>
+              <span>Couldn't load this reel</span>
+              <button type="button" data-retry="${r.id}">Retry</button>
+            </div>
+
+            <div class="ro-meta">
+              <div class="ro-meta-chips">
+                <span class="ro-pill">${r.badge}</span>
+                <span class="ro-time-badge" data-time="${r.id}">0:00 / ${r.duration}</span>
+              </div>
+              <div class="ro-title">${escapeHtml(r.title)}</div>
+              <div class="ro-note">${escapeHtml(r.note)}</div>
+              <div class="ro-note-links">
+                ${(r.relatedNotes || [])
+                  .map(
+                    (nid) =>
+                      `<button type="button" class="ro-note-chip" data-reel-note="${nid}" data-from-reel="${r.id}">📷 ${nid.toUpperCase()} Short Note</button>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="ro-scrub-bar" data-scrub="${r.id}" role="slider" aria-label="Seek reel progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="ro-scrub-track">
+                <div class="ro-scrub-fill" data-fill="${r.id}"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ro-rail" aria-label="Reel actions">
+            <button type="button" class="ro-act-btn" data-act="mute" aria-label="Toggle sound">
+              <span class="ro-act-ico">${isMuted ? ICONS.volOff : ICONS.volOn}</span>
+              <span>${isMuted ? "Muted" : "Sound"}</span>
+            </button>
+            <button type="button" class="ro-act-btn speed-btn" data-act="speed" aria-label="Playback speed">
+              <span class="ro-act-ico mono">${currentSpeed()}×</span>
+              <span>Speed</span>
+            </button>
+            <button type="button" class="ro-act-btn" data-act="notes" data-from-reel="${r.id}" aria-label="Open short notes for this reel">
+              <span class="ro-act-ico">${ICONS.notes}</span>
+              <span>Notes</span>
+            </button>
+            <button type="button" class="ro-act-btn ${savedReels.has(r.id) ? "active" : ""}" data-act="save" data-reel-id="${r.id}" aria-label="Save reel">
+              <span class="ro-act-ico">${savedReels.has(r.id) ? ICONS.bookmarkFill : ICONS.bookmark}</span>
+              <span>${savedReels.has(r.id) ? "Saved" : "Save"}</span>
+            </button>
+            <button type="button" class="ro-act-btn" data-act="share" data-reel-id="${r.id}" aria-label="Share reel link">
+              <span class="ro-act-ico">${ICONS.share}</span>
+              <span>Share</span>
+            </button>
           </div>
         </div>
       </div>
     `
   ).join("");
+
+  // Bind each slide video cleanly
+  feed.querySelectorAll(".ro-slide").forEach((slide) => {
+    const id = slide.dataset.slide;
+    const v = slide.querySelector("video");
+    const card = slide.querySelector(".ro-card");
+    const burst = slide.querySelector(".ro-play-burst");
+    const loading = slide.querySelector(".ro-loading");
+    const errorBox = slide.querySelector(".ro-error");
+    const fill = slide.querySelector(`[data-fill="${id}"]`);
+    const timeEl = slide.querySelector(`[data-time="${id}"]`);
+    const scrub = slide.querySelector(`[data-scrub="${id}"]`);
+    const r = REELS.find((x) => x.id === id);
+
+    let burstTimer = null;
+    const flashBurst = (iconHtml) => {
+      burst.innerHTML = iconHtml;
+      card.classList.add("show-burst");
+      clearTimeout(burstTimer);
+      burstTimer = setTimeout(() => card.classList.remove("show-burst"), 520);
+    };
+
+    const togglePlay = () => {
+      if (v.paused || v.ended) {
+        v.muted = isMuted;
+        v.play()
+          .then(() => {
+            document.getElementById("ro-unmute-toast").hidden = !v.muted;
+          })
+          .catch(() => {
+            v.muted = true;
+            document.getElementById("ro-unmute-toast").hidden = false;
+            v.play().catch(() => {});
+          });
+        flashBurst(ICONS.play);
+      } else {
+        v.pause();
+        flashBurst(ICONS.pause);
+      }
+    };
+
+    slide.querySelector(`[data-tap="${id}"]`).addEventListener("click", togglePlay);
+    slide.querySelector(`[data-retry="${id}"]`).addEventListener("click", () => {
+      errorBox.hidden = true;
+      loading.hidden = false;
+      v.load();
+      v.play().catch(() => {});
+    });
+
+    bindProgressScrub(
+      scrub,
+      () => v,
+      (pct) => {
+        fill.style.width = `${pct}%`;
+        scrub.setAttribute("aria-valuenow", String(Math.round(pct)));
+      }
+    );
+
+    v.addEventListener("play", () => card.classList.remove("paused"));
+    v.addEventListener("pause", () => card.classList.add("paused"));
+    v.addEventListener("waiting", () => { loading.hidden = false; });
+    v.addEventListener("canplay", () => { loading.hidden = true; });
+    v.addEventListener("playing", () => { loading.hidden = true; errorBox.hidden = true; });
+    v.addEventListener("error", () => { loading.hidden = true; errorBox.hidden = false; });
+    v.addEventListener("timeupdate", () => {
+      if (Number.isFinite(v.duration) && v.duration > 0) {
+        const pct = (v.currentTime / v.duration) * 100;
+        fill.style.width = `${pct}%`;
+        scrub.setAttribute("aria-valuenow", String(Math.round(pct)));
+        timeEl.textContent = `${formatTime(v.currentTime)} / ${formatTime(v.duration)}`;
+      } else if (r) {
+        timeEl.textContent = `0:00 / ${r.duration}`;
+      }
+    });
+    v.addEventListener("ended", () => {
+      if (autoNext) {
+        const idx = REELS.findIndex((x) => x.id === id);
+        if (idx < REELS.length - 1) {
+          goToReelIndex(idx + 1);
+          return;
+        }
+      }
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    });
+  });
+
+  // Note chips inside overlay
+  feed.querySelectorAll("[data-reel-note]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const reel = REELS.find((x) => x.id === btn.dataset.fromReel);
+      pauseAllOverlayVideos();
+      openNoteLightbox(btn.dataset.reelNote, reel ? reel.relatedNotes : null);
+    });
+  });
+
+  // Right rail actions
+  feed.querySelectorAll(".ro-act-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const act = btn.dataset.act;
+      if (act === "mute") {
+        toggleOverlayMute();
+      } else if (act === "speed") {
+        cycleSpeed();
+      } else if (act === "notes") {
+        const reel = REELS.find((x) => x.id === btn.dataset.fromReel);
+        if (reel && reel.relatedNotes.length) {
+          pauseAllOverlayVideos();
+          openNoteLightbox(reel.relatedNotes[0], reel.relatedNotes);
+        }
+      } else if (act === "save") {
+        const id = btn.dataset.reelId;
+        if (savedReels.has(id)) {
+          savedReels.delete(id);
+          showToast("Removed from saved reels");
+        } else {
+          savedReels.add(id);
+          showToast("Reel saved!");
+        }
+        saveBookmarks();
+      } else if (act === "share") {
+        shareLink(`${window.location.origin}${window.location.pathname}?reel=${btn.dataset.reelId}`);
+      }
+    });
+  });
+}
+
+function pauseAllOverlayVideos() {
+  document.querySelectorAll("#ro-feed video").forEach((v) => v.pause());
+}
+
+function playOverlaySlide(id) {
+  if (!overlayOpen) return;
+  activeReelId = id;
+  const idx = REELS.findIndex((x) => x.id === id);
+  updateOverlayHeader(idx);
+
+  document.querySelectorAll("#ro-feed .ro-slide").forEach((slide) => {
+    const v = slide.querySelector("video");
+    if (slide.dataset.slide === id) {
+      v.playbackRate = currentSpeed();
+      v.muted = isMuted;
+      v.play()
+        .then(() => {
+          document.getElementById("ro-unmute-toast").hidden = !v.muted;
+        })
+        .catch(() => {
+          // Browser autoplay policy fallback: play muted and invite user to unmute
+          v.muted = true;
+          document.getElementById("ro-unmute-toast").hidden = false;
+          v.play().catch(() => {});
+        });
+    } else {
+      v.pause();
+    }
+  });
+}
+
+function toggleOverlayMute(forceUnmute = false) {
+  isMuted = forceUnmute ? false : !isMuted;
+  localStorage.setItem("brodev_muted", JSON.stringify(isMuted));
+  document.querySelectorAll("#ro-feed video").forEach((v) => {
+    v.muted = isMuted;
+  });
+  updateSidebarMuteUI();
+  syncOverlayControls();
+  document.getElementById("ro-unmute-toast").hidden = true;
+  if (overlayOpen) {
+    const activeVid = document.querySelector(`#ro-feed video[data-video="${activeReelId}"]`);
+    if (activeVid && activeVid.paused) activeVid.play().catch(() => {});
+  }
+}
+
+function updateOverlayHeader(idx) {
+  const safeIdx = Math.max(0, Math.min(REELS.length - 1, idx));
+  document.getElementById("ro-counter").textContent = `${String(safeIdx + 1).padStart(2, "0")} / ${String(REELS.length).padStart(2, "0")}`;
+  document.getElementById("ro-prev").disabled = safeIdx === 0;
+  document.getElementById("ro-next").disabled = safeIdx === REELS.length - 1;
+  document.querySelectorAll("#ro-dots .ro-dot").forEach((dot, i) => {
+    dot.classList.toggle("active", i === safeIdx);
+  });
+}
+
+function syncOverlayControls() {
+  const autoBtn = document.getElementById("ro-auto-btn");
+  if (autoBtn) {
+    autoBtn.setAttribute("aria-pressed", String(autoNext));
+    autoBtn.textContent = `Auto-Next: ${autoNext ? "ON" : "OFF"}`;
+  }
+  const topMute = document.getElementById("ro-top-mute");
+  if (topMute) {
+    topMute.textContent = isMuted ? "Muted" : "Sound On";
+    topMute.setAttribute("aria-pressed", String(!isMuted));
+  }
+  document.querySelectorAll('#ro-feed [data-act="mute"]').forEach((btn) => {
+    btn.querySelector(".ro-act-ico").innerHTML = isMuted ? ICONS.volOff : ICONS.volOn;
+    btn.querySelector("span:last-child").textContent = isMuted ? "Muted" : "Sound";
+  });
+  document.querySelectorAll('#ro-feed [data-act="speed"]').forEach((btn) => {
+    btn.querySelector(".ro-act-ico").textContent = `${currentSpeed()}×`;
+  });
+  document.querySelectorAll('#ro-feed [data-act="save"]').forEach((btn) => {
+    const isSaved = savedReels.has(btn.dataset.reelId);
+    btn.classList.toggle("active", isSaved);
+    btn.querySelector(".ro-act-ico").innerHTML = isSaved ? ICONS.bookmarkFill : ICONS.bookmark;
+    btn.querySelector("span:last-child").textContent = isSaved ? "Saved" : "Save";
+  });
+}
+
+function goToReelIndex(idx) {
+  const clamped = Math.max(0, Math.min(REELS.length - 1, idx));
+  const target = document.querySelector(`#ro-feed [data-slide="${REELS[clamped].id}"]`);
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function initSlideObserver() {
+  if (slideObserver) slideObserver.disconnect();
+  const feed = document.getElementById("ro-feed");
+  slideObserver = new IntersectionObserver(
+    (entries) => {
+      if (!overlayOpen || lbOpen) return;
+      let best = null;
+      for (const entry of entries) {
+        if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
+          best = entry;
+        }
+      }
+      if (best && best.intersectionRatio >= 0.55) {
+        const id = best.target.dataset.slide;
+        if (id !== activeReelId || document.querySelector(`#ro-feed video[data-video="${id}"]`)?.paused) {
+          playOverlaySlide(id);
+        }
+      }
+    },
+    { root: feed, threshold: [0.55, 0.75] }
+  );
+  feed.querySelectorAll(".ro-slide").forEach((s) => slideObserver.observe(s));
 }
 
 function openReelsOverlay(scrollToId = activeReelId) {
   const overlay = document.getElementById("reels-overlay");
-  document.getElementById("reel-player").pause();
+  sbVideo.pause();
+  overlayOpen = true;
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden", "false");
   document.body.classList.add("reels-open");
   setActiveNav("reels");
+  syncOverlayControls();
 
   const target = overlay.querySelector(`[data-slide="${scrollToId}"]`);
-  if (target) target.scrollIntoView({ behavior: "auto" });
+  if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
+  initSlideObserver();
+  requestAnimationFrame(() => playOverlaySlide(scrollToId));
 }
 
 function closeReelsOverlay(nextNav = "home") {
+  if (!overlayOpen) {
+    setActiveNav(nextNav);
+    return;
+  }
   const overlay = document.getElementById("reels-overlay");
-  overlay.querySelectorAll("video").forEach((v) => v.pause());
+  pauseAllOverlayVideos();
+  if (slideObserver) slideObserver.disconnect();
+  overlayOpen = false;
   overlay.classList.remove("open");
   overlay.setAttribute("aria-hidden", "true");
+  document.getElementById("ro-unmute-toast").hidden = true;
   document.body.classList.remove("reels-open");
+  selectReel(activeReelId, false);
   setActiveNav(nextNav);
 }
 
-function renderPyqs() {
-  const list = document.getElementById("pyq-list");
+// ---------------- Short Notes Gallery ----------------
+function renderNotesGallery() {
+  const grid = document.getElementById("notes-grid");
+  const status = document.getElementById("notes-status");
   const q = searchTerm.trim().toLowerCase();
+
   const filtered = PYQS.filter((item) => {
-    const matchSubj = activeSubjFilter === "ALL" || item.subj === activeSubjFilter;
-    const matchText =
-      !q ||
-      item.q.toLowerCase().includes(q) ||
-      item.subj.toLowerCase().includes(q) ||
-      item.points.some((p) => p.toLowerCase().includes(q));
-    return matchSubj && matchText;
+    const matchSubj = notesSubjFilter === "ALL" || item.subj === notesSubjFilter;
+    return matchSubj && matchesSearch(item, q);
   });
 
+  if (q) {
+    status.hidden = false;
+    status.textContent = `Showing ${filtered.length} short note${filtered.length === 1 ? "" : "s"} matching "${searchTerm.trim()}"`;
+  } else {
+    status.hidden = true;
+  }
+
   if (!filtered.length) {
-    list.innerHTML = `<div class="empty-state">No PYQs matched "${searchTerm}". Try searching "Kernel", "Dual", or "Qubit".</div>`;
+    grid.innerHTML = `<div class="empty-state">No short-note pics matched "${escapeHtml(searchTerm)}". Try "Kernel", "PEAS", "BFS", or "Qubit".</div>`;
     return;
   }
 
+  const listIds = filtered.map((x) => x.id);
+  grid.innerHTML = filtered
+    .map(
+      (item) => `
+      <article class="note-card">
+        <button type="button" class="note-thumb-btn" data-zoom-note="${item.id}" aria-label="View full short note for ${escapeHtml(item.noteTitle)}">
+          <img src="${item.noteImg}" alt="${escapeHtml(item.noteTitle)} short note cheat sheet" loading="lazy" width="1200" height="1000" />
+          <div class="note-hover-bar">
+            <span class="note-zoom-pill">🔍 Zoom Note</span>
+          </div>
+        </button>
+        <div class="note-body">
+          <div class="note-meta-row">
+            <span class="pill ${subjPillClass(item.subj)}">${item.subj} · ${item.unit}</span>
+            <span class="pill pill-marks">${item.marks}</span>
+          </div>
+          <h3 class="note-title">${escapeHtml(item.noteTitle)}</h3>
+          <div class="note-actions">
+            <button type="button" class="note-action-link" data-jump-pyq="${item.id}">PYQ Answer →</button>
+            <a class="note-save-btn" href="${item.noteImg}" download="brodev-${item.id}-short-note.webp">Save ↓</a>
+          </div>
+        </div>
+      </article>
+    `
+    )
+    .join("");
+
+  grid.querySelectorAll("[data-zoom-note]").forEach((btn) => {
+    btn.addEventListener("click", () => openNoteLightbox(btn.dataset.zoomNote, listIds));
+  });
+  grid.querySelectorAll("[data-jump-pyq]").forEach((btn) => {
+    btn.addEventListener("click", () => jumpToPyq(btn.dataset.jumpPyq));
+  });
+}
+
+// ---------------- PYQ Vault ----------------
+function renderPyqs(autoExpandId = null) {
+  const list = document.getElementById("pyq-list");
+  const status = document.getElementById("pyq-status");
+  const q = searchTerm.trim().toLowerCase();
+
+  const filtered = PYQS.filter((item) => {
+    const matchSubj = activeSubjFilter === "ALL" || item.subj === activeSubjFilter;
+    return matchSubj && matchesSearch(item, q);
+  });
+
+  if (q) {
+    status.hidden = false;
+    status.textContent = `Showing ${filtered.length} PYQ${filtered.length === 1 ? "" : "s"} matching "${searchTerm.trim()}"`;
+  } else {
+    status.hidden = true;
+  }
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state">No PYQs matched "${escapeHtml(searchTerm)}". Try searching "Kernel", "Dual", "BFS", or "Qubit".</div>`;
+    return;
+  }
+
+  const filteredIds = filtered.map((x) => x.id);
   list.innerHTML = filtered
     .map((item) => {
       const done = revisedSet.has(item.id);
-      const pillClass = item.subj === "OS" ? "pill-os" : item.subj === "AI" ? "pill-ai" : "pill-qc";
+      const isOpen = autoExpandId === item.id;
       return `
-        <article class="pyq-card ${done ? "revised" : ""}" id="card-${item.id}">
-          <div class="pyq-head" data-toggle="${item.id}">
+        <article class="pyq-card ${done ? "revised" : ""} ${isOpen ? "open" : ""}" id="card-${item.id}">
+          <div class="pyq-head" data-toggle="${item.id}" role="button" tabindex="0" aria-expanded="${isOpen}">
             <div>
               <div class="pyq-meta">
-                <span class="pill ${pillClass}">${item.subj} · ${item.unit}</span>
+                <span class="pill ${subjPillClass(item.subj)}">${item.subj} · ${item.unit}</span>
                 <span class="pill pill-marks">${item.marks}</span>
+                <span class="pill pill-pic">📷 Note Pic</span>
                 <span class="pill">${item.year}</span>
               </div>
-              <h3 class="pyq-q">${item.q}</h3>
+              <h3 class="pyq-q">${escapeHtml(item.q)}</h3>
             </div>
             <div class="pyq-actions">
-              <button class="check-btn ${done ? "done" : ""}" data-check="${item.id}">${done ? "✓ REVISED" : "MARK DONE"}</button>
-              <span class="expand-icon">+</span>
+              <button type="button" class="check-btn ${done ? "done" : ""}" data-check="${item.id}">${done ? "✓ REVISED" : "MARK DONE"}</button>
+              <span class="expand-icon" aria-hidden="true">${isOpen ? "−" : "+"}</span>
             </div>
           </div>
           <div class="pyq-body">
+            <div class="pyq-note-box">
+              <div class="pyq-note-bar">
+                <span class="pyq-note-label">Visual Short Note · ${escapeHtml(item.noteTitle)}</span>
+                <div class="pyq-note-btns">
+                  <button type="button" class="mini-btn" data-zoom-note="${item.id}">🔍 Zoom</button>
+                  <a class="mini-btn mini-btn-accent" href="${item.noteImg}" download="brodev-${item.id}-short-note.webp">Save Pic ↓</a>
+                  ${
+                    item.reelId
+                      ? `<button type="button" class="mini-btn" data-watch-reel="${item.reelId}">▶ Watch Reel</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+              <button type="button" class="pyq-note-img-btn" data-zoom-note="${item.id}" aria-label="Zoom short note image">
+                <img src="${item.noteImg}" alt="${escapeHtml(item.noteTitle)} exam short note" loading="lazy" width="1200" height="1000" />
+              </button>
+            </div>
+
             <div class="ans-label">Exam Answer Blueprint</div>
             <ul class="ans-points">
-              ${item.points.map((p) => `<li>${p}</li>`).join("")}
+              ${item.points.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}
             </ul>
-            <div class="diagram-cue">Diagram Cue: ${item.diagram}</div>
+            <div class="pyq-foot-cues">
+              <div class="diagram-cue">Diagram Cue: ${escapeHtml(item.diagram)}</div>
+            </div>
           </div>
         </article>
       `;
     })
     .join("");
 
+  const toggleCard = (id) => {
+    const card = document.getElementById(`card-${id}`);
+    if (!card) return;
+    const isOpen = card.classList.toggle("open");
+    card.querySelector(".expand-icon").textContent = isOpen ? "−" : "+";
+    card.querySelector("[data-toggle]").setAttribute("aria-expanded", String(isOpen));
+  };
+
   list.querySelectorAll("[data-toggle]").forEach((head) => {
     head.addEventListener("click", (e) => {
       if (e.target.closest("[data-check]")) return;
-      const card = document.getElementById(`card-${head.dataset.toggle}`);
-      const isOpen = card.classList.toggle("open");
-      card.querySelector(".expand-icon").textContent = isOpen ? "−" : "+";
+      toggleCard(head.dataset.toggle);
+    });
+    head.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        if (e.target.closest("[data-check]")) return;
+        e.preventDefault();
+        toggleCard(head.dataset.toggle);
+      }
     });
   });
 
@@ -424,27 +1221,250 @@ function renderPyqs() {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       const id = btn.dataset.check;
-      if (revisedSet.has(id)) revisedSet.delete(id);
-      else revisedSet.add(id);
+      if (revisedSet.has(id)) {
+        revisedSet.delete(id);
+        showToast("Marked as pending");
+      } else {
+        revisedSet.add(id);
+        showToast("Marked as revised ✓");
+      }
       saveRevised();
+      const openIds = new Set([...list.querySelectorAll(".pyq-card.open")].map((c) => c.id.replace("card-", "")));
       renderPyqs();
+      openIds.forEach((oid) => {
+        const c = document.getElementById(`card-${oid}`);
+        if (c) {
+          c.classList.add("open");
+          c.querySelector(".expand-icon").textContent = "−";
+          c.querySelector("[data-toggle]").setAttribute("aria-expanded", "true");
+        }
+      });
     });
+  });
+
+  list.querySelectorAll("[data-zoom-note]").forEach((btn) => {
+    btn.addEventListener("click", () => openNoteLightbox(btn.dataset.zoomNote, filteredIds));
+  });
+  list.querySelectorAll("[data-watch-reel]").forEach((btn) => {
+    btn.addEventListener("click", () => openReelsOverlay(btn.dataset.watchReel));
   });
 }
 
-// Init
+function jumpToPyq(id) {
+  const item = PYQS.find((x) => x.id === id);
+  if (!item) return;
+  closeNoteLightbox();
+  if (overlayOpen) closeReelsOverlay("pyqs");
+  if (activeSubjFilter !== "ALL" && activeSubjFilter !== item.subj) {
+    activeSubjFilter = item.subj;
+    document.querySelectorAll("#pyq-filters .filter-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.subj === activeSubjFilter);
+    });
+  }
+  renderPyqs(id);
+  setActiveNav("pyqs");
+  setTimeout(() => {
+    document.getElementById(`card-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 40);
+}
+
+// ---------------- Short-Note Fullscreen Lightbox ----------------
+const lbEl = document.getElementById("note-lightbox");
+const lbImg = document.getElementById("lb-img");
+const lbImgWrap = document.getElementById("lb-img-wrap");
+const lbZoomBtn = document.getElementById("lb-zoom-btn");
+const lbOpenReelBtn = document.getElementById("lb-open-reel-btn");
+
+function setLightboxZoom(zoomed) {
+  lbImgWrap.classList.toggle("zoomed", zoomed);
+  lbZoomBtn.setAttribute("aria-pressed", String(zoomed));
+  lbZoomBtn.textContent = zoomed ? "Fit Screen" : "Zoom";
+}
+
+function renderLightboxItem() {
+  const id = lbItems[lbIndex];
+  const item = PYQS.find((x) => x.id === id);
+  if (!item) return;
+
+  setLightboxZoom(false);
+  lbImg.src = item.noteImg;
+  lbImg.alt = `${item.noteTitle} exam short note`;
+  document.getElementById("lb-pill").textContent = `${item.subj} · ${item.unit.toUpperCase()} · ${item.marks}`;
+  document.getElementById("lb-title").textContent = item.noteTitle;
+  document.getElementById("lb-counter").textContent = `${lbIndex + 1} / ${lbItems.length}`;
+  document.getElementById("lb-caption").textContent = item.noteCaption;
+
+  const dl = document.getElementById("lb-download-btn");
+  dl.href = item.noteImg;
+  dl.download = `brodev-${item.id}-short-note.webp`;
+
+  document.getElementById("lb-prev").style.display = lbItems.length > 1 ? "grid" : "none";
+  document.getElementById("lb-next").style.display = lbItems.length > 1 ? "grid" : "none";
+
+  if (item.reelId) {
+    lbOpenReelBtn.hidden = false;
+    lbOpenReelBtn.onclick = () => {
+      closeNoteLightbox();
+      openReelsOverlay(item.reelId);
+    };
+  } else {
+    lbOpenReelBtn.hidden = true;
+  }
+
+  document.getElementById("lb-open-pyq-btn").onclick = () => jumpToPyq(item.id);
+}
+
+function openNoteLightbox(id, contextIds = null) {
+  lbItems = contextIds && contextIds.length ? [...contextIds] : PYQS.map((p) => p.id);
+  const idx = lbItems.indexOf(id);
+  lbIndex = idx >= 0 ? idx : 0;
+  lbOpen = true;
+  lbEl.classList.add("open");
+  lbEl.setAttribute("aria-hidden", "false");
+  document.body.classList.add("lightbox-open");
+  renderLightboxItem();
+}
+
+function closeNoteLightbox() {
+  if (!lbOpen) return;
+  lbOpen = false;
+  lbEl.classList.remove("open");
+  lbEl.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("lightbox-open");
+  setLightboxZoom(false);
+  if (overlayOpen) {
+    playOverlaySlide(activeReelId);
+  }
+}
+
+function stepLightbox(delta) {
+  if (lbItems.length <= 1) return;
+  lbIndex = (lbIndex + delta + lbItems.length) % lbItems.length;
+  renderLightboxItem();
+}
+
+document.getElementById("lb-backdrop").addEventListener("click", closeNoteLightbox);
+document.getElementById("lb-close").addEventListener("click", closeNoteLightbox);
+document.getElementById("lb-prev").addEventListener("click", () => stepLightbox(-1));
+document.getElementById("lb-next").addEventListener("click", () => stepLightbox(1));
+lbZoomBtn.addEventListener("click", () => setLightboxZoom(!lbImgWrap.classList.contains("zoomed")));
+lbImg.addEventListener("click", () => setLightboxZoom(!lbImgWrap.classList.contains("zoomed")));
+
+function shareLink(url) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard
+      .writeText(url)
+      .then(() => showToast("Link copied to clipboard!"))
+      .catch(() => showToast("Copy failed — copy URL from bar"));
+  } else {
+    showToast("Link ready: " + url);
+  }
+}
+
+// ---------------- Scroll Spy ----------------
+function initScrollSpy() {
+  const sections = ["top", "subjects", "notes", "pyqs"].map((id) => document.getElementById(id)).filter(Boolean);
+  const navMap = { top: "home", subjects: "subjects", notes: "notes", pyqs: "pyqs" };
+  const spy = new IntersectionObserver(
+    (entries) => {
+      if (overlayOpen || lbOpen) return;
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          setActiveNav(navMap[e.target.id] || "home");
+        }
+      }
+    },
+    { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+  );
+  sections.forEach((s) => spy.observe(s));
+}
+
+// ---------------- Global Keyboard Shortcuts ----------------
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, textarea")) {
+    if (e.key === "Escape") {
+      e.target.blur();
+    }
+    return;
+  }
+
+  if (lbOpen) {
+    if (e.key === "Escape") closeNoteLightbox();
+    if (e.key === "ArrowRight") stepLightbox(1);
+    if (e.key === "ArrowLeft") stepLightbox(-1);
+    if (e.key.toLowerCase() === "z") setLightboxZoom(!lbImgWrap.classList.contains("zoomed"));
+    return;
+  }
+
+  if (overlayOpen) {
+    const idx = REELS.findIndex((x) => x.id === activeReelId);
+    const activeVid = document.querySelector(`#ro-feed video[data-video="${activeReelId}"]`);
+    if (e.key === "Escape") {
+      closeReelsOverlay("home");
+    } else if (e.key === "ArrowDown" || e.key.toLowerCase() === "j") {
+      e.preventDefault();
+      goToReelIndex(idx + 1);
+    } else if (e.key === "ArrowUp" || e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      goToReelIndex(idx - 1);
+    } else if (e.key === " ") {
+      e.preventDefault();
+      if (activeVid) {
+        if (activeVid.paused) activeVid.play().catch(() => {});
+        else activeVid.pause();
+      }
+    } else if (e.key.toLowerCase() === "m") {
+      toggleOverlayMute();
+    } else if (e.key === "ArrowRight" && activeVid && Number.isFinite(activeVid.duration)) {
+      activeVid.currentTime = Math.min(activeVid.duration, activeVid.currentTime + 5);
+    } else if (e.key === "ArrowLeft" && activeVid) {
+      activeVid.currentTime = Math.max(0, activeVid.currentTime - 5);
+    } else if (e.key.toLowerCase() === "n") {
+      const r = REELS[idx];
+      if (r && r.relatedNotes.length) {
+        pauseAllOverlayVideos();
+        openNoteLightbox(r.relatedNotes[0], r.relatedNotes);
+      }
+    }
+  }
+});
+
+// ---------------- Wire Controls & Init ----------------
 document.getElementById("stat-reels").textContent = REELS.length;
+document.getElementById("nav-reels-count").textContent = REELS.length;
+document.getElementById("stat-notes").textContent = PYQS.length;
 document.getElementById("stat-pyqs").textContent = PYQS.length;
+
 saveRevised();
+updateSidebarMuteUI();
+updateSidebarSpeedUI();
 renderSubjects();
-renderQueue();
+renderMobileReelsRail();
 renderReelsOverlay();
+selectReel(activeReelId, false);
+renderNotesGallery();
 renderPyqs();
+initScrollSpy();
 
 document.querySelectorAll("[data-open-reels]").forEach((btn) => {
   btn.addEventListener("click", () => openReelsOverlay(activeReelId));
 });
 document.getElementById("ro-close").addEventListener("click", () => closeReelsOverlay("home"));
+document.getElementById("ro-prev").addEventListener("click", () => {
+  goToReelIndex(REELS.findIndex((x) => x.id === activeReelId) - 1);
+});
+document.getElementById("ro-next").addEventListener("click", () => {
+  goToReelIndex(REELS.findIndex((x) => x.id === activeReelId) + 1);
+});
+document.getElementById("ro-auto-btn").addEventListener("click", () => {
+  autoNext = !autoNext;
+  localStorage.setItem("brodev_autonext", JSON.stringify(autoNext));
+  syncOverlayControls();
+  renderQueue();
+  showToast(autoNext ? "Auto-Next enabled" : "Loop current reel enabled");
+});
+document.getElementById("ro-top-mute").addEventListener("click", () => toggleOverlayMute());
+document.getElementById("ro-unmute-toast").addEventListener("click", () => toggleOverlayMute(true));
 
 document.querySelectorAll("[data-nav]").forEach((el) => {
   el.addEventListener("click", (e) => {
@@ -461,16 +1481,36 @@ document.querySelectorAll("[data-nav]").forEach((el) => {
   });
 });
 
+document.querySelectorAll("#notes-filters .filter-btn").forEach((btn) => {
+  btn.addEventListener("click", () => setNotesFilter(btn.dataset.subj));
+});
 document.querySelectorAll("#pyq-filters .filter-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    activeSubjFilter = btn.dataset.subj;
-    document.querySelectorAll("#pyq-filters .filter-btn").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    renderPyqs();
-  });
+  btn.addEventListener("click", () => setPyqFilter(btn.dataset.subj));
 });
 
-document.getElementById("search-input").addEventListener("input", (e) => {
+const searchInput = document.getElementById("search-input");
+const searchClear = document.getElementById("search-clear");
+searchInput.addEventListener("input", (e) => {
   searchTerm = e.target.value;
+  searchClear.hidden = !searchTerm.trim();
+  renderNotesGallery();
   renderPyqs();
 });
+searchClear.addEventListener("click", () => {
+  searchTerm = "";
+  searchInput.value = "";
+  searchClear.hidden = true;
+  renderNotesGallery();
+  renderPyqs();
+  searchInput.focus();
+});
+
+// Deep links (?reel=os-p2 or ?note=qc-q1)
+const params = new URLSearchParams(window.location.search);
+const deepReel = params.get("reel");
+const deepNote = params.get("note");
+if (deepReel && REELS.some((r) => r.id === deepReel)) {
+  openReelsOverlay(deepReel);
+} else if (deepNote && PYQS.some((p) => p.id === deepNote)) {
+  openNoteLightbox(deepNote);
+}
