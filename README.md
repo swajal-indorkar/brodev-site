@@ -1,0 +1,12 @@
+# bro.dev (@bro.dev404)
+
+Visual B.Tech CSE study hub for **RTMNU IV Semester (NEP)** — 60 fps Hinglish Reels + exam-ready **PYQ Answer Blueprints**.
+
+## Included
+- **OS Unit 1 Reels (`BCSE4T12`):** Parts 01, 02, and 03 (1080×1920, 60 fps)
+- **PYQ Vault:** Filterable by subject (`OS`, `AI`, `Quantum`) with expandable Answer Blueprints & Diagram Cues
+- **Progress Tracker:** Saves revised PYQs locally in the browser (`localStorage`)
+
+## Hosting
+- Live on **GitHub Pages** (`https://swajal-indorkar.github.io/brodev-site/`)
+- Ready for one-click migration to **Vercel** (`vercel.json` included)

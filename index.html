@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>bro.dev (@bro.dev404) — RTMNU CSE 4th Sem Reels & PYQs</title>
+    <link rel="icon" href="assets/logo.jpg" type="image/jpeg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- Top Editorial Masthead -->
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a href="#top" class="brand">
+          <img src="assets/logo.jpg" alt="bro.dev logo" class="brand-avatar" />
+          <div class="brand-meta">
+            <span class="brand-name">bro.dev</span>
+            <span class="brand-handle">@bro.dev404</span>
+          </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#subjects">Subjects</a>
+          <a href="#pyqs">PYQ Vault</a>
+          <a href="#reels-panel" class="nav-reels-link">Reels <span class="badge-count">3</span></a>
+        </nav>
+
+        <div class="search-wrap">
+          <input id="search-input" type="search" placeholder="Search OS, Kernel, PYQ..." aria-label="Search topics and PYQs" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Editorial Layout -->
+    <main id="top" class="page-shell">
+      <!-- Left / Primary Study Column -->
+      <div class="main-col">
+        <!-- Hero Intro Card -->
+        <section class="hero-card paper-card">
+          <div class="hero-eyebrow">
+            <span class="tag-red">RTMNU B.TECH CSE · IV SEM (NEP)</span>
+            <span class="tag-outline">UNIT-BY-UNIT · 60 FPS</span>
+          </div>
+          <h1 class="hero-title">
+            B.Tech CSE concepts in <span class="hl-yellow">60 seconds.</span>
+          </h1>
+          <p class="hero-desc">
+            Simple Hinglish intuition + exam-ready English blueprints, diagrams, and solved
+            <strong>PYQs</strong> — zero boring slides, zero dark-neon AI slop. Built by
+            <strong>bro.dev</strong> (<span class="mono">@bro.dev404</span>).
+          </p>
+          <div class="hero-stats">
+            <div class="stat-box">
+              <span class="stat-val" id="stat-reels">3</span>
+              <span class="stat-lbl">60fps Reels Live</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="stat-pyqs">12</span>
+              <span class="stat-lbl">Exam PYQs Ready</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="stat-done">0/12</span>
+              <span class="stat-lbl">PYQs Revised</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Subjects Strip -->
+        <section id="subjects" class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">IV Sem Subjects</h2>
+            <span class="section-sub mono">BCSE4T12 · BCSE4T13 · BMD4T14</span>
+          </div>
+          <div class="subject-grid" id="subject-grid">
+            <!-- Populated by app.js -->
+          </div>
+        </section>
+
+        <!-- PYQ Vault Section -->
+        <section id="pyqs" class="section-block">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">PYQ Vault & Answer Blueprints</h2>
+              <p class="section-sub">Filter by subject or marks. Click any question to open its exam-ready points & diagram cue.</p>
+            </div>
+            <div class="filter-row" id="pyq-filters">
+              <button class="filter-btn active" data-subj="ALL">All</button>
+              <button class="filter-btn" data-subj="OS">OS</button>
+              <button class="filter-btn" data-subj="AI">AI</button>
+              <button class="filter-btn" data-subj="QC">Quantum</button>
+            </div>
+          </div>
+
+          <div class="pyq-list" id="pyq-list">
+            <!-- Populated by app.js -->
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+          <span><strong>bro.dev</strong> · @bro.dev404</span>
+          <span class="mono">RTMNU B.Tech CSE (IV Sem · NEP) · Warm Archival Edition</span>
+        </footer>
+      </div>
+
+      <!-- Right Sticky Reels Sidebar -->
+      <aside id="reels-panel" class="reels-col" aria-label="Reels video player">
+        <div class="reels-sticky paper-card">
+          <div class="reels-header">
+            <div class="reels-title-wrap">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span class="reels-heading">REELS FEED</span>
+            </div>
+            <span class="mono reels-fps">1080×1920 · 60 FPS</span>
+          </div>
+
+          <!-- Active Vertical 9:16 Video Player -->
+          <div class="player-frame">
+            <video id="reel-player" controls playsinline preload="metadata" poster="assets/poster_p1.jpg">
+              <source id="reel-source" src="videos/os_part1.mp4" type="video/mp4" />
+              Your browser does not support video playback.
+            </video>
+          </div>
+
+          <div class="now-playing">
+            <div class="np-meta">
+              <span id="np-badge" class="np-pill">OS · UNIT 1 · PART 01</span>
+              <span id="np-dur" class="mono np-dur">0:49</span>
+            </div>
+            <h3 id="np-title" class="np-title">OS Bridge, Objectives, Functions & Evolution</h3>
+            <p id="np-note" class="np-note">Exam cue: Draw the 4-layer stack (User → Apps → Kernel → HW) + list 4 core functions.</p>
+          </div>
+
+          <!-- Queue List -->
+          <div class="queue-head mono">UP NEXT · TAP TO WATCH</div>
+          <div class="reel-queue" id="reel-queue">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
