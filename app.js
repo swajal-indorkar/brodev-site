@@ -245,6 +245,15 @@ function saveRevised() {
   document.getElementById("stat-done").textContent = `${revisedSet.size}/${PYQS.length}`;
 }
 
+function setActiveNav(key) {
+  document.querySelectorAll(".bottom-nav .bn-item").forEach((b) => {
+    b.classList.toggle("active", b.dataset.nav === key);
+  });
+  document.querySelectorAll(".top-nav a[data-nav]").forEach((a) => {
+    a.classList.toggle("active", a.dataset.nav === key);
+  });
+}
+
 function renderSubjects() {
   const grid = document.getElementById("subject-grid");
   grid.innerHTML = SUBJECTS.map(
@@ -268,6 +277,7 @@ function renderSubjects() {
         b.classList.toggle("active", b.dataset.subj === k);
       });
       renderPyqs();
+      setActiveNav("pyqs");
       document.getElementById("pyqs").scrollIntoView({ behavior: "smooth" });
     });
   });
@@ -310,6 +320,45 @@ function renderQueue() {
   qEl.querySelectorAll(".queue-item").forEach((btn) => {
     btn.addEventListener("click", () => selectReel(btn.dataset.reel, true));
   });
+}
+
+function renderReelsOverlay() {
+  const feed = document.getElementById("ro-feed");
+  feed.innerHTML = REELS.map(
+    (r) => `
+      <div class="ro-slide" data-slide="${r.id}">
+        <div class="ro-card">
+          <video controls playsinline preload="metadata" loop poster="${r.poster}" src="${r.src}"></video>
+          <div class="ro-meta">
+            <span class="ro-pill">${r.badge} · ${r.duration}</span>
+            <div class="ro-title">${r.title}</div>
+            <div class="ro-note">${r.note}</div>
+          </div>
+        </div>
+      </div>
+    `
+  ).join("");
+}
+
+function openReelsOverlay(scrollToId = activeReelId) {
+  const overlay = document.getElementById("reels-overlay");
+  document.getElementById("reel-player").pause();
+  overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden", "false");
+  document.body.classList.add("reels-open");
+  setActiveNav("reels");
+
+  const target = overlay.querySelector(`[data-slide="${scrollToId}"]`);
+  if (target) target.scrollIntoView({ behavior: "auto" });
+}
+
+function closeReelsOverlay(nextNav = "home") {
+  const overlay = document.getElementById("reels-overlay");
+  overlay.querySelectorAll("video").forEach((v) => v.pause());
+  overlay.classList.remove("open");
+  overlay.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("reels-open");
+  setActiveNav(nextNav);
 }
 
 function renderPyqs() {
@@ -389,7 +438,28 @@ document.getElementById("stat-pyqs").textContent = PYQS.length;
 saveRevised();
 renderSubjects();
 renderQueue();
+renderReelsOverlay();
 renderPyqs();
+
+document.querySelectorAll("[data-open-reels]").forEach((btn) => {
+  btn.addEventListener("click", () => openReelsOverlay(activeReelId));
+});
+document.getElementById("ro-close").addEventListener("click", () => closeReelsOverlay("home"));
+
+document.querySelectorAll("[data-nav]").forEach((el) => {
+  el.addEventListener("click", (e) => {
+    const key = el.dataset.nav;
+    if (key === "reels") {
+      e.preventDefault();
+      openReelsOverlay(activeReelId);
+      return;
+    }
+    e.preventDefault();
+    closeReelsOverlay(key);
+    if (key === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+    else document.getElementById(key)?.scrollIntoView({ behavior: "smooth" });
+  });
+});
 
 document.querySelectorAll("#pyq-filters .filter-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
