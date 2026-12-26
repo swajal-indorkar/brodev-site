@@ -33,6 +33,17 @@ const REELS = [
     relatedNotes: ["os-q3", "os-q4"],
   },
   {
+    id: "os-u2-p1",
+    badge: "OS · UNIT 2 · PART 01",
+    shortLabel: "U2 · P01",
+    title: "CPU Scheduling: FCFS, SJF & Round Robin",
+    duration: "0:47",
+    src: "videos/os_unit2_p1.mp4",
+    poster: "assets/poster_u2_p1.jpg",
+    note: "Exam cue: Gantt charts for P1(12), P2(4), P3(2) — FCFS 9.3ms vs SJF 2.7ms vs RR (q=2) 5.3ms.",
+    relatedNotes: ["os-q7"],
+  },
+  {
     id: "ai-p1",
     badge: "AI · UNIT 1 · 3D EDITION",
     shortLabel: "AI · P01",
@@ -51,9 +62,9 @@ const SUBJECTS = [
     code: "BCSE4T12 · PCC-IV",
     key: "OS",
     name: "Operating System",
-    status: "3 REELS + 6 NOTES",
+    status: "4 REELS + 7 NOTES",
     soon: false,
-    desc: "Unit 1 complete: Objectives, Functions, Evolution, Processes, Syscalls, Kernels & Dual Mode.",
+    desc: "Unit 1 complete + Unit 2 CPU Scheduling (FCFS, SJF & Round Robin Gantt charts).",
   },
   {
     code: "BCSE4T13 · PCC-V",
@@ -190,6 +201,24 @@ const PYQS = [
       "Enables permissions, directories, and uniform I/O access across storage devices.",
     ],
     diagram: "File row cards (os_notes.pdf, sched.c) feeding into 4 pills: open() → read() → write() → close().",
+  },
+  {
+    id: "os-q7",
+    subj: "OS",
+    unit: "Unit 2",
+    year: "RTMNU SEE Pattern",
+    marks: "7M",
+    reelId: "os-u2-p1",
+    noteTitle: "CPU Scheduling: FCFS, SJF & Round Robin",
+    noteImg: "assets/notes/os-q7.webp",
+    noteCaption: "Color-coded Gantt charts, exact Waiting Time math (9.3 vs 2.7 vs 5.3 ms), formulas & trade-offs.",
+    q: "Compare FCFS, SJF, and Round Robin (q = 2 ms) CPU Scheduling algorithms with Gantt charts and Average Waiting Time.",
+    points: [
+      "Given AT = 0 for P1 (12 ms), P2 (4 ms), P3 (2 ms): FCFS executes P1 → P2 → P3 with WT (0, 12, 16), Avg WT = 9.3 ms (suffers from Convoy Effect).",
+      "SJF (non-preemptive) runs shortest burst first P3 → P2 → P1 with WT (0, 2, 6), Avg WT = 2.7 ms (−71% lower wait, but risks starvation of long jobs).",
+      "Round Robin (q = 2 ms) gives every process fair time slices with 2.0 ms response time, WT (6, 6, 4), Avg WT = 5.3 ms (zero starvation, small context-switch overhead).",
+    ],
+    diagram: "Draw all 3 Gantt charts (0–18 ms) + state TAT = CT − AT and WT = TAT − BT.",
   },
   {
     id: "ai-q1",
@@ -746,23 +775,6 @@ function renderReelsOverlay() {
               <button type="button" data-retry="${r.id}">Retry</button>
             </div>
 
-            <div class="ro-meta">
-              <div class="ro-meta-chips">
-                <span class="ro-pill">${r.badge}</span>
-                <span class="ro-time-badge" data-time="${r.id}">0:00 / ${r.duration}</span>
-              </div>
-              <div class="ro-title">${escapeHtml(r.title)}</div>
-              <div class="ro-note">${escapeHtml(r.note)}</div>
-              <div class="ro-note-links">
-                ${(r.relatedNotes || [])
-                  .map(
-                    (nid) =>
-                      `<button type="button" class="ro-note-chip" data-reel-note="${nid}" data-from-reel="${r.id}">📷 ${nid.toUpperCase()} Short Note</button>`
-                  )
-                  .join("")}
-              </div>
-            </div>
-
             <div class="ro-scrub-bar" data-scrub="${r.id}" role="slider" aria-label="Seek reel progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
               <div class="ro-scrub-track">
                 <div class="ro-scrub-fill" data-fill="${r.id}"></div>
@@ -791,6 +803,23 @@ function renderReelsOverlay() {
               <span class="ro-act-ico">${ICONS.share}</span>
               <span>Share</span>
             </button>
+          </div>
+
+          <div class="ro-meta">
+            <div class="ro-meta-chips">
+              <span class="ro-pill">${r.badge}</span>
+              <span class="ro-time-badge" data-time="${r.id}">0:00 / ${r.duration}</span>
+            </div>
+            <div class="ro-title">${escapeHtml(r.title)}</div>
+            <div class="ro-note">${escapeHtml(r.note)}</div>
+            <div class="ro-note-links">
+              ${(r.relatedNotes || [])
+                .map(
+                  (nid) =>
+                    `<button type="button" class="ro-note-chip" data-reel-note="${nid}" data-from-reel="${r.id}">📷 ${nid.toUpperCase()} Short Note</button>`
+                )
+                .join("")}
+            </div>
           </div>
         </div>
       </div>
@@ -947,6 +976,9 @@ function playOverlaySlide(id) {
         .catch(() => {
           // Browser autoplay policy fallback: play muted and invite user to unmute
           v.muted = true;
+          isMuted = true;
+          syncOverlayControls();
+          updateSidebarMuteUI();
           document.getElementById("ro-unmute-toast").hidden = false;
           v.play().catch(() => {});
         });
