@@ -55,6 +55,18 @@ const REELS = [
     note: "Exam cue: Russell & Norvig 2×2 grid, 1950 Turing Test, 3D S₀→Rules→Goal tree & KB/WM/Control loop.",
     relatedNotes: ["ai-q3", "ai-q1"],
   },
+  {
+    id: "ai-p2",
+    badge: "AI · UNIT 2 · 3D EDITION",
+    shortLabel: "AI · P02",
+    fpsLabel: "3D · 24 FPS",
+    title: "BFS vs DFS vs A* Search (3D · Bunty Voice)",
+    duration: "1:10",
+    src: "videos/ai_part2.mp4",
+    poster: "assets/poster_ai2.jpg",
+    note: "Exam cue (7M PYQ): BFS Queue O(bᵈ) vs DFS Stack O(bm) vs A* f(n)=g(n)+h(n) admissible heuristic.",
+    relatedNotes: ["ai-q2"],
+  },
 ];
 
 const SUBJECTS = [
@@ -70,9 +82,9 @@ const SUBJECTS = [
     code: "BCSE4T13 · PCC-V",
     key: "AI",
     name: "Artificial Intelligence",
-    status: "1 REEL + 3 NOTES",
+    status: "2 REELS + 3 NOTES",
     soon: false,
-    desc: "Unit 1 reel live: 4 AI Views, Turing Test, State Space & Production System + PEAS & Search PYQs.",
+    desc: "Unit 1 & Unit 2 3D reels live: AI Views, Turing Test, State Space, BFS/DFS/A* Search + PEAS PYQs.",
   },
   {
     code: "BMD4T14 · MDM-II",
@@ -244,7 +256,7 @@ const PYQS = [
     unit: "Unit 2",
     year: "RTMNU SEE Pattern",
     marks: "7M",
-    reelId: null,
+    reelId: "ai-p2",
     noteTitle: "BFS vs DFS vs A* Search",
     noteImg: "assets/notes/ai-q2.webp",
     noteCaption: "Visual traversal trees, f(n) = g(n) + h(n) admissible heuristic rule & complete exam comparison table.",
