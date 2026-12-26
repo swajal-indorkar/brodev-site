@@ -4,7 +4,7 @@ Visual B.Tech CSE study hub for **RTMNU IV Semester (NEP)** — 60 fps Hinglish 
 
 ## Included
 - **OS Unit 1 Reels (`BCSE4T12`):** Parts 01, 02, and 03 (1080×1920, 60 fps)
-- **AI Unit 1 Reel (`BCSE4T13`):** Part 01 — 4 AI Views, Turing Test, State Space & Production System (1080×1920, 60 fps)
+- **AI Unit 1 Reel (`BCSE4T13`):** Part 01 (3D Edition, 1080×1920, 30 fps) — 4 AI Views, Turing Test, 3D State Space Tree & Production System
 - **PYQ Vault:** Filterable by subject (`OS`, `AI`, `Quantum`) with expandable Answer Blueprints & Diagram Cues
 - **Progress Tracker:** Saves revised PYQs locally in the browser (`localStorage`)
 

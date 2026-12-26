@@ -34,13 +34,14 @@ const REELS = [
   },
   {
     id: "ai-p1",
-    badge: "AI · UNIT 1 · PART 01",
+    badge: "AI · UNIT 1 · 3D EDITION",
     shortLabel: "AI · P01",
-    title: "AI Views, Turing Test, State Space & Production Sys",
+    fpsLabel: "3D · 30 FPS",
+    title: "AI Views, Turing Test, State Space & Production Sys (3D)",
     duration: "0:51",
     src: "videos/ai_part1.mp4",
     poster: "assets/poster_ai1.jpg",
-    note: "Exam cue: Russell & Norvig 2×2 grid, 1950 Turing Test, S₀→Rules→Goal & KB/WM/Control loop.",
+    note: "Exam cue: Russell & Norvig 2×2 grid, 1950 Turing Test, 3D S₀→Rules→Goal tree & KB/WM/Control loop.",
     relatedNotes: ["ai-q3", "ai-q1"],
   },
 ];
@@ -593,7 +594,7 @@ function renderQueue() {
         <img src="${r.poster}" alt="${escapeHtml(r.title)}" class="q-thumb" />
         <div class="q-info">
           <div class="q-part">
-            <span>${r.shortLabel || `PART 0${idx + 1}`} · 60 FPS</span>
+            <span>${r.shortLabel || `PART 0${idx + 1}`} · ${r.fpsLabel || "60 FPS"}</span>
             ${savedReels.has(r.id) ? '<span title="Saved">★</span>' : ""}
           </div>
           <div class="q-title">${escapeHtml(r.title)}</div>
