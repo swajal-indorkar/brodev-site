@@ -1,0 +1,20 @@
+BFS, DFS और A-Star हो गए? अब AI Unit Two के remaining exam toppers — Generate and Test, Hill Climbing, Best-First Search, और CSP — साठ seconds में crack करते हैं!
+
+पहला — Generate and Test.
+Simple है: एक solution generate करो, goal test करो... match नहीं हुआ तो अगला try करो। Easy, पर slow!
+
+दूसरा — Hill Climbing!
+हमेशा ऊपर यानी बेहतर heuristic की तरफ चलो।
+पर exam trap याद रखो — इसमें तीन problems आती हैं: Local Maximum, Plateau, और Ridge!
+
+तीसरा — Best-First Search!
+Priority Queue से सबसे promising node पहले expand करो — greedy है, तेज़ चलता है!
+
+चौथा — Problem Reduction और A-O Star!
+बड़े problem को छोटे AND-OR sub-problems में तोड़ दो, ताकि solve करना easy हो जाए।
+
+और last — Constraint Satisfaction Problem, यानी CSP!
+जैसे Map Coloring या Sudoku — हर variable को value दो, बिना कोई rule तोड़े!
+
+Unit Two complete map ready है — save कर लो!
+Next — Unit Three, Knowledge Representation! Follow करो bro dot dev!

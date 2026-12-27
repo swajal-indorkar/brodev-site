@@ -5,11 +5,13 @@ Visual B.Tech CSE study hub for **RTMNU IV Semester (NEP)** — 60 fps Hinglish 
 ## Included
 - **OS Unit 1 Reels (`BCSE4T12`):** Parts 01, 02, and 03 (1080×1920, 60 fps)
 - **OS Unit 2 Reel (`BCSE4T12`):** Part 01 — CPU Scheduling: FCFS, SJF & Round Robin (1080×1920, 60 fps)
-- **AI Unit 1 Reel (`BCSE4T13`):** Part 01 (3D Edition, 1080×1920, 30 fps) — 4 AI Views, Turing Test, 3D State Space Tree & Production System
+- **AI Unit 1 Reel (`BCSE4T13`):** Part 01 (3D Edition, 1080×1920, 30 fps, Bunty voice) — 4 AI Views, Turing Test, 3D State Space Tree & Production System
 - **AI Unit 2 Reel (`BCSE4T13`):** Part 02 (3D Edition, 1080×1920, 24 fps, Bunty voice) — BFS, DFS & A\* Search (`7M PYQ`)
+- **AI Unit 2 Reel (`BCSE4T13`):** Part 03 (3D Edition, 1080×1920, 30 fps, Bunty voice) — Generate & Test, Hill Climbing (3 Traps), Best-First Search, AO\* & CSP
 - **Visual Short Notes:** 13 saveable `1200×1000` WebP cheat-sheet pics (`assets/notes/`) linked directly inside PYQs & Reels
 - **PYQ Vault:** Filterable by subject (`OS`, `AI`, `Quantum`) with expandable Answer Blueprints & Diagram Cues
 - **Progress Tracker:** Saves revised PYQs locally in the browser (`localStorage`)
+- **Content Grid & Sheets Tracker (`tracker/`):** 3-column IG preview grid, Google-Sheets-ready CSV (`content_tracker.csv`), script backup & reusable 3D renderer
 
 ## Hosting
 - Live on **GitHub Pages** (`https://swajal-indorkar.github.io/brodev-site/`)

@@ -1,0 +1,22 @@
+# Secrets / environment variables
+.env
+.env.*
+!.env.example
+
+# Python / virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs & temp files
+*.log
+tmp/

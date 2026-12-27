@@ -48,10 +48,10 @@ const REELS = [
     badge: "AI · UNIT 1 · 3D EDITION",
     shortLabel: "AI · P01",
     fpsLabel: "3D · 30 FPS",
-    title: "AI Views, Turing Test, State Space & Production Sys (3D)",
-    duration: "0:51",
-    src: "videos/ai_part1.mp4",
-    poster: "assets/poster_ai1.jpg",
+    title: "AI Views, Turing Test, State Space & Production Sys (3D · Bunty Voice)",
+    duration: "1:12",
+    src: "videos/ai_part1.mp4?v=bunty2",
+    poster: "assets/poster_ai1.jpg?v=modern1",
     note: "Exam cue: Russell & Norvig 2×2 grid, 1950 Turing Test, 3D S₀→Rules→Goal tree & KB/WM/Control loop.",
     relatedNotes: ["ai-q3", "ai-q1"],
   },
@@ -65,6 +65,18 @@ const REELS = [
     src: "videos/ai_part2.mp4",
     poster: "assets/poster_ai2.jpg",
     note: "Exam cue (7M PYQ): BFS Queue O(bᵈ) vs DFS Stack O(bm) vs A* f(n)=g(n)+h(n) admissible heuristic.",
+    relatedNotes: ["ai-q2"],
+  },
+  {
+    id: "ai-p3",
+    badge: "AI · UNIT 2 · 3D EDITION",
+    shortLabel: "AI · P03",
+    fpsLabel: "3D · 30 FPS",
+    title: "Gen & Test, Hill Climbing, Best-First, AO* & CSP (3D · Bunty Voice)",
+    duration: "1:09",
+    src: "videos/ai_part3.mp4",
+    poster: "assets/poster_ai3.jpg",
+    note: "Exam cue: Hill Climbing traps (Local Max, Plateau, Ridge), Priority Queue h(n), AO* AND-OR tree & CSP (X, D, C).",
     relatedNotes: ["ai-q2"],
   },
 ];
@@ -82,9 +94,9 @@ const SUBJECTS = [
     code: "BCSE4T13 · PCC-V",
     key: "AI",
     name: "Artificial Intelligence",
-    status: "2 REELS + 3 NOTES",
+    status: "3 REELS + 3 NOTES",
     soon: false,
-    desc: "Unit 1 & Unit 2 3D reels live: AI Views, Turing Test, State Space, BFS/DFS/A* Search + PEAS PYQs.",
+    desc: "Unit 1 & Unit 2 complete (3D Bunty reels): AI Views, Turing Test, BFS/DFS/A*, Hill Climbing, AO* & CSP + PEAS PYQs.",
   },
   {
     code: "BMD4T14 · MDM-II",
@@ -97,10 +109,10 @@ const SUBJECTS = [
   {
     code: "BOE4T01–03 · OE-II",
     key: "ALL",
-    name: "Labs & Open Electives",
+    name: "OE-II, AEC/VEC & Labs",
     status: "COMING SOON",
     soon: true,
-    desc: "Hardware & Networking Lab, OS/AI Practicals, Technical Report Writing & UHV notes.",
+    desc: "Biomedical Engg (OE-II), TRW, Economics & Entrepreneurship, UHV, OS/AI Labs & Hardware & Networking Lab.",
   },
 ];
 
@@ -235,7 +247,7 @@ const PYQS = [
   {
     id: "ai-q1",
     subj: "AI",
-    unit: "Unit 1",
+    unit: "Unit 4",
     year: "RTMNU SEE Pattern",
     marks: "7M",
     reelId: null,
@@ -516,7 +528,7 @@ function renderMobileReelsRail() {
         <span class="mr-dur">${r.duration}</span>
         <span class="mr-play-badge" aria-hidden="true">${ICONS.playSm}</span>
         <div class="mr-meta">
-          <div class="mr-part">${r.shortLabel} · 60 FPS</div>
+          <div class="mr-part">${r.shortLabel} · ${r.fpsLabel || "60 FPS"}</div>
           <div class="mr-title">${escapeHtml(r.title)}</div>
         </div>
       </button>

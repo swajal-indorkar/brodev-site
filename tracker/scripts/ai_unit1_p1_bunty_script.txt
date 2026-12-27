@@ -1,0 +1,21 @@
+एक machine जो खुद सोचे... और smart decision ले — यही है Artificial Intelligence! AI Unit One — 60 seconds में crack!
+
+पहले — Four Views of AI. Russell और Norvig का two-by-two grid:
+Think Humanly — brain जैसा सोचना।
+Act Humanly — यहीं आता है Turing Test!
+Think Rationally — pure logic.
+और Act Rationally — Rational Agent! यही best view है।
+
+अब quick timeline!
+Nineteen fifty — Alan Turing का Turing Test, direct four mark question!
+Nineteen fifty-six — Dartmouth Conference से मिला AI नाम।
+Nineteen ninety-seven — IBM Deep Blue... और आज? Large Language Models!
+
+Next — State Space!
+Simple है: S zero से start करो, rules लगाओ, Goal State तक path ढूँढो। Example — Water Jug, Eight-Puzzle, या Maps!
+
+फिर आता है Rich and Knight का Production System:
+Knowledge Base में IF-THEN rules, Working Memory में current state, और Control Strategy best rule चुनती है।
+
+Unit One map ready है — save कर लो! Chatbots, Medical AI और Robotics सब इसी पर चलते हैं।
+Next — B-F-S, D-F-S और A-Star! Follow करो bro dot dev!
