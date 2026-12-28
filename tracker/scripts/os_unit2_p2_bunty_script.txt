@@ -1,0 +1,41 @@
+# Operating System — Unit 2 · Part B (RTMNU BCSE4T12 · Process States, PCB & Threads)
+# Sequel to: OS-U2-P1 (CPU Scheduling: FCFS, SJF & Round Robin — LIVE ON IG /reel/DhaeCKDtdP7/)
+# Visual Style: Evolved Fusion v2 (Deeper 3D Camera + Orbiting State Machine + PCB Exploded Stack + Tight 50–55s Pacing)
+# Render Target: 1080×1920 · 60 fps · CRF 18 · yuv420p (tv / bt709) · -14.0 LUFS
+# Voice: ElevenLabs — Bunty (Use Version 1 for ElevenLabs v3/v4!)
+# Save generated MP3 to: tracker/audio/os_unit2_p2_bunty_v4.mp3
+
+--- VERSION 1: HINDI (DEVANAGARI) + ENGLISH (BEST FOR ELEVENLABS v3/v4) ---
+[excited] Laptop में Chrome, Spotify और VS Code एक साथ कैसे चलते हैं? [pause] सब कमाल है OS के पाँच Process States का — और exam में पूरा सात marks!
+
+[curious] हर Process पाँच stages से गुज़रता है। New में जन्म होता है... Ready queue में line लगती है... Running में CPU मिलता है... I/O आए तो Waiting में rukna... और काम ख़त्म? Terminated!
+
+[energetic] पर OS को हर Process का data कैसे याद रहता है? [pause] PCB से — Process Control Block! मतलब Process का Aadhaar Card! इसमें होता है PID, Current State, Program Counter, Registers और Memory info!
+
+[serious] अब असली speed secret — Process vs Thread! [pause] Process एक heavy house है, अपनी अलग memory के साथ। पर Thread? उसी house के अंदर lightweight workers — shared memory, zero heavy copy! इसलिए context switch lightning fast!
+
+[energetic] Exam cheat-code: पाँच-state diagram बनाओ, PCB के पाँच fields लिखो, और Thread = Lightweight Process chipka दो — सात marks पक्के!
+
+[excited] इसके diagram notes और PYQ blueprint चाहिए? पहले follow करो, और नीचे comment में लिखो PROCESS — मैं सीधा DM में भेज दूँगा!
+
+--- VERSION 2: NO-BRACKET CLEAN (IF USING MULTILINGUAL v2) ---
+Laptop में Chrome, Spotify और VS Code एक साथ कैसे चलते हैं? सब कमाल है OS के पाँच Process States का — और exam में पूरा सात marks!
+
+हर Process पाँच stages से गुज़रता है। New में जन्म होता है... Ready queue में line लगती है... Running में CPU मिलता है... I/O आए तो Waiting में rukna... और काम ख़त्म? Terminated!
+
+पर OS को हर Process का data कैसे याद रहता है? PCB से — Process Control Block! मतलब Process का Aadhaar Card! इसमें होता है PID, Current State, Program Counter, Registers और Memory info!
+
+अब असली speed secret — Process vs Thread! Process एक heavy house है, अपनी अलग memory के साथ। पर Thread? उसी house के अंदर lightweight workers — shared memory, zero heavy copy! इसलिए context switch lightning fast!
+
+Exam cheat-code: पाँच-state diagram बनाओ, PCB के पाँच fields लिखो, और Thread = Lightweight Process chipka दो — सात marks पक्के!
+
+इसके diagram notes और PYQ blueprint चाहिए? पहले follow करो, और नीचे comment में लिखो PROCESS — मैं सीधा DM में भेज दूँगा!
+
+--- EVOLVED FUSION v2 VISUAL & AUDIO STORYBOARD (50–55s · 60 FPS) ---
+1. Hook (0–6s): Frame-0 3D floating Chrome/Spotify/VS Code app tiles zipping into one glowing CPU core ring — instant scroll-stopper!
+2. 5-State Lifecycle (6–19s): Smooth 3D orbital track connecting New -> Ready -> Running -> Waiting (I/O detour!) -> Terminated, with a live glowing Process token racing along the transitions (`Dispatch`, `I/O Wait`, `Interrupt`, `Exit`) and dynamic camera dolly tracking each node!
+3. PCB Exploded 3D Stack (19–31s): Isometric floating "Process ID / Aadhaar Card" layers fanning apart vertically — PID · State · Program Counter · Registers · Memory Limits — with crisp laser callouts.
+4. Process vs Thread Split (31–44s): Dramatic split-stage contrast — Left: Heavy isolated Process container (duplicate Code/Data/Heap copying slow!). Right: Single shared Code/Data/Heap container with 3 blazing Threads racing concurrently (`Fast Context Switch!`).
+5. 7M Exam Blueprint Lock (44–49s): Rapid 3-tile slam (`5-State Diagram ✓ · PCB Fields ✓ · Thread = LWP ✓`).
+6. Outro CTA (49–55s): Follow @bro.dev404 + Comment "PROCESS" + DM notification toast + seamless loop-back.
+7. Audio v2 upgrades: Tighter 122 BPM cyber pulse, UI swoosh/click per state transition, mechanical camera-snap on PCB stack explode, whisper/bass drop on "Thread", -14.0 LUFS dual-pass master.

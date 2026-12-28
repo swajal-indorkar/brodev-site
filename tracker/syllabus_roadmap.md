@@ -12,7 +12,7 @@ Sources from Google Drive:
 | --- | --- | --- | --- | --- |
 | **Operating System** | `BCSE4T12` *(TH says BCSE4T11)* | 5 | **U1: P1 Posted, P2 & P3 Ready (not on IG)** · **U2: CPU Sched Posted** · U3–U5 Pending | **7/7** U1+U2(Sched) Done |
 | **Artificial Intelligence** | `BCSE4T13` *(TH says BCSE4T12)* | 5 | **U1 Posted (Bunty 3D)** · **U2-A Posted (BFS/DFS/A\*)** · **U2-B Posted (`Dhc7hVmBdx1`)** · U3–U5 Pending | **3** Done (`ai-q3` U1, `ai-q2` U2, `ai-q1` U4) |
-| **Quantum Computing** | `BMD4T14` | 4 | **U1-A Posted (`/reel/DhdIQDTJwti/`)** · **U2-A Ready (`qc_part2.mp4`, 60 fps)** · U1-B, U2-B/C, U3–U4 Pending | **3** Done (`qc-q1` U1, `qc-q2/q3` U2) |
+| **Quantum Computing** | `BMD4T14` | 4 | **U1-A Posted (`/reel/DhdIQDTJwti/`)** · **U2-A Posted (`/reel/DhftT4my69x/` · YT `cP8VoTPgVbo`)** · U1-B, U2-B/C, U3–U4 Pending | **3** Done (`qc-q1` U1, `qc-q2/q3` U2) |
 | **Technical Report Writing** | `BAE4T02` | 4 | 0/4 Pending | Pending |
 | **Economics & Entrepreneurship** | `BHM4T02` | 4 | 0/4 Pending | Pending |
 | **Universal Human Values** | `BVE4T02` | 4 | 0/4 Pending | Pending |
@@ -46,7 +46,7 @@ Sources from Google Drive:
 
 ### Quantum Computing (`BMD4T14` · Prof. Manisha Mahule `MM`)
 - [~] **Unit 1 — Basic Concepts (8 hrs):** Complex Numbers, Linear Algebra, Matrices & Operators, Postulates of QM, Qubits & Superposition (**`qc_part1.mp4` Bunty v4 3D LIVE ON IG `/reel/DhdIQDTJwti/` & YT Public `8VDv9tp6Yxg`**, note `qc-q1` DONE)
-- [~] **Unit 2 — Quantum Gates & Circuits (7 hrs):** Universal Logic Gates, Single & Multi-Qubit Gates (`X, H, CNOT` — **`qc_part2.mp4` Evolved Fusion 60 fps READY**), Entanglement, Circuit Dev, Quantum Error Correction (**Notes `qc-q2`, `qc-q3` DONE, `QC-U2-B` Reel & QEC Pending**)
+- [~] **Unit 2 — Quantum Gates & Circuits (7 hrs):** Universal Logic Gates, Single & Multi-Qubit Gates (`X, H, CNOT` — **`qc_part2.mp4` Evolved Fusion 60 fps LIVE `/reel/DhftT4my69x/` & YT `cP8VoTPgVbo`**), Entanglement, Circuit Dev, Quantum Error Correction (**Notes `qc-q2`, `qc-q3` DONE, `QC-U2-B` Reel & QEC Pending**)
 - [ ] **Unit 3 — Quantum Algorithms (8 hrs):** Quantum Parallelism, Deutsch & Deutsch–Jozsa, QFT, Grover's Search Algorithm
 - [ ] **Unit 4 — Quantum Information Theory (8 hrs):** Data Compression, Shannon's & Schumacher's Noiseless Coding Theorems, Noisy Quantum Channels
 
