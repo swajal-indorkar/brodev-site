@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-Regular.otf') format('opentype'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-Medium.otf') format('opentype'); font-weight: 500; }
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-SemiBold.otf') format('opentype'); font-weight: 600; }
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-Bold.otf') format('opentype'); font-weight: 700; }
+  @font-face { font-family: 'InterTight'; src: url('file:///home/swajal/Downloads/brodev-site/assets/inter-tight-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
+  @font-face { font-family: 'Montserrat'; src: url('file:///home/swajal/Downloads/brodev-site/assets/montserrat-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
+  @font-face { font-family: 'JetBrainsMono'; src: url('file:///home/swajal/Downloads/brodev-site/assets/JetBrainsMono-Medium.ttf') format('truetype'); font-weight: 500; }
+  @font-face { font-family: 'JetBrainsMono'; src: url('file:///home/swajal/Downloads/brodev-site/assets/JetBrainsMono-Bold.ttf') format('truetype'); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #04060B; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  const W = 1080, H = 1920;
+  const DURATION = 56.8;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  // Fusion Palette: Manim Vector Clarity + Obsidian Gold + Quantum Cyan/Emerald (Zero pastel slop!)
+  const C = {
+    bg0: '#03050A',
+    bg1: '#070D19',
+    bg2: '#030408',
+    white: '#F8FAFC',
+    sub: '#94A3B8',
+    dim: '#475569',
+    cyan: '#22D3EE',
+    cyanDeep: '#0891B2',
+    gold: '#F5B731',
+    goldBright: '#FDE047',
+    emerald: '#10B981',
+    emeraldBright: '#34D399',
+    coral: '#F43F5E',
+    coralBright: '#FB7185',
+    blue: '#3B82F6',
+    glass: 'rgba(10, 17, 32, 0.90)',
+    line: 'rgba(226, 232, 240, 0.16)',
+  };
+
+  // Spring & Easing helpers (bouncy, alive motion — never static text!)
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const inv = (a, b, v) => clamp((v - a) / (b - a));
+  const eOut = t => 1 - Math.pow(1 - clamp(t), 3);
+  const eIO = t => { t = clamp(t); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; };
+  const eSpring = t => {
+    t = clamp(t);
+    if (t === 0 || t === 1) return t;
+    return 1 - Math.pow(2, -9 * t) * Math.cos(t * Math.PI * 3.4);
+  };
+  const rgba = (hex, a) => {
+    const h = hex.replace('#', '');
+    return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
+  };
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  }
+
+  // Load real QC note image (assets/notes/qc-q1.webp) for the Outro Auto-DM preview!
+  const noteImg = new Image();
+  let noteReady = false;
+  noteImg.onload = () => { noteReady = true; };
+  noteImg.src = 'file:///home/swajal/Downloads/brodev-site/assets/notes/qc-q1.webp';
+
+  // Deterministic quantum lattice sparks
+  let sd = 404999;
+  const rng = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  const sparks = Array.from({ length: 120 }, () => ({
+    x: rng()*W, y: rng()*H, r: 0.9 + rng()*2.3, sp: 10 + rng()*28,
+    col: rng() < 0.45 ? C.cyan : (rng() < 0.8 ? C.gold : C.emerald),
+    ph: rng()*Math.PI*2, a: 0.16 + rng()*0.46,
+  }));
+
+  // WORD-BY-WORD / PHRASE-POPPING KINETIC CAPTIONS (matched to exact audio silencedetect!)
+  const CAPS = [
+    { a: 0.00, b: 1.55, w: [['Normal', C.white], ['computer', C.sub]] },
+    { a: 1.55, b: 2.80, w: [['10,000', C.coralBright], ['SAAL', C.coralBright], ['lega...', C.white]] },
+    { a: 2.80, b: 4.15, w: [['Quantum', C.cyan], ['Computer?', C.white]] },
+    { a: 4.15, b: 5.65, w: [['Sirf', C.white], ['3 MINUTES ⚡', C.emeraldBright]] },
+    { a: 5.65, b: 7.55, w: [['Par aakhir', C.sub], ['KAISE?', C.goldBright]] },
+
+    { a: 7.55, b: 10.60, w: [['Classical Bit =', C.white], ['Simple Coin', C.goldBright]] },
+    { a: 10.60, b: 12.15, w: [['Ya toh', C.sub], ['0 · HEADS', C.cyan]] },
+    { a: 12.15, b: 14.30, w: [['Ya toh', C.sub], ['1 · TAILS', C.goldBright]] },
+    { a: 14.30, b: 16.65, w: [['Ek time par', C.white], ['SIRF 1 STATE', C.coralBright]] },
+
+    { a: 16.65, b: 18.90, w: [['Entry:', C.sub], ['QUBIT ⚡', C.cyan]] },
+    { a: 18.90, b: 21.45, w: [['Coin ko', C.white], ['hawa mein ghumao!', C.goldBright]] },
+    { a: 21.45, b: 25.10, w: [['0 aur 1 —', C.cyan], ['DONO EK SAATH!', C.emeraldBright]] },
+    { a: 25.10, b: 27.95, w: [['SUPERPOSITION!', C.goldBright]] },
+    { a: 27.95, b: 31.00, w: [['|ψ⟩ = α|0⟩ + β|1⟩', C.cyan]] },
+
+    { a: 31.00, b: 34.45, w: [['6M Diagram:', C.goldBright], ['BLOCH SPHERE', C.cyan]] },
+    { a: 34.45, b: 35.95, w: [['North Pole =', C.sub], ['|0⟩', C.cyan]] },
+    { a: 35.95, b: 37.35, w: [['South Pole =', C.sub], ['|1⟩', C.goldBright]] },
+    { a: 37.35, b: 40.40, w: [['Surface =', C.white], ['INFINITE STATES ∞', C.emeraldBright]] },
+
+    { a: 40.40, b: 42.10, w: [['Par ek', C.sub], ['TWIST hai...', C.coralBright]] },
+    { a: 42.10, b: 45.35, w: [['Measure karo →', C.white], ['COLLAPSE!', C.coralBright]] },
+    { a: 45.35, b: 48.10, w: [['Phir se sirf', C.sub], ['0 ya 1!', C.goldBright]] },
+
+    { a: 48.10, b: 51.15, w: [['Bloch Sphere', C.cyan], ['Notes + Site?', C.white]] },
+    { a: 51.15, b: 52.25, w: [['Pehle', C.white], ['FOLLOW @bro.dev404', C.emeraldBright]] },
+    { a: 52.25, b: 54.25, w: [['Comment', C.white], ['"QUBIT"', C.goldBright]] },
+    { a: 54.25, b: 56.80, w: [['Seedha', C.white], ['DM mein bhej dunga! ✓', C.emeraldBright]] },
+  ];
+
+  // Background with crisp quantum coordinate grid & focused volumetric key lights
+  function drawBG(t, cA, cB, dim=0) {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, C.bg0); bg.addColorStop(0.5, C.bg1); bg.addColorStop(1, C.bg2);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // Subtle Manim/Blueprint coordinate lattice drifting gently
+    const ox = (t * 14) % 90, oy = (t * 14) % 90;
+    ctx.strokeStyle = rgba(cA, 0.065 * (1 - dim)); ctx.lineWidth = 1.1;
+    for (let x = -90 + ox; x < W + 90; x += 90) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = -90 + oy; y < H + 90; y += 90) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    const g1 = ctx.createRadialGradient(W*0.25 + Math.sin(t*0.6)*70, 560, 20, W*0.25, 560, 640);
+    g1.addColorStop(0, rgba(cA, 0.24 * (1 - dim*0.6))); g1.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(W*0.78 + Math.cos(t*0.5)*60, 1220, 20, W*0.78, 1220, 600);
+    g2.addColorStop(0, rgba(cB, 0.20 * (1 - dim*0.6))); g2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+    for (const s of sparks) {
+      const y = (s.y - t * s.sp + H * 10) % H;
+      const a = s.a * (1 - dim*0.5) * (0.55 + 0.45 * Math.sin(t * 2.5 + s.ph));
+      ctx.fillStyle = rgba(s.col, a);
+      ctx.beginPath(); ctx.arc(s.x, y, s.r, 0, Math.PI*2); ctx.fill();
+    }
+
+    const vg = ctx.createRadialGradient(W/2, H/2, 420, W/2, H/2, 1180);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, `rgba(2,4,10,${0.62 + dim*0.26})`);
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  }
+
+  function card(x, y, w, h, r, stroke, glow=0) {
+    ctx.save();
+    if (glow > 0) { ctx.shadowColor = stroke; ctx.shadowBlur = glow; }
+    rr(x, y, w, h, r);
+    const cg = ctx.createLinearGradient(x, y, x, y+h);
+    cg.addColorStop(0, C.glass); cg.addColorStop(1, 'rgba(5,9,18,0.96)');
+    ctx.fillStyle = cg; ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = stroke; ctx.lineWidth = glow > 14 ? 2.8 : 1.8; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+r, y+1.5); ctx.lineTo(x+w-r, y+1.5);
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHUD(t, accent) {
+    ctx.save();
+    rr(54, 58, W-108, 68, 34);
+    ctx.fillStyle = 'rgba(6,10,20,0.82)'; ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = accent; ctx.shadowColor = accent; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(92, 92, 7.5, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '700 21px JetBrainsMono'; ctx.fillStyle = C.white;
+    ctx.fillText('BMD4T14 · QUANTUM · U01', 114, 93);
+    rr(W-252, 72, 180, 40, 20);
+    ctx.fillStyle = rgba(accent, 0.16); ctx.fill();
+    ctx.strokeStyle = rgba(accent, 0.72); ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.font = '700 17px JetBrainsMono'; ctx.fillStyle = accent;
+    ctx.fillText('PART 01 · 3D', W-162, 93);
+    // Progress rail
+    const bx=62, by=145, bw=W-124;
+    rr(bx, by, bw, 7, 4); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+    const pw = Math.max(12, bw*clamp(t/DURATION));
+    const pg = ctx.createLinearGradient(bx, 0, bx+bw, 0);
+    pg.addColorStop(0, C.cyan); pg.addColorStop(0.55, C.gold); pg.addColorStop(1, C.emerald);
+    rr(bx, by, pw, 7, 4); ctx.fillStyle = pg; ctx.fill();
+    ctx.fillStyle = '#FFF'; ctx.shadowColor = accent; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(bx+pw, by+3.5, 6.5, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+    // Footer
+    ctx.font = '600 18px JetBrainsMono';
+    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(148,163,184,0.58)';
+    ctx.fillText('RTMNU B.TECH CSE · IV SEM · NEP', 62, 1848);
+    ctx.textAlign = 'right'; ctx.fillStyle = rgba(C.gold, 0.90);
+    ctx.fillText('BRO.DEV · BUNTY 3D', W-62, 1848);
+    ctx.restore();
+  }
+
+  // Kinetic spring-bouncing caption strip (1–3 words pop per beat!)
+  function drawCap(t) {
+    const c = CAPS.find(x => t >= x.a && t < x.b);
+    if (!c) return;
+    const sp = eSpring(inv(c.a, c.a + 0.24, t));
+    const fadeOut = 1 - inv(c.b - 0.08, c.b, t);
+    ctx.save();
+    ctx.translate(W/2, 1692 + (1 - sp) * 26);
+    ctx.scale(lerp(0.84, 1, sp), lerp(0.84, 1, sp));
+    ctx.globalAlpha = clamp(Math.min(inv(c.a, c.a + 0.06, t), fadeOut));
+    ctx.font = '800 42px InterTight';
+    const items = c.w.map(([txt, col]) => {
+      const w = ctx.measureText(txt).width;
+      const hi = col !== C.white && col !== C.sub;
+      return { txt, col, w, pad: hi ? 14 : 0, hi, box: w + (hi ? 28 : 0) };
+    });
+    const gap = 14;
+    const tw = items.reduce((s, it) => s + it.box, 0) + gap * (items.length - 1);
+    const bw = Math.min(W - 70, tw + 68), bh = 96;
+    ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 28;
+    rr(-bw/2, -bh/2, bw, bh, 26);
+    ctx.fillStyle = 'rgba(6,10,20,0.95)'; ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(226,232,240,0.22)'; ctx.lineWidth = 2; ctx.stroke();
+    let x = -tw/2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (const it of items) {
+      if (it.hi) {
+        rr(x, -30, it.box, 60, 14);
+        ctx.fillStyle = rgba(it.col, 0.20); ctx.fill();
+        ctx.strokeStyle = rgba(it.col, 0.72); ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = it.col;
+        ctx.fillText(it.txt, x + it.pad, 2);
+      } else {
+        ctx.fillStyle = it.col;
+        ctx.fillText(it.txt, x, 2);
+      }
+      x += it.box + gap;
+    }
+    ctx.restore();
+  }
+
+  // Helper: Draw true 3D-projected Bloch Sphere!
+  function drawBlochSphere(cx, cy, R, t, stateTheta, statePhi, collapseAlpha=0, pulseCol=C.cyan) {
+    ctx.save();
+    // Outer soft halo
+    const hg = ctx.createRadialGradient(cx, cy, R*0.2, cx, cy, R*1.55);
+    hg.addColorStop(0, rgba(pulseCol, 0.24)); hg.addColorStop(0.6, rgba(pulseCol, 0.05)); hg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx, cy, R*1.55, 0, Math.PI*2); ctx.fill();
+
+    // Sphere translucent shell
+    const sg = ctx.createRadialGradient(cx-R*0.32, cy-R*0.35, 16, cx, cy, R);
+    sg.addColorStop(0, rgba(C.cyan, 0.22)); sg.addColorStop(0.55, 'rgba(10,20,42,0.72)'); sg.addColorStop(1, 'rgba(4,8,18,0.94)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = rgba(pulseCol, 0.78); ctx.lineWidth = 3.2; ctx.stroke();
+
+    // Tilt projection helper (rotY = spin, tiltX = 0.34 rad)
+    const tilt = 0.34;
+    const proj = (x, y, z) => {
+      // x,z horizontal; y up
+      const y2 = y * Math.cos(tilt) - z * Math.sin(tilt);
+      const z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+      return [cx + x * R, cy - y2 * R, z2];
+    };
+
+    // Latitude circles (Equator emphasized)
+    [-0.5, 0, 0.5].forEach(lat => {
+      const rrLat = Math.sqrt(1 - lat*lat);
+      ctx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const a = (i/64) * Math.PI * 2;
+        const [px, py] = proj(Math.cos(a)*rrLat, lat, Math.sin(a)*rrLat);
+        i===0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = lat===0 ? rgba(C.gold, 0.65) : 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = lat===0 ? 2.6 : 1.4;
+      ctx.stroke();
+    });
+
+    // Rotating longitude meridians
+    for (let m = 0; m < 3; m++) {
+      const phi = t * 0.55 + m * Math.PI / 3;
+      ctx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const a = (i/64) * Math.PI * 2;
+        const [px, py] = proj(Math.sin(a)*Math.cos(phi), Math.cos(a), Math.sin(a)*Math.sin(phi));
+        i===0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = 'rgba(34,211,238,0.22)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    // Z Axis (|0> North to |1> South)
+    const [nx, ny] = proj(0, 1.0, 0);
+    const [sx, sy] = proj(0, -1.0, 0);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2.2; ctx.setLineDash([7,6]);
+    ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(sx, sy); ctx.stroke(); ctx.setLineDash([]);
+
+    // North Pole |0>
+    ctx.fillStyle = C.cyan; ctx.shadowColor = C.cyan; ctx.shadowBlur = 22;
+    ctx.beginPath(); ctx.arc(nx, ny, 13, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+    rr(nx - 58, ny - 64, 116, 44, 14);
+    ctx.fillStyle = 'rgba(4,14,24,0.94)'; ctx.fill();
+    ctx.strokeStyle = C.cyan; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 24px JetBrainsMono'; ctx.fillStyle = C.cyan;
+    ctx.fillText('|0⟩', nx, ny - 42);
+
+    // South Pole |1>
+    ctx.fillStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 22;
+    ctx.beginPath(); ctx.arc(sx, sy, 13, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+    rr(sx - 58, sy + 20, 116, 44, 14);
+    ctx.fillStyle = 'rgba(20,14,4,0.94)'; ctx.fill();
+    ctx.strokeStyle = C.gold; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.font = '800 24px JetBrainsMono'; ctx.fillStyle = C.goldBright;
+    ctx.fillText('|1⟩', sx, sy + 42);
+
+    // State vector |ψ⟩ arrow from center to sphere surface!
+    const vx = Math.sin(stateTheta) * Math.cos(statePhi);
+    const vy = Math.cos(stateTheta);
+    const vz = Math.sin(stateTheta) * Math.sin(statePhi);
+    const [tx, ty] = proj(vx, vy, vz);
+    const [ocx, ocy] = proj(0, 0, 0);
+
+    const vecCol = collapseAlpha > 0.5 ? C.coralBright : C.emeraldBright;
+    ctx.strokeStyle = vecCol; ctx.lineWidth = 7.5; ctx.lineCap = 'round';
+    ctx.shadowColor = vecCol; ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.moveTo(ocx, ocy); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(tx, ty, 15, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Origin dot
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(ocx, ocy, 6, 0, Math.PI*2); ctx.fill();
+
+    // |ψ⟩ / SNAP! pill floating cleanly beside tip (zero overlap with |0⟩!)
+    const isSnap = collapseAlpha > 0.5;
+    const lx = tx + (isSnap ? 128 : (vx >= 0 ? 58 : -58));
+    const ly = ty + (isSnap ? 34 : -28);
+    rr(lx - 46, ly - 20, 92, 40, 12);
+    ctx.fillStyle = rgba(vecCol, 0.24); ctx.fill();
+    ctx.strokeStyle = vecCol; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = '800 22px JetBrainsMono'; ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(isSnap ? 'SNAP!' : '|ψ⟩', lx, ly + 1);
+    ctx.restore();
+  }
+
+  // ============== SCENE 1: 0.00 - 7.55s PARADOX HOOK (10,000 YEARS vs 3 MIN!) ==============
+  function s1_hook(t) {
+    drawBG(t, C.cyan, C.gold, 0);
+    // Punch-in camera beat on Frame 0 + 2nd slam at "3 minute!" (4.15s)
+    const camZoom = 1 + 0.055 * Math.exp(-t * 7) + (t >= 4.15 ? 0.04 * Math.exp(-(t-4.15)*7) : 0);
+    ctx.save(); ctx.translate(W/2, 880); ctx.scale(camZoom, camZoom); ctx.translate(-W/2, -880);
+
+    // Top badge
+    const bp = eSpring(inv(0, 0.35, t));
+    ctx.save(); ctx.translate(W/2, 260); ctx.scale(bp, bp);
+    rr(-235, -24, 470, 48, 24);
+    ctx.fillStyle = rgba(C.cyan, 0.16); ctx.fill(); ctx.strokeStyle = C.cyan; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 20px JetBrainsMono'; ctx.fillStyle = C.cyan;
+    ctx.fillText('QUANTUM COMPUTING · UNIT 01', 0, 1);
+    ctx.restore();
+
+    // Giant kinetic headline (IG-GRID SAFE centerpiece!)
+    const hp = eSpring(inv(0.0, 0.42, t));
+    ctx.save(); ctx.translate(W/2, 438); ctx.scale(lerp(0.86, 1, hp), lerp(0.86, 1, hp));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 70px InterTight'; ctx.fillStyle = C.white;
+    ctx.fillText('CLASSICAL vs', 0, -48);
+    const tg = ctx.createLinearGradient(-340, 0, 340, 0);
+    tg.addColorStop(0, C.cyan); tg.addColorStop(0.55, C.white); tg.addColorStop(1, C.goldBright);
+    ctx.font = '800 108px Montserrat'; ctx.fillStyle = tg;
+    ctx.shadowColor = rgba(C.cyan, 0.35); ctx.shadowBlur = 28;
+    ctx.fillText('QUANTUM', 0, 42);
+    ctx.shadowBlur = 0; ctx.restore();
+
+    // SPEED RACE CARD 1: Normal Computer — 10,000 YEARS (slow crawling red bar!)
+    const c1p = eSpring(inv(0.10, 0.55, t));
+    ctx.save(); ctx.translate(W/2, 760); ctx.scale(lerp(0.88, 1, c1p), lerp(0.88, 1, c1p));
+    card(-460, -124, 920, 248, 32, C.coralBright, 22);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '700 22px JetBrainsMono'; ctx.fillStyle = C.coralBright;
+    ctx.fillText('CLASSICAL SUPERCOMPUTER', -416, -68);
+    ctx.font = '800 84px Montserrat'; ctx.fillStyle = C.white;
+    const yrs = Math.round(lerp(0, 10000, eOut(inv(0.25, 2.1, t))));
+    ctx.fillText(`${yrs.toLocaleString()} YEARS`, -416, 12);
+    rr(-416, 72, 832, 26, 13); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
+    const redBar = 832 * lerp(0.08, 0.96, eOut(inv(0.2, 2.3, t)));
+    rr(-416, 72, redBar, 26, 13); ctx.fillStyle = C.coralBright; ctx.fill();
+    ctx.restore();
+
+    // VS burst chip
+    const vp = eSpring(inv(2.4, 2.85, t));
+    ctx.save(); ctx.translate(W/2, 924); ctx.scale(vp || 0.01, vp || 0.01);
+    rr(-52, -32, 104, 64, 32);
+    ctx.fillStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 24; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 26px Montserrat'; ctx.fillStyle = '#0B0904'; ctx.fillText('VS', 0, 2);
+    ctx.restore();
+
+    // SPEED RACE CARD 2: Quantum Computer — 3 MINUTES! (blazing slam!)
+    const qHit = t >= 2.75;
+    const c2p = qHit ? eSpring(inv(2.75, 3.3, t)) : 0.96;
+    const slam = t >= 4.10 ? 1 + 0.04 * Math.exp(-(t-4.10)*8) : 1;
+    ctx.save(); ctx.translate(W/2, 1094); ctx.scale((qHit ? lerp(0.84, 1, c2p) : 0.94) * slam, (qHit ? lerp(0.84, 1, c2p) : 0.94) * slam);
+    ctx.globalAlpha = qHit ? 1 : 0.45;
+    card(-460, -124, 920, 248, 32, C.emeraldBright, t >= 4.1 ? 34 : 16);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '700 22px JetBrainsMono'; ctx.fillStyle = C.emeraldBright;
+    ctx.fillText('QUANTUM COMPUTER (QUBITS)', -416, -68);
+    ctx.font = '800 84px Montserrat'; ctx.fillStyle = t >= 4.1 ? C.emeraldBright : C.white;
+    ctx.fillText(t >= 4.1 ? '3 MINUTES ⚡' : 'SOLVING...', -416, 12);
+    rr(-416, 72, 832, 26, 13); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
+    rr(-416, 72, 832 * (t >= 4.1 ? 0.06 : 0.03), 26, 13); ctx.fillStyle = C.emeraldBright; ctx.fill();
+    ctx.restore();
+
+    // Bottom suspense question ("Par aakhir KAISE?")
+    if (t >= 5.55) {
+      const qp = eSpring(inv(5.55, 6.05, t));
+      ctx.save(); ctx.translate(W/2, 1368); ctx.scale(qp, qp);
+      rr(-320, -48, 640, 96, 48);
+      ctx.fillStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 32; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 38px InterTight'; ctx.fillStyle = '#0A0803';
+      ctx.fillText('PAR AAKHIR KAISE? 🤔', 0, 2);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ============== SCENE 2: 7.55 - 16.65s CLASSICAL BIT = SIMPLE COIN ==============
+  function s2_classical(t) {
+    drawBG(t, C.gold, C.cyan, 0);
+    const hp = eSpring(inv(7.55, 8.1, t));
+    ctx.save(); ctx.translate(W/2, 290); ctx.scale(lerp(0.9, 1, hp), lerp(0.9, 1, hp));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    rr(-196, -78, 392, 42, 21); ctx.fillStyle = rgba(C.gold, 0.16); ctx.fill(); ctx.strokeStyle = C.gold; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.font = '700 18px JetBrainsMono'; ctx.fillStyle = C.goldBright; ctx.fillText('01 · CLASSICAL BIT', 0, -57);
+    ctx.font = '800 72px InterTight'; ctx.fillStyle = C.white; ctx.fillText('The Simple Coin', 0, 12);
+    ctx.restore();
+
+    // Two giant bouncing metallic coins: 0 HEADS vs 1 TAILS
+    const drawCoin = (x, y, val, sub, col, active, tOn) => {
+      const sp = eSpring(inv(tOn, tOn + 0.45, t));
+      const flip = active ? 1 : 0.88;
+      const sx = active ? Math.max(0.2, Math.abs(Math.cos(clamp((t-tOn)/0.45)*Math.PI*2))) : 1;
+      ctx.save(); ctx.translate(x, y); ctx.scale(sp * sx * flip, sp * flip);
+      const r = 156;
+      const cg = ctx.createRadialGradient(-50, -56, 12, 0, 0, r);
+      cg.addColorStop(0, '#FFFFFF'); cg.addColorStop(0.28, col); cg.addColorStop(0.85, '#0F172A'); cg.addColorStop(1, '#020408');
+      ctx.shadowColor = col; ctx.shadowBlur = active ? 42 : 0;
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 118px Montserrat'; ctx.fillStyle = '#070B12'; ctx.fillText(val, 0, -4);
+      ctx.font = '800 26px JetBrainsMono'; ctx.fillStyle = '#070B12'; ctx.fillText(sub, 0, 74);
+      ctx.restore();
+    };
+
+    const hAct = t >= 10.55;
+    const tAct = t >= 12.10;
+    drawCoin(296, 770, '0', 'HEADS', C.cyan, hAct, 10.55);
+    drawCoin(784, 770, '1', 'TAILS', C.gold, tAct, 12.10);
+
+    // Exclusive "OR" divider pill between coins
+    const op = eSpring(inv(10.8, 11.3, t));
+    ctx.save(); ctx.translate(W/2, 770); ctx.scale(op || 0.01, op || 0.01);
+    rr(-54, -42, 108, 84, 24);
+    ctx.fillStyle = C.coral; ctx.shadowColor = C.coral; ctx.shadowBlur = 24; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 34px Montserrat'; ctx.fillStyle = '#FFFFFF'; ctx.fillText('OR', 0, 2);
+    ctx.restore();
+
+    // Bottom state-lock warning bar
+    const lp = eSpring(inv(14.30, 14.85, t));
+    ctx.save(); ctx.translate(W/2, 1168); ctx.scale(lerp(0.86, 1, lp), lerp(0.86, 1, lp));
+    ctx.globalAlpha = clamp(lp * 1.4);
+    card(-454, -98, 908, 196, 30, C.coralBright, 26);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 46px InterTight'; ctx.fillStyle = C.coralBright;
+    ctx.fillText('LOCKED: ONLY 1 STATE', 0, -24);
+    ctx.font = '600 24px JetBrainsMono'; ctx.fillStyle = C.sub;
+    ctx.fillText('Either 0  OR  1  —  NEVER both at once!', 0, 36);
+    ctx.restore();
+  }
+
+  // ============== SCENE 3: 16.65 - 31.00s QUBIT & SUPERPOSITION ==============
+  function s3_qubit(t) {
+    drawBG(t, C.cyan, C.emerald, 0);
+    const zoom = 1 + 0.04 * Math.exp(-(t-16.65)*6) + (t >= 25.1 ? 0.035 * Math.exp(-(t-25.1)*6) : 0);
+    ctx.save(); ctx.translate(W/2, 900); ctx.scale(zoom, zoom); ctx.translate(-W/2, -900);
+
+    const hp = eSpring(inv(16.65, 17.2, t));
+    ctx.save(); ctx.translate(W/2, 286); ctx.scale(lerp(0.88, 1, hp), lerp(0.88, 1, hp));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    rr(-196, -78, 392, 42, 21); ctx.fillStyle = rgba(C.cyan, 0.16); ctx.fill(); ctx.strokeStyle = C.cyan; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.font = '700 18px JetBrainsMono'; ctx.fillStyle = C.cyan; ctx.fillText('02 · SUPERPOSITION', 0, -57);
+    ctx.font = '800 78px InterTight'; ctx.fillStyle = C.white; ctx.fillText('Enter: Qubit', 0, 12);
+    ctx.restore();
+
+    // Spinning 3D quantum coin in mid-air (orbiting 0 + 1 blur rings!)
+    const cy = 760;
+    const sp = eSpring(inv(17.1, 17.8, t));
+    ctx.save(); ctx.translate(W/2, cy); ctx.scale(sp, sp);
+    // Concentric orbital rings
+    for (let k = 0; k < 3; k++) {
+      ctx.save(); ctx.rotate(t * (1.8 + k*0.8) + k*1.1);
+      ctx.strokeStyle = k===0 ? C.cyan : (k===1 ? C.gold : C.emeraldBright);
+      ctx.lineWidth = 4; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.ellipse(0, 0, 238 + k*24, 92 + k*10, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+    // Rapidly spinning core coin blurring between 0 (cyan) and 1 (gold)!
+    const wSpin = Math.cos(t * 9.5);
+    const front0 = wSpin >= 0;
+    const coinCol = front0 ? C.cyan : C.gold;
+    const scx = Math.max(0.18, Math.abs(wSpin));
+    ctx.save(); ctx.scale(scx, 1);
+    const cg = ctx.createRadialGradient(-40, -40, 12, 0, 0, 168);
+    cg.addColorStop(0, '#FFFFFF'); cg.addColorStop(0.32, coinCol); cg.addColorStop(1, '#09111F');
+    ctx.shadowColor = coinCol; ctx.shadowBlur = 46;
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, 168, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 120px Montserrat'; ctx.fillStyle = '#070B12';
+    ctx.fillText(front0 ? '0' : '1', 0, 6);
+    ctx.restore();
+
+    // Floating simultaneous badges on both sides!
+    if (t >= 21.4) {
+      const bp = eSpring(inv(21.4, 21.9, t));
+      [-340, 340].forEach((bx, idx) => {
+        ctx.save(); ctx.translate(bx, Math.sin(t*4+idx)*10); ctx.scale(bp, bp);
+        rr(-64, -46, 128, 92, 22);
+        const col = idx===0 ? C.cyan : C.gold;
+        ctx.fillStyle = rgba(col, 0.22); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+        ctx.font = '800 44px JetBrainsMono'; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(idx===0 ? '|0⟩' : '|1⟩', 0, 2);
+        ctx.restore();
+      });
+    }
+    ctx.restore();
+
+    // Manim-style glowing Equation Box slamming in at 25.1s!
+    const ep = eSpring(inv(25.1, 25.7, t));
+    if (ep > 0.01) {
+      ctx.save(); ctx.translate(W/2, 1244); ctx.scale(lerp(0.84, 1, ep), lerp(0.84, 1, ep));
+      card(-466, -138, 932, 276, 34, C.gold, 30);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 22px JetBrainsMono'; ctx.fillStyle = C.goldBright;
+      ctx.fillText('SUPERPOSITION EQUATION  (EXAM ★)', 0, -82);
+
+      // Color-coded vector formula
+      ctx.font = '800 72px Montserrat';
+      ctx.fillStyle = C.emeraldBright; ctx.fillText('|ψ⟩', -296, 0);
+      ctx.fillStyle = C.white; ctx.fillText('=', -190, 0);
+      ctx.fillStyle = C.cyan; ctx.fillText('α|0⟩', -64, 0);
+      ctx.fillStyle = C.white; ctx.fillText('+', 78, 0);
+      ctx.fillStyle = C.goldBright; ctx.fillText('β|1⟩', 208, 0);
+
+      ctx.font = '600 24px JetBrainsMono'; ctx.fillStyle = C.sub;
+      ctx.fillText('Probabilities:  |α|² + |β|² = 1  (100%)', 0, 86);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ============== SCENE 4: 31.00 - 40.40s 3D BLOCH SPHERE (6M DIAGRAM!) ==============
+  function s4_bloch(t) {
+    drawBG(t, C.cyan, C.gold, 0);
+    const hp = eSpring(inv(31.0, 31.55, t));
+    ctx.save(); ctx.translate(W/2, 286); ctx.scale(lerp(0.9, 1, hp), lerp(0.9, 1, hp));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    rr(-228, -78, 456, 42, 21); ctx.fillStyle = rgba(C.gold, 0.18); ctx.fill(); ctx.strokeStyle = C.gold; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = '700 18px JetBrainsMono'; ctx.fillStyle = C.goldBright; ctx.fillText('6 MARKS · MUST-DRAW DIAGRAM', 0, -57);
+    ctx.font = '800 76px InterTight'; ctx.fillStyle = C.white; ctx.fillText('Bloch Sphere', 0, 12);
+    ctx.restore();
+
+    const sp = eSpring(inv(31.2, 31.9, t));
+    const theta = lerp(0.3, 1.15, 0.5 + 0.5 * Math.sin(t * 1.45));
+    const phi = t * 1.65;
+    ctx.save(); ctx.translate(W/2, 860); ctx.scale(sp, sp);
+    drawBlochSphere(0, 0, 330, t, theta, phi, 0, C.cyan);
+    ctx.restore();
+
+    // 3 quick bottom badges lighting up on speech cues!
+    const chips = [
+      ['|0⟩', 'North Pole', C.cyan, 34.45],
+      ['|1⟩', 'South Pole', C.goldBright, 35.95],
+      ['∞', 'Surface States', C.emeraldBright, 37.35],
+    ];
+    chips.forEach(([k, lbl, col, tOn], i) => {
+      const x = 212 + i * 328, y = 1418;
+      const act = t >= tOn;
+      const cp = act ? eSpring(inv(tOn, tOn + 0.35, t)) : 1;
+      ctx.save(); ctx.translate(x, y); ctx.scale(act ? lerp(0.9, 1.04, cp) : 0.96, act ? lerp(0.9, 1.04, cp) : 0.96);
+      ctx.globalAlpha = act ? 1 : 0.42;
+      card(-144, -84, 288, 168, 28, col, act ? 28 : 0);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 54px Montserrat'; ctx.fillStyle = col; ctx.fillText(k, 0, -20);
+      ctx.font = '700 22px InterTight'; ctx.fillStyle = C.white; ctx.fillText(lbl, 0, 40);
+      ctx.restore();
+    });
+  }
+
+  // ============== SCENE 5: 40.40 - 48.10s WHISPER TWIST & COLLAPSE! ==============
+  function s5_collapse(t) {
+    const collapsed = t >= 43.75;
+    // Dramatic glitch shake right at the collapse snap!
+    const shake = collapsed ? Math.exp(-(t - 43.75) * 14) * 20 : 0;
+    const sx = shake * Math.sin(t * 95), sy = shake * Math.cos(t * 82);
+    ctx.save(); ctx.translate(sx, sy);
+
+    drawBG(t, collapsed ? C.coral : C.cyan, collapsed ? C.gold : C.coral, collapsed ? 0.15 : 0.65);
+
+    // Subtle crimson spotlight during whisper
+    if (!collapsed) {
+      const spg = ctx.createRadialGradient(W/2, 860, 40, W/2, 860, 560);
+      spg.addColorStop(0, rgba(C.coral, 0.20)); spg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = spg; ctx.fillRect(0, 0, W, H);
+    }
+
+    const hp = eSpring(inv(40.4, 40.95, t));
+    ctx.save(); ctx.translate(W/2, 290); ctx.scale(lerp(0.88, 1, hp), lerp(0.88, 1, hp));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    rr(-184, -78, 368, 42, 21); ctx.fillStyle = rgba(C.coral, 0.20); ctx.fill(); ctx.strokeStyle = C.coralBright; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = '700 18px JetBrainsMono'; ctx.fillStyle = C.coralBright; ctx.fillText('03 · MEASUREMENT TWIST', 0, -57);
+    ctx.font = '800 72px InterTight'; ctx.fillStyle = collapsed ? C.coralBright : C.white;
+    ctx.fillText(collapsed ? 'WAVE COLLAPSED!' : 'Par Ek Twist Hai...', 0, 12);
+    ctx.restore();
+
+    // Bloch Sphere snaps violently from superposition (θ=1.1) -> |0⟩ North Pole (θ=0)!!
+    const snap = collapsed ? eOut(inv(43.75, 43.92, t)) : 0;
+    const theta = lerp(1.12 + 0.18*Math.sin(t*5), 0.0, snap);
+    const phi = collapsed ? 0 : t * 4.5;
+    drawBlochSphere(W/2, 850, 320, t, theta, phi, snap, collapsed ? C.coralBright : C.cyan);
+
+    // Laser MEASURE beam striking from right side!
+    if (t >= 42.1 && t < 44.3) {
+      const a = 1 - inv(43.8, 44.3, t);
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.strokeStyle = C.coralBright; ctx.lineWidth = 10; ctx.shadowColor = C.coral; ctx.shadowBlur = 32;
+      ctx.beginPath(); ctx.moveTo(W + 20, 850); ctx.lineTo(W/2 + 40, 850); ctx.stroke();
+      ctx.shadowBlur = 0;
+      rr(W - 310, 774, 240, 48, 16); ctx.fillStyle = C.coral; ctx.fill();
+      ctx.font = '800 22px JetBrainsMono'; ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('MEASURE 👁', W - 190, 798);
+      ctx.restore();
+    }
+
+    // Shockwave ring on collapse!
+    if (collapsed && t < 44.8) {
+      const p = inv(43.75, 44.8, t);
+      ctx.save(); ctx.globalAlpha = 1 - p;
+      ctx.strokeStyle = C.coralBright; ctx.lineWidth = 10 * (1 - p);
+      ctx.beginPath(); ctx.arc(W/2, 850, 120 + p * 520, 0, Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Bottom classic result card
+    if (t >= 45.25) {
+      const rp = eSpring(inv(45.25, 45.8, t));
+      ctx.save(); ctx.translate(W/2, 1380); ctx.scale(rp, rp);
+      card(-440, -98, 880, 196, 30, C.goldBright, 26);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 48px InterTight'; ctx.fillStyle = C.goldBright;
+      ctx.fillText('BACK TO  0  OR  1', 0, -24);
+      ctx.font = '600 24px JetBrainsMono'; ctx.fillStyle = C.sub;
+      ctx.fillText('Observing destroys Superposition!', 0, 36);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ============== SCENE 6: 48.10 - 56.80s FOLLOW + COMMENT "QUBIT" AUTO-DM! ==============
+  function s6_cta(t) {
+    drawBG(t, C.emerald, C.cyan, 0);
+    const hp = eSpring(inv(48.1, 48.65, t));
+    ctx.save(); ctx.translate(W/2, 268); ctx.scale(lerp(0.9, 1, hp), lerp(0.9, 1, hp));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    rr(-220, -68, 440, 40, 20); ctx.fillStyle = rgba(C.emerald, 0.18); ctx.fill(); ctx.strokeStyle = C.emeraldBright; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = '700 18px JetBrainsMono'; ctx.fillStyle = C.emeraldBright; ctx.fillText('FREE 6M EXAM NOTES', 0, -48);
+    ctx.font = '800 68px InterTight'; ctx.fillStyle = C.white; ctx.fillText('Grab Full Notes!', 0, 16);
+    ctx.restore();
+
+    // Real preview card of qc-q1.webp note image!
+    const np = eSpring(inv(48.2, 48.9, t));
+    ctx.save(); ctx.translate(W/2, 668); ctx.scale(lerp(0.86, 1, np), lerp(0.86, 1, np));
+    card(-356, -296, 712, 592, 30, C.cyan, 28);
+    if (noteReady) {
+      ctx.save();
+      rr(-334, -274, 668, 548, 22); ctx.clip();
+      ctx.drawImage(noteImg, -334, -274, 668, 548);
+      ctx.restore();
+    } else {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 32px InterTight'; ctx.fillStyle = C.cyan;
+      ctx.fillText('qc-q1 · Bloch Sphere Notes', 0, 0);
+    }
+    ctx.restore();
+
+    // Step 1: Follow Gate
+    const f1 = eSpring(inv(51.1, 51.6, t));
+    ctx.save(); ctx.translate(W/2, 1084); ctx.scale(lerp(0.88, 1, f1), lerp(0.88, 1, f1));
+    ctx.globalAlpha = clamp(f1*1.4);
+    card(-440, -64, 880, 128, 28, C.emeraldBright, t>=51.1 ? 26 : 0);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '800 28px JetBrainsMono'; ctx.fillStyle = C.emeraldBright; ctx.fillText('STEP 1', -400, 1);
+    ctx.font = '800 40px InterTight'; ctx.fillStyle = C.white; ctx.fillText('Follow @bro.dev404', -236, 1);
+    rr(312, -28, 92, 56, 18); ctx.fillStyle = C.emerald; ctx.fill();
+    ctx.textAlign = 'center'; ctx.font = '800 32px Inter'; ctx.fillStyle = '#04120D'; ctx.fillText('✓', 358, 2);
+    ctx.restore();
+
+    // Step 2: Comment QUBIT Trigger
+    const f2 = eSpring(inv(52.2, 52.75, t));
+    const pulse = t >= 52.7 ? 1 + 0.035 * Math.sin((t-52.7)*9) : 1;
+    ctx.save(); ctx.translate(W/2, 1252); ctx.scale(lerp(0.88, 1, f2)*pulse, lerp(0.88, 1, f2)*pulse);
+    ctx.globalAlpha = clamp(f2*1.4);
+    card(-440, -68, 880, 136, 28, C.goldBright, t>=52.2 ? 32 : 0);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '800 28px JetBrainsMono'; ctx.fillStyle = C.goldBright; ctx.fillText('STEP 2', -400, 1);
+    ctx.font = '800 40px InterTight'; ctx.fillStyle = C.white; ctx.fillText('Comment', -236, 1);
+    rr(156, -36, 248, 72, 20); ctx.fillStyle = C.gold; ctx.fill();
+    ctx.textAlign = 'center'; ctx.font = '800 38px Montserrat'; ctx.fillStyle = '#0B0904'; ctx.fillText('"QUBIT"', 280, 2);
+    ctx.restore();
+
+    // Step 3: Auto-DM Delivered Toast!
+    if (t >= 54.15) {
+      const f3 = eSpring(inv(54.15, 54.7, t));
+      ctx.save(); ctx.translate(W/2, 1444 + (1-f3)*40); ctx.scale(lerp(0.86, 1, f3), lerp(0.86, 1, f3));
+      rr(-410, -52, 820, 104, 52);
+      ctx.fillStyle = C.emerald; ctx.shadowColor = C.emerald; ctx.shadowBlur = 30; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 30px JetBrainsMono'; ctx.fillStyle = '#03130C';
+      ctx.fillText('DM SENT: Notes + bro.dev Link ✓', 0, 2);
+      ctx.restore();
+    }
+
+    // Subtle fade tail
+    if (t > DURATION - 0.5) {
+      ctx.fillStyle = `rgba(3,5,10,${inv(DURATION-0.5, DURATION, t)*0.9})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  const CUTS = [
+    { start: 0.00,  end: 7.55,  fn: s1_hook,      accent: C.cyan },
+    { start: 7.55,  end: 16.65, fn: s2_classical, accent: C.gold },
+    { start: 16.65, end: 31.00, fn: s3_qubit,     accent: C.cyan },
+    { start: 31.00, end: 40.40, fn: s4_bloch,     accent: C.emerald },
+    { start: 40.40, end: 48.10, fn: s5_collapse,  accent: C.coral },
+    { start: 48.10, end: 56.85, fn: s6_cta,       accent: C.emerald },
+  ];
+
+  function renderFrame(t) {
+    ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    const idx = Math.max(0, CUTS.findIndex(c => t >= c.start && t < c.end));
+    const cur = CUTS[idx] || CUTS[CUTS.length-1];
+    const dip = 0.14;
+    if (idx > 0 && t - cur.start < dip) {
+      const p = (t - cur.start) / dip;
+      if (p < 0.5) {
+        CUTS[idx-1].fn(t);
+        ctx.fillStyle = `rgba(3,5,10,${eIO(p*2)})`; ctx.fillRect(0,0,W,H);
+      } else {
+        cur.fn(t);
+        ctx.fillStyle = `rgba(3,5,10,${1 - eIO((p-0.5)*2)})`; ctx.fillRect(0,0,W,H);
+      }
+      const sy = lerp(0, H, p);
+      ctx.fillStyle = rgba(cur.accent, 0.7 * Math.sin(p * Math.PI));
+      ctx.fillRect(0, sy-7, W, 14);
+    } else {
+      cur.fn(t);
+    }
+    drawHUD(t, cur.accent);
+    drawCap(t);
+  }
+
+  window.DURATION = DURATION;
+  window.renderFrame = renderFrame;
+  window.__ready = Promise.all([
+    document.fonts.load('500 22px Inter'),
+    document.fonts.load('800 42px InterTight'),
+    document.fonts.load('800 108px Montserrat'),
+    document.fonts.load('700 24px JetBrainsMono'),
+    document.fonts.ready,
+    new Promise(res => { if (noteReady) res(); else { noteImg.addEventListener('load', res, { once: true }); setTimeout(res, 1500); } }),
+  ]).then(() => { renderFrame(0.0); return true; });
+})();
+</script>
+</body>
+</html>

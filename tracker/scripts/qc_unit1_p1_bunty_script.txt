@@ -1,0 +1,29 @@
+# Quantum Computing — Unit 1 · Part 01 (RTMNU BMD4T14)
+# Covers existing note: assets/notes/qc-q1.webp (Bit vs Qubit, Superposition & Bloch Sphere)
+# Voice: ElevenLabs — Bunty (Use Devanagari + English block below for BEST pronunciation!)
+
+--- VERSION 1: HINDI (DEVANAGARI) + ENGLISH (BEST FOR ELEVENLABS v3/v4) ---
+[excited] Normal computer दस हज़ार साल लेगा... पर Quantum Computer? सिर्फ़ तीन मिनट! [pause] पर आख़िर कैसे?
+
+[curious] Classical Bit को देखो — ये एक simple coin है। [pause] या तो ज़ीरो — Heads! या तो वन — Tails! एक time पर सिर्फ़ एक state!
+
+[energetic] अब entry होती है Qubit की! [pause] Qubit उस coin को हवा में घुमा देता है। घूमते वक़्त वो ज़ीरो और वन... दोनों एक साथ होता है! [serious] इसी superpower को कहते हैं Superposition — साइ बराबर ऐल्फ़ा ज़ीरो, प्लस बीटा वन!
+
+[curious] Exam में छह marks का diagram पूछते हैं — Bloch Sphere! North pole पर ज़ीरो, South pole पर वन... और पूरी surface पर infinite Quantum states!
+
+[whispers] पर एक twist है... [pause] जैसे ही तुम measure करते हो, Superposition collapse! Answer फिर से सिर्फ़ ज़ीरो या वन!
+
+[excited] इसके exact Bloch Sphere notes और website link चाहिए? पहले follow करो, और नीचे comment में लिखो QUBIT — मैं सीधा DM में भेज दूँगा!
+
+--- VERSION 2: NO-BRACKET CLEAN (IF USING MULTILINGUAL v2) ---
+Normal computer दस हज़ार साल लेगा... पर Quantum Computer? सिर्फ़ तीन मिनट! पर आख़िर कैसे?
+
+Classical Bit को देखो — ये एक simple coin है। या तो ज़ीरो — Heads! या तो वन — Tails! एक time पर सिर्फ़ एक state!
+
+अब entry होती है Qubit की! Qubit उस coin को हवा में घुमा देता है। घूमते वक़्त वो ज़ीरो और वन... दोनों एक साथ होता है! इसी superpower को कहते हैं Superposition — साइ बराबर ऐल्फ़ा ज़ीरो, प्लस बीटा वन!
+
+Exam में छह marks का diagram पूछते हैं — Bloch Sphere! North pole पर ज़ीरो, South pole पर वन... और पूरी surface पर infinite Quantum states!
+
+पर एक twist है... जैसे ही तुम measure करते हो, Superposition collapse! Answer फिर से सिर्फ़ ज़ीरो या वन!
+
+इसके exact Bloch Sphere notes और website link चाहिए? पहले follow करो, और नीचे comment में लिखो QUBIT — मैं सीधा DM में भेज दूँगा!

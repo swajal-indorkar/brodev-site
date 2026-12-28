@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-Regular.otf') format('opentype'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-Medium.otf') format('opentype'); font-weight: 500; }
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-SemiBold.otf') format('opentype'); font-weight: 600; }
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-Bold.otf') format('opentype'); font-weight: 700; }
+  @font-face { font-family: 'InterTight'; src: url('file:///home/swajal/Downloads/brodev-site/assets/inter-tight-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
+  @font-face { font-family: 'Montserrat'; src: url('file:///home/swajal/Downloads/brodev-site/assets/montserrat-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
+  @font-face { font-family: 'JetBrainsMono'; src: url('file:///home/swajal/Downloads/brodev-site/assets/JetBrainsMono-Medium.ttf') format('truetype'); font-weight: 500; }
+  @font-face { font-family: 'JetBrainsMono'; src: url('file:///home/swajal/Downloads/brodev-site/assets/JetBrainsMono-Bold.ttf') format('truetype'); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #020409; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  const W = 1080, H = 1920;
+  const DURATION = 70.85;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  // Offscreen grain tile (anti-banding cinema texture, baked once!)
+  const grainCanvas = document.createElement('canvas');
+  grainCanvas.width = 256; grainCanvas.height = 256;
+  const gctx = grainCanvas.getContext('2d');
+  const gimg = gctx.createImageData(256, 256);
+  let gsd = 99123;
+  const grng = () => { gsd = (gsd * 1664525 + 1013904223) >>> 0; return gsd / 4294967296; };
+  for (let i = 0; i < gimg.data.length; i += 4) {
+    const v = Math.floor(grng() * 255);
+    gimg.data[i] = v; gimg.data[i + 1] = v; gimg.data[i + 2] = v; gimg.data[i + 3] = 10;
+  }
+  gctx.putImageData(gimg, 0, 0);
+  const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
+
+  // Evolved Fusion Palette — familiar bro.dev Obsidian + Manim Vector Clarity
+  const C = {
+    bg0: '#020409',
+    bg1: '#060C18',
+    bg2: '#020307',
+    white: '#F8FAFC',
+    sub: '#94A3B8',
+    dim: '#475569',
+    cyan: '#22D3EE',
+    cyanHi: '#67E8F9',
+    cyanDeep: '#0891B2',
+    gold: '#F5B731',
+    goldHi: '#FDE047',
+    emerald: '#10B981',
+    emeraldHi: '#34D399',
+    coral: '#F43F5E',
+    coralHi: '#FB7185',
+    violet: '#A78BFA',
+  };
+
+  // Math & Spring Easing
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const inv = (a, b, v) => clamp((v - a) / Math.max(1e-6, b - a));
+  const eOut = t => 1 - Math.pow(1 - clamp(t), 3);
+  const eOut5 = t => 1 - Math.pow(1 - clamp(t), 5);
+  const eIO = t => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  const eSpring = t => {
+    t = clamp(t);
+    if (t === 0 || t === 1) return t;
+    return 1 - Math.pow(2, -9.5 * t) * Math.cos(t * Math.PI * 3.1);
+  };
+  const ePop = t => {
+    t = clamp(t);
+    if (t === 0 || t === 1) return t;
+    return 1 - Math.pow(2, -10 * t) * Math.cos(t * Math.PI * 2.5);
+  };
+  const rgba = (hex, a) => {
+    const h = hex.replace('#', '');
+    return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${clamp(a, 0, 1).toFixed(4)})`;
+  };
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // Preload real QC-Q2 note image
+  const noteImg = new Image();
+  let noteReady = false;
+  noteImg.onload = () => { noteReady = true; };
+  noteImg.src = 'file:///home/swajal/Downloads/brodev-site/assets/notes/qc-q2.webp';
+
+  // Deterministic depth-layered quantum motes
+  let sd = 4042026;
+  const rng = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  const motes = Array.from({ length: 110 }, () => ({
+    x: rng() * W,
+    y: rng() * H,
+    z: 0.35 + rng() * 0.95,
+    r: 0.8 + rng() * 2.4,
+    sp: 10 + rng() * 24,
+    ph: rng() * Math.PI * 2,
+    col: rng() < 0.45 ? C.cyan : (rng() < 0.78 ? C.gold : C.emerald),
+  }));
+
+  // Exact word-synced kinetic caption timeline (matched to Bunty v4 silencedetect!)
+  const CAPS = [
+    { a: 0.00, b: 1.80, w: [['Superposition', C.cyanHi], ['toh bana liya...', C.white]] },
+    { a: 1.80, b: 4.95, w: [['Par Qubit se', C.sub], ['CALCULATION', C.goldHi], ['kaise?', C.white]] },
+    { a: 4.95, b: 6.95, w: [['Sirf', C.white], ['3 QUANTUM', C.cyanHi], ['GATES se!', C.emeraldHi]] },
+    { a: 6.95, b: 9.45, w: [['Aur exam mein', C.sub], ['POORA 7 MARKS', C.goldHi]] },
+
+    { a: 9.45, b: 11.60, w: [['01 ·', C.sub], ['PAULI-X', C.goldHi]] },
+    { a: 11.60, b: 14.20, w: [['Quantum duniya ka', C.sub], ['NOT GATE', C.cyanHi]] },
+    { a: 14.20, b: 16.00, w: [['0 daalo →', C.cyanHi], ['1 NIKLEGA', C.goldHi]] },
+    { a: 16.00, b: 17.60, w: [['1 daalo →', C.goldHi], ['0 NIKLEGA', C.cyanHi]] },
+    { a: 17.60, b: 19.95, w: [['Row 1:', C.sub], ['[ 0   1 ]', C.goldHi]] },
+    { a: 19.95, b: 21.55, w: [['Row 2:', C.sub], ['[ 1   0 ]', C.cyanHi]] },
+
+    { a: 21.55, b: 25.25, w: [['Asli Magic:', C.sub], ['HADAMARD (H)', C.cyanHi]] },
+    { a: 25.25, b: 29.25, w: [['Normal 0 →', C.white], ['50/50 SUPERPOSITION', C.emeraldHi]] },
+    { a: 29.25, b: 31.65, w: [['(1/√2)', C.goldHi], ['( |0⟩ + |1⟩ )', C.cyanHi]] },
+    { a: 31.65, b: 34.25, w: [['2 baar lagao...', C.white], ['H · H', C.goldHi]] },
+    { a: 34.25, b: 35.75, w: [['Wapas', C.sub], ['WAHI STATE! H² = I', C.emeraldHi]] },
+
+    { a: 35.75, b: 37.90, w: [['Par akela Qubit', C.white], ['KAAFI NAHI', C.coralHi]] },
+    { a: 37.90, b: 41.15, w: [['2-Qubit Entry:', C.sub], ['CNOT GATE', C.cyanHi]] },
+    { a: 41.15, b: 43.05, w: [['Ek', C.sub], ['CONTROL', C.goldHi], ['· Ek', C.sub], ['TARGET', C.cyanHi]] },
+    { a: 43.05, b: 45.15, w: [['Control = 0 →', C.sub], ['KUCH NAHI', C.white]] },
+    { a: 45.15, b: 48.00, w: [['Control = 1 →', C.goldHi], ['TARGET FLIP!', C.coralHi]] },
+
+    { a: 48.00, b: 50.45, w: [['Exam ka', C.sub], ['JACKPOT COMBO...', C.goldHi]] },
+    { a: 50.45, b: 51.65, w: [['q₀ par', C.white], ['H GATE', C.cyanHi]] },
+    { a: 51.65, b: 53.28, w: [['Phir dono par', C.white], ['CNOT!', C.coralHi]] },
+    { a: 53.28, b: 56.35, w: [['BOOM!', C.goldHi], ['BELL STATE |Φ⁺⟩', C.emeraldHi]] },
+    { a: 56.35, b: 59.05, w: [['(|00⟩ + |11⟩)', C.cyanHi], ['/ √2', C.goldHi]] },
+    { a: 59.05, b: 61.85, w: [['Yahi circuit =', C.white], ['7 MARKS! ✓', C.goldHi]] },
+
+    { a: 61.85, b: 66.05, w: [['Exact Matrices', C.cyanHi], ['+ Short Notes?', C.white]] },
+    { a: 66.05, b: 67.15, w: [['Pehle', C.white], ['FOLLOW', C.emeraldHi]] },
+    { a: 67.15, b: 68.95, w: [['Comment', C.white], ['"GATES"', C.goldHi]] },
+    { a: 68.95, b: 70.85, w: [['Seedha', C.white], ['DM mein! ✓', C.emeraldHi]] },
+  ];
+
+  // Camera shake helper (used on CNOT flip & BOOM!)
+  function getShake(t) {
+    let sx = 0, sy = 0;
+    const hit = (t0, dur, amp) => {
+      if (t >= t0 && t < t0 + dur) {
+        const k = (1 - (t - t0) / dur);
+        sx += Math.sin(t * 115) * amp * k * k;
+        sy += Math.cos(t * 97) * amp * k * k;
+      }
+    };
+    hit(7.65, 0.25, 7);
+    hit(46.58, 0.34, 13);
+    hit(53.34, 0.55, 22);
+    return [sx, sy];
+  }
+
+  // Deep atmospheric background with perspective coordinate floor + volumetric lights + grain
+  function drawBackground(t, accentHex = C.cyan, warmth = 0.0) {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#02040A');
+    bg.addColorStop(0.52, '#060D1B');
+    bg.addColorStop(1, '#020307');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle key light bloom behind centerpiece
+    const driftX = Math.sin(t * 0.35) * 60;
+    const driftY = Math.cos(t * 0.28) * 35;
+    const key = ctx.createRadialGradient(540 + driftX, 810 + driftY, 30, 540 + driftX, 810 + driftY, 760);
+    key.addColorStop(0, rgba(accentHex, 0.20));
+    key.addColorStop(0.45, rgba(accentHex, 0.06));
+    key.addColorStop(1, rgba(accentHex, 0));
+    ctx.fillStyle = key;
+    ctx.fillRect(0, 0, W, H);
+
+    if (warmth > 0.01) {
+      const wg = ctx.createRadialGradient(540, 1080, 20, 540, 1080, 680);
+      wg.addColorStop(0, rgba(C.gold, 0.16 * warmth));
+      wg.addColorStop(1, rgba(C.gold, 0));
+      ctx.fillStyle = wg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Manim subtle upper flat grid
+    ctx.save();
+    ctx.strokeStyle = rgba('#CBD5E1', 0.045);
+    ctx.lineWidth = 1;
+    const step = 90;
+    for (let x = 0; x <= W; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H * 0.78); ctx.stroke();
+    }
+    for (let y = 0; y <= H * 0.78; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // Perspective horizon plane (cinema depth!)
+    const hy = 1230;
+    ctx.strokeStyle = rgba(accentHex, 0.11);
+    ctx.lineWidth = 1.25;
+    for (let i = -9; i <= 9; i++) {
+      ctx.beginPath();
+      ctx.moveTo(540 + i * 38, hy);
+      ctx.lineTo(540 + i * 195, H + 100);
+      ctx.stroke();
+    }
+    const scroll = (t * 0.22) % 1;
+    for (let j = 0; j < 10; j++) {
+      const p = (j + scroll) / 10;
+      const y = hy + Math.pow(p, 1.95) * (H - hy + 120);
+      ctx.strokeStyle = rgba(accentHex, 0.16 * p);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Horizon soft fade
+    const hfade = ctx.createLinearGradient(0, hy - 90, 0, hy + 140);
+    hfade.addColorStop(0, rgba('#060D1B', 0));
+    hfade.addColorStop(0.45, rgba('#060D1B', 0.52));
+    hfade.addColorStop(1, rgba('#060D1B', 0));
+    ctx.fillStyle = hfade;
+    ctx.fillRect(0, hy - 90, W, 230);
+
+    // Floating quantum depth motes
+    for (const m of motes) {
+      const y = (m.y - t * m.sp * m.z) % (H + 60);
+      const yy = y < -30 ? y + H + 60 : y;
+      const xx = m.x + Math.sin(t * 0.7 + m.ph) * 18 * m.z;
+      const tw = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(t * 2.1 + m.ph));
+      const a = tw * 0.34 * m.z;
+      ctx.fillStyle = rgba(m.col, a);
+      ctx.beginPath();
+      ctx.arc(xx, yy, m.r * m.z, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // True 3D-projected Bloch Sphere with live geodesic trail & glowing tip!
+  function project3D(vx, vy, vz, yaw, pitch, cx, cy, R) {
+    // Rotate around Z (yaw), then tilt X (pitch)
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    const x1 = vx * cyw - vy * syw;
+    const y1 = vx * syw + vy * cyw;
+    const z1 = vz;
+    // Screen X = y1 (so standard quantum Y goes right), Screen Y = -z1 (|0> up), depth = x1
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const depth = x1 * cp - z1 * sp;
+    const sy = -(z1 * cp + x1 * sp);
+    const persp = 3.9 / (3.9 - depth * 0.75);
+    return { x: cx + y1 * R * persp, y: cy + sy * R * persp, z: depth, s: persp };
+  }
+
+  function drawBlochSphere(cx, cy, R, t, opts = {}) {
+    const {
+      theta = 0.4, phi = 0.6,
+      yaw = t * 0.32 + 0.5, pitch = 0.28,
+      accent = C.cyan, vecColor = C.cyanHi,
+      highlightX = 0, showTrail = [], showSuper = 0,
+      label0 = '|0⟩', label1 = '|1⟩', labelPlus = false,
+      alpha = 1,
+    } = opts;
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Outer ambient bloom
+    const amb = ctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, R * 1.48);
+    amb.addColorStop(0, rgba(accent, 0.20));
+    amb.addColorStop(0.55, rgba(accent, 0.06));
+    amb.addColorStop(1, rgba(accent, 0));
+    ctx.fillStyle = amb;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.48, 0, Math.PI * 2); ctx.fill();
+
+    // Translucent glass orb volume
+    const orb = ctx.createRadialGradient(cx - R * 0.32, cy - R * 0.36, R * 0.08, cx, cy, R);
+    orb.addColorStop(0, rgba('#1E3A5F', 0.34));
+    orb.addColorStop(0.58, rgba('#071225', 0.48));
+    orb.addColorStop(1, rgba(accent, 0.16));
+    ctx.fillStyle = orb;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+    // Rim light
+    ctx.strokeStyle = rgba(accent, 0.52);
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+    // Latitude & Longitude wireframe (back dim, front bright)
+    const drawCurve = (pts, col, lw = 1.4, dashed = false) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const front = (a.z + b.z) * 0.5 > 0;
+        ctx.save();
+        if (dashed && !front) ctx.setLineDash([5, 6]);
+        ctx.strokeStyle = rgba(col, front ? 0.42 : 0.14);
+        ctx.lineWidth = front ? lw : lw * 0.78;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.restore();
+      }
+    };
+
+    // Equator (emphasis!)
+    const eqPts = [];
+    for (let k = 0; k <= 64; k++) {
+      const a = (k / 64) * Math.PI * 2;
+      eqPts.push(project3D(Math.cos(a), Math.sin(a), 0, yaw, pitch, cx, cy, R));
+    }
+    drawCurve(eqPts, showSuper > 0.1 ? C.emeraldHi : accent, showSuper > 0.1 ? 3.2 : 2.1, true);
+
+    // 2 Meridians
+    for (const mPhi of [0, Math.PI / 2]) {
+      const pts = [];
+      for (let k = 0; k <= 64; k++) {
+        const a = (k / 64) * Math.PI * 2;
+        pts.push(project3D(Math.cos(mPhi) * Math.sin(a), Math.sin(mPhi) * Math.sin(a), Math.cos(a), yaw, pitch, cx, cy, R));
+      }
+      drawCurve(pts, mPhi === 0 && highlightX > 0.1 ? C.goldHi : '#CBD5E1', mPhi === 0 && highlightX > 0.1 ? 2.5 : 1.25, false);
+    }
+
+    // X / Y / Z Axes
+    const drawAxis = (vx, vy, vz, col, lw = 2.0) => {
+      const p1 = project3D(-vx * 1.18, -vy * 1.18, -vz * 1.18, yaw, pitch, cx, cy, R);
+      const p2 = project3D(vx * 1.18, vy * 1.18, vz * 1.18, yaw, pitch, cx, cy, R);
+      ctx.strokeStyle = rgba(col, 0.72);
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      return [p1, p2];
+    };
+    drawAxis(0, 0, 1, C.cyan, 2.2);
+    const xEnds = drawAxis(1, 0, 0, highlightX > 0.1 ? C.goldHi : '#94A3B8', highlightX > 0.1 ? 4.4 : 1.7);
+    drawAxis(0, 1, 0, '#64748B', 1.4);
+
+    if (highlightX > 0.1) {
+      // Glowing X-axis label + rotation halo!
+      ctx.save();
+      ctx.font = '800 30px JetBrainsMono';
+      ctx.fillStyle = rgba(C.goldHi, highlightX);
+      ctx.textAlign = 'center';
+      ctx.shadowColor = C.gold; ctx.shadowBlur = 14;
+      ctx.fillText('X-AXIS (π)', xEnds[1].x, xEnds[1].y - 18);
+      ctx.restore();
+    }
+
+    // Geodesic trail (for Pauli-X / Hadamard animation!)
+    if (showTrail.length > 1) {
+      for (let i = 0; i < showTrail.length - 1; i++) {
+        const u = showTrail[i], v = showTrail[i + 1];
+        const p1 = project3D(u[0], u[1], u[2], yaw, pitch, cx, cy, R);
+        const p2 = project3D(v[0], v[1], v[2], yaw, pitch, cx, cy, R);
+        const f = (i + 1) / showTrail.length;
+        ctx.strokeStyle = rgba(vecColor, 0.12 + 0.75 * f);
+        ctx.lineWidth = 2 + 5 * f;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+    }
+
+    // North & South Pole markers
+    const pN = project3D(0, 0, 1, yaw, pitch, cx, cy, R);
+    const pS = project3D(0, 0, -1, yaw, pitch, cx, cy, R);
+    for (const [p, txt, col, dy] of [[pN, label0, C.cyanHi, -34], [pS, label1, C.goldHi, 48]]) {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 34px JetBrainsMono';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = col; ctx.shadowBlur = 12;
+      ctx.fillText(txt, p.x, p.y + dy);
+      ctx.shadowBlur = 0;
+    }
+
+    if (labelPlus) {
+      const pP = project3D(1, 0, 0, yaw, pitch, cx, cy, R);
+      ctx.fillStyle = C.emeraldHi;
+      ctx.beginPath(); ctx.arc(pP.x, pP.y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 32px JetBrainsMono';
+      ctx.textAlign = 'left';
+      ctx.fillText('|+⟩', pP.x + 18, pP.y + 10);
+    }
+
+    // State vector |ψ⟩ arrow
+    const vx = Math.sin(theta) * Math.cos(phi);
+    const vy = Math.sin(theta) * Math.sin(phi);
+    const vz = Math.cos(theta);
+    const pO = project3D(0, 0, 0, yaw, pitch, cx, cy, R);
+    const pT = project3D(vx, vy, vz, yaw, pitch, cx, cy, R);
+
+    // Glow shadow arrow
+    ctx.save();
+    ctx.strokeStyle = rgba(vecColor, 0.35);
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(pO.x, pO.y); ctx.lineTo(pT.x, pT.y); ctx.stroke();
+
+    // Crisp vector shaft
+    ctx.strokeStyle = vecColor;
+    ctx.lineWidth = 5.5;
+    ctx.beginPath(); ctx.moveTo(pO.x, pO.y); ctx.lineTo(pT.x, pT.y); ctx.stroke();
+
+    // Arrowhead tip orb
+    const tg = ctx.createRadialGradient(pT.x, pT.y, 2, pT.x, pT.y, 26);
+    tg.addColorStop(0, '#FFFFFF');
+    tg.addColorStop(0.32, vecColor);
+    tg.addColorStop(1, rgba(vecColor, 0));
+    ctx.fillStyle = tg;
+    ctx.beginPath(); ctx.arc(pT.x, pT.y, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(pT.x, pT.y, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Subtle specular highlight sheen on sphere glass
+    const spec = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.42, 4, cx - R * 0.38, cy - R * 0.42, R * 0.45);
+    spec.addColorStop(0, 'rgba(255,255,255,0.16)');
+    spec.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = spec;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+    ctx.restore();
+  }
+
+  // Clean Manim-style floating Matrix (no boxy card!)
+  function drawMatrix(cx, cy, rows, opts = {}) {
+    const {
+      label = '', cellW = 104, cellH = 88, scale = 1,
+      accent = C.cyanHi, hlRow = -1, hlRowColor = C.goldHi,
+      hlBlock = false, alpha = 1, prefix = '',
+    } = opts;
+    if (alpha <= 0.01) return;
+    const nR = rows.length, nC = rows[0].length;
+    const mw = nC * cellW, mh = nR * cellH;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+
+    if (prefix) {
+      ctx.font = '800 54px JetBrainsMono';
+      ctx.fillStyle = C.white;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(prefix, -mw / 2 - 36, 0);
+    }
+
+    // Highlighted row wash
+    if (hlRow >= 0 && hlRow < nR) {
+      const ry = -mh / 2 + hlRow * cellH + 6;
+      rr(-mw / 2 - 8, ry, mw + 16, cellH - 12, 16);
+      ctx.fillStyle = rgba(hlRowColor, 0.22);
+      ctx.fill();
+      ctx.strokeStyle = rgba(hlRowColor, 0.85);
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+    }
+
+    // Highlight lower-right 2x2 flip block (for CNOT 4x4!)
+    if (hlBlock && nR === 4 && nC === 4) {
+      rr(0, 0, cellW * 2 - 2, cellH * 2 - 2, 14);
+      ctx.fillStyle = rgba(C.coralHi, 0.22);
+      ctx.fill();
+      ctx.strokeStyle = rgba(C.coralHi, 0.9);
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+    }
+
+    // Brackets
+    const bw = 20, padX = 18;
+    ctx.strokeStyle = rgba(accent, 0.92);
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-mw / 2 - padX + bw, -mh / 2 - 10);
+    ctx.lineTo(-mw / 2 - padX, -mh / 2 - 10);
+    ctx.lineTo(-mw / 2 - padX, mh / 2 + 10);
+    ctx.lineTo(-mw / 2 - padX + bw, mh / 2 + 10);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(mw / 2 + padX - bw, -mh / 2 - 10);
+    ctx.lineTo(mw / 2 + padX, -mh / 2 - 10);
+    ctx.lineTo(mw / 2 + padX, mh / 2 + 10);
+    ctx.lineTo(mw / 2 + padX - bw, mh / 2 + 10);
+    ctx.stroke();
+
+    // Entries
+    ctx.font = nR === 4 ? '700 42px JetBrainsMono' : '800 56px JetBrainsMono';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let r = 0; r < nR; r++) {
+      for (let c = 0; c < nC; c++) {
+        const val = String(rows[r][c]);
+        const x = -mw / 2 + (c + 0.5) * cellW;
+        const y = -mh / 2 + (r + 0.5) * cellH;
+        const hot = r === hlRow || (hlBlock && r >= 2 && c >= 2);
+        ctx.fillStyle = hot ? '#FFFFFF' : (val === '0' ? C.dim : C.white);
+        if (hot) { ctx.shadowColor = hlRow === r ? hlRowColor : C.coralHi; ctx.shadowBlur = 16; }
+        ctx.fillText(val, x, y);
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    if (label) {
+      ctx.font = '700 26px JetBrainsMono';
+      ctx.fillStyle = accent;
+      ctx.textAlign = 'center';
+      ctx.fillText(label, 0, mh / 2 + 48);
+    }
+    ctx.restore();
+  }
+
+  // Minimal floating Section Header (NO giant pill clutter)
+  function drawEyebrow(y, num, title, col = C.cyanHi, a = 1) {
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = '700 24px JetBrainsMono';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = col;
+    ctx.fillText(`${num}  ·  ${title}`, 540, y);
+    const w = 130;
+    const g = ctx.createLinearGradient(540 - w, y + 18, 540 + w, y + 18);
+    g.addColorStop(0, rgba(col, 0));
+    g.addColorStop(0.5, rgba(col, 0.78));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(540 - w, y + 18); ctx.lineTo(540 + w, y + 18); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Kinetic metallic 3D gate chip (used in Hook!)
+  function drawGateChip(cx, cy, size, label, sub, col, enter, t) {
+    if (enter <= 0.01) return;
+    const sc = eSpring(enter);
+    const bob = Math.sin(t * 2.4 + cx * 0.01) * 7;
+    ctx.save();
+    ctx.translate(cx, cy + bob);
+    ctx.scale(sc, sc);
+    ctx.globalAlpha = clamp(enter * 1.4);
+
+    // Glow shadow under chip
+    const g = ctx.createRadialGradient(0, 12, 8, 0, 12, size * 0.92);
+    g.addColorStop(0, rgba(col, 0.36));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 12, size * 0.92, 0, Math.PI * 2); ctx.fill();
+
+    // Extruded bottom thickness (3D bevel feel)
+    rr(-size / 2, -size / 2 + 12, size, size, 28);
+    ctx.fillStyle = rgba(col, 0.30);
+    ctx.fill();
+
+    // Top metallic face
+    rr(-size / 2, -size / 2, size, size, 28);
+    const face = ctx.createLinearGradient(-size / 2, -size / 2, size / 2, size / 2);
+    face.addColorStop(0, '#132038');
+    face.addColorStop(0.55, '#091122');
+    face.addColorStop(1, '#040812');
+    ctx.fillStyle = face;
+    ctx.fill();
+    ctx.strokeStyle = rgba(col, 0.88);
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+
+    // Gloss specular strip
+    ctx.save();
+    rr(-size / 2 + 4, -size / 2 + 4, size - 8, size * 0.42, 24);
+    const sp = ctx.createLinearGradient(0, -size / 2, 0, 0);
+    sp.addColorStop(0, 'rgba(255,255,255,0.16)');
+    sp.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sp;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.font = label.length > 2 ? '800 44px InterTight' : '800 72px InterTight';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = col; ctx.shadowBlur = 16;
+    ctx.fillText(label, 0, -8);
+    ctx.shadowBlur = 0;
+
+    ctx.font = '700 18px JetBrainsMono';
+    ctx.fillStyle = col;
+    ctx.fillText(sub, 0, size / 2 - 26);
+    ctx.restore();
+  }
+
+  // Ultra-clean Top Minimal HUD + Progress Track (IG safe zone!)
+  function drawHUD(t) {
+    const p = clamp(t / DURATION);
+    // Hairline top progress bar
+    ctx.fillStyle = 'rgba(255,255,255,0.09)';
+    ctx.fillRect(72, 92, W - 144, 4);
+    const pg = ctx.createLinearGradient(72, 92, W - 72, 92);
+    pg.addColorStop(0, C.cyan); pg.addColorStop(0.55, C.emeraldHi); pg.addColorStop(1, C.goldHi);
+    ctx.fillStyle = pg;
+    ctx.fillRect(72, 92, (W - 144) * p, 4);
+    // Glowing head dot
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = C.cyan; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(72 + (W - 144) * p, 94, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Minimal monospace identifiers
+    ctx.font = '700 22px JetBrainsMono';
+    ctx.fillStyle = C.sub;
+    ctx.textAlign = 'left';
+    ctx.fillText('BMD4T14 · QC · U02', 74, 134);
+
+    // Chapter dots right side
+    const scenes = [0, 9.45, 21.55, 35.75, 48.00, 61.85];
+    let cur = 0;
+    for (let i = 0; i < scenes.length; i++) if (t >= scenes[i]) cur = i;
+    for (let i = 0; i < scenes.length; i++) {
+      const dx = W - 76 - (scenes.length - 1 - i) * 24;
+      const active = i === cur;
+      ctx.fillStyle = active ? C.goldHi : (i < cur ? C.cyan : 'rgba(255,255,255,0.18)');
+      ctx.beginPath();
+      ctx.arc(dx, 126, active ? 6.5 : 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Kinetic Word-Pop Captions (IG Safe-Zone: y = 1485, clears bottom UI!)
+  function drawCaptions(t) {
+    const cap = CAPS.find(c => t >= c.a && t < c.b);
+    if (!cap) return;
+    const dur = cap.b - cap.a;
+    const el = t - cap.a;
+    const exit = inv(cap.b - 0.14, cap.b, t);
+    const enter = ePop(inv(0, 0.22, el));
+    const n = cap.w.length;
+
+    ctx.save();
+    ctx.font = '800 50px InterTight';
+    const gap = 22;
+    const widths = cap.w.map(([txt]) => ctx.measureText(txt).width);
+    const totalW = widths.reduce((a, b) => a + b, 0) + gap * (n - 1);
+    const maxScale = totalW > 880 ? 880 / totalW : 1;
+
+    ctx.translate(540, 1485 + (1 - enter) * 18);
+    ctx.scale(maxScale * lerp(0.94, 1, enter), maxScale * lerp(0.94, 1, enter));
+    ctx.globalAlpha = (1 - exit) * clamp(el / 0.08);
+
+    // Subtle dark pill backdrop for legibility without boxy heaviness
+    rr(-totalW / 2 - 36, -50, totalW + 72, 100, 50);
+    ctx.fillStyle = 'rgba(2, 6, 16, 0.72)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.12)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Word-by-word active pop
+    const segP = el / Math.max(0.25, dur * 0.78);
+    let x = -totalW / 2;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    for (let i = 0; i < n; i++) {
+      const [txt, col] = cap.w[i];
+      const wordStart = i / n;
+      const active = segP >= wordStart && segP < (i + 1) / n;
+      const wordIn = eOut(inv(wordStart * 0.85, wordStart * 0.85 + 0.18, segP));
+      const pop = active ? 1.07 : 1.0;
+      const cx = x + widths[i] / 2;
+
+      ctx.save();
+      ctx.translate(cx, 0);
+      ctx.scale(pop, pop);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = col === C.sub ? (active ? C.white : C.sub) : col;
+      ctx.globalAlpha *= lerp(0.68, 1.0, wordIn);
+      if (col !== C.white && col !== C.sub) {
+        ctx.shadowColor = col; ctx.shadowBlur = active ? 20 : 9;
+      }
+      ctx.fillText(txt, 0, 2);
+      ctx.restore();
+      x += widths[i] + gap;
+    }
+    ctx.restore();
+  }
+
+  // Photon wipe transition ring between major chapters
+  function drawTransitionWipe(t) {
+    const cuts = [9.45, 21.55, 35.75, 48.00, 61.85];
+    for (const ct of cuts) {
+      if (Math.abs(t - ct) < 0.34) {
+        const p = inv(ct - 0.34, ct + 0.34, t);
+        const a = Math.sin(p * Math.PI);
+        const rx = lerp(-200, W + 200, eIO(p));
+        const g = ctx.createLinearGradient(rx - 220, 0, rx + 220, 0);
+        g.addColorStop(0, 'rgba(34,211,238,0)');
+        g.addColorStop(0.5, rgba(C.cyanHi, 0.30 * a));
+        g.addColorStop(1, 'rgba(34,211,238,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+  }
+
+  // =========================================================================
+  // SCENE 0: HOOK (0.00 - 9.45s) — Frame-0 Live 3D Bloch Sphere + 3 Gate Chips
+  // =========================================================================
+  function sceneHook(t) {
+    drawBackground(t, C.cyan, inv(6.8, 9.0, t));
+    drawEyebrow(230, 'UNIT 02', 'QUANTUM GATES · 7M PYQ', C.cyanHi, 1);
+
+    // Big editorial headline (already visible on Frame 0!)
+    const hZoom = lerp(1.03, 1.0, eOut5(inv(0, 0.6, t)));
+    ctx.save();
+    ctx.translate(540, 365);
+    ctx.scale(hZoom, hZoom);
+    ctx.textAlign = 'center';
+    ctx.font = '800 58px InterTight';
+    ctx.fillStyle = C.white;
+    ctx.fillText('HOW DO QUBITS', 0, -34);
+
+    const tg = ctx.createLinearGradient(-340, 30, 340, 30);
+    tg.addColorStop(0, C.cyanHi); tg.addColorStop(0.55, C.emeraldHi); tg.addColorStop(1, C.goldHi);
+    ctx.font = '800 94px Montserrat';
+    ctx.fillStyle = tg;
+    ctx.shadowColor = C.cyan; ctx.shadowBlur = 24;
+    ctx.fillText('CALCULATE?', 0, 56);
+    ctx.restore();
+
+    // Central 3D Bloch sphere shrinks smoothly upward as the 3 chips burst out at 5.07s!
+    const split = eIO(inv(4.95, 5.85, t));
+    const spR = lerp(245, 168, split);
+    const spY = lerp(855, 745, split);
+    const theta = 0.65 + Math.sin(t * 1.45) * 0.42;
+    const phi = t * 1.15;
+    drawBlochSphere(540, spY, spR, t, {
+      theta, phi,
+      yaw: t * 0.45 + 0.3,
+      accent: t > 7.2 ? C.gold : C.cyan,
+      vecColor: t > 7.2 ? C.goldHi : C.cyanHi,
+      label0: '|0⟩', label1: '|1⟩',
+      alpha: 1,
+    });
+
+    // 3 metallic gate monolith chips pop at exact beats: 5.07s, 5.42s, 5.82s
+    drawGateChip(255, 1146, 194, 'X', 'PAULI-X', C.goldHi, inv(5.04, 5.60, t), t);
+    drawGateChip(540, 1126, 206, 'H', 'HADAMARD', C.cyanHi, inv(5.38, 5.95, t), t);
+    drawGateChip(825, 1146, 194, 'CNOT', '2-QUBIT', C.coralHi, inv(5.78, 6.35, t), t);
+
+    // 7 MARKS golden slam (7.45s+)
+    const mIn = inv(7.35, 7.85, t);
+    if (mIn > 0.01) {
+      const sc = eSpring(mIn);
+      ctx.save();
+      ctx.translate(540, 1340);
+      ctx.scale(sc, sc);
+      ctx.globalAlpha = clamp(mIn * 1.8);
+      rr(-305, -45, 610, 90, 45);
+      const mg = ctx.createLinearGradient(-305, 0, 305, 0);
+      mg.addColorStop(0, rgba(C.gold, 0.22));
+      mg.addColorStop(0.5, rgba(C.gold, 0.34));
+      mg.addColorStop(1, rgba(C.gold, 0.22));
+      ctx.fillStyle = mg;
+      ctx.fill();
+      ctx.strokeStyle = C.goldHi;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.font = '800 38px Montserrat';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = C.goldHi;
+      ctx.shadowColor = C.gold; ctx.shadowBlur = 18;
+      ctx.fillText('★  7 MARKS IN EXAM  ★', 0, 2);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // SCENE 1: PAULI-X (9.45 - 21.55s) — Live π-Rotation Around X-Axis + Matrix
+  // =========================================================================
+  function scenePauliX(t) {
+    const lt = t - 9.45;
+    drawBackground(t, C.gold, 0.38);
+    drawEyebrow(230, 'GATE 01', 'PAULI-X  ·  QUANTUM NOT', C.goldHi, eOut(inv(0, 0.5, lt)));
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '800 84px Montserrat';
+    ctx.fillStyle = C.white;
+    ctx.fillText('Pauli-X', 540, 342);
+    ctx.font = '600 32px Inter';
+    ctx.fillStyle = C.sub;
+    ctx.fillText('Flips |0⟩ ↔ |1⟩  (π rotation around X-axis)', 540, 398);
+    ctx.restore();
+
+    // Animate theta flipping: 0 -> π at 14.36s, then π -> 0 at 16.13s!
+    const flip1 = eIO(inv(14.36, 15.25, t));
+    const flip2 = eIO(inv(16.13, 17.00, t));
+    const theta = flip1 * Math.PI * (1 - flip2);
+    const phi = 0.0; // clean YZ-plane meridian arc around X-axis!
+
+    // Build trail showing the exact flip arc
+    const trail = [];
+    if (t >= 14.36 && t < 17.55) {
+      const steps = 22;
+      for (let i = 0; i <= steps; i++) {
+        const th = (i / steps) * theta;
+        trail.push([Math.sin(th) * Math.sin(0), Math.sin(th) * Math.cos(0), Math.cos(th)]);
+      }
+      // Wait: rotation around X-axis keeps x=0, sweeps (y,z) = (sin θ, cos θ)!
+      trail.length = 0;
+      const curTh = flip1 * Math.PI - flip2 * Math.PI;
+      const startTh = flip2 > 0.01 ? Math.PI : 0;
+      for (let i = 0; i <= steps; i++) {
+        const a = lerp(startTh, curTh, i / steps);
+        trail.push([0, Math.sin(a), Math.cos(a)]);
+      }
+    }
+
+    // Shift sphere slightly up when Matrix reveals at 17.65s!
+    const matIn = eIO(inv(17.55, 18.25, t));
+    const spY = lerp(785, 680, matIn);
+    const spR = lerp(245, 195, matIn);
+    // Custom Bloch call with X-axis rotation vector directly!
+    drawBlochSphere(540, spY, spR, t, {
+      theta,
+      phi: Math.PI / 2, // X-axis rotation lives in YZ plane -> phi = π/2!
+      yaw: 0.42 + Math.sin(t * 0.4) * 0.14,
+      pitch: 0.25,
+      accent: C.gold,
+      vecColor: theta > Math.PI * 0.5 ? C.goldHi : C.cyanHi,
+      highlightX: 1,
+      showTrail: trail,
+    });
+
+    // Live I/O Flip Badge before matrix appears (14.2 - 17.6s)
+    const ioA = inv(14.15, 14.55, t) * (1 - inv(17.45, 17.90, t));
+    if (ioA > 0.01) {
+      const isSecond = t >= 16.05;
+      ctx.save();
+      ctx.globalAlpha = ioA;
+      ctx.translate(540, 1185);
+      ctx.font = '800 66px JetBrainsMono';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = isSecond ? C.goldHi : C.cyanHi;
+      ctx.fillText(isSecond ? 'X|1⟩' : 'X|0⟩', -150, 0);
+      ctx.fillStyle = C.white;
+      ctx.fillText('=', 0, 0);
+      ctx.fillStyle = isSecond ? C.cyanHi : C.goldHi;
+      ctx.shadowColor = isSecond ? C.cyan : C.gold; ctx.shadowBlur = 18;
+      ctx.fillText(isSecond ? '|0⟩' : '|1⟩', 145, 0);
+      ctx.restore();
+    }
+
+    // Crisp floating 2x2 Matrix at 17.65s+ with audio-synced row highlights!
+    if (matIn > 0.01) {
+      const hlRow = t >= 20.00 ? 1 : (t >= 18.70 ? 0 : -1);
+      const hlCol = hlRow === 0 ? C.goldHi : C.cyanHi;
+      drawMatrix(560, 1085, [[0, 1], [1, 0]], {
+        prefix: 'X =',
+        cellW: 112, cellH: 94,
+        scale: lerp(0.84, 1.04, matIn),
+        accent: C.goldHi,
+        hlRow, hlRowColor: hlCol,
+        alpha: matIn,
+        label: 'ANTI-DIAGONAL BIT FLIP MATRIX',
+      });
+
+      // Side state eq check
+      const eqA = eOut(inv(19.3, 20.1, t));
+      ctx.save();
+      ctx.globalAlpha = eqA;
+      ctx.font = '700 32px JetBrainsMono';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = C.emeraldHi;
+      ctx.fillText('X|0⟩ = |1⟩   ·   X|1⟩ = |0⟩', 540, 1300);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // SCENE 2: HADAMARD H (21.55 - 35.75s) — 50/50 Split + H^2 = I Boomerang
+  // =========================================================================
+  function sceneHadamard(t) {
+    const lt = t - 21.55;
+    drawBackground(t, C.cyan, 0.0);
+    drawEyebrow(230, 'GATE 02', 'HADAMARD GATE (H)', C.cyanHi, eOut(inv(0, 0.5, lt)));
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '800 82px Montserrat';
+    ctx.fillStyle = C.white;
+    ctx.fillText('Hadamard (H)', 540, 342);
+    ctx.font = '600 31px Inter';
+    ctx.fillStyle = C.sub;
+    ctx.fillText('Creates equal 50 / 50 Superposition', 540, 398);
+    ctx.restore();
+
+    // Vector rotates |0⟩ -> equator |+⟩ (25.36s), holds superposition, then BOUNCES back to |0⟩ on double-H (33.11s)!
+    const goEq = eIO(inv(25.36, 26.55, t));
+    const back = eIO(inv(33.11, 34.35, t));
+    const theta = (Math.PI / 2) * goEq * (1 - back);
+    const phi = 0.0;
+
+    // Geodesic trail
+    const trail = [];
+    if (goEq > 0.02) {
+      const steps = 22;
+      for (let i = 0; i <= steps; i++) {
+        const th = lerp(0, theta, i / steps);
+        trail.push([Math.sin(th), 0, Math.cos(th)]);
+      }
+    }
+
+    drawBlochSphere(540, 680, 200, t, {
+      theta, phi,
+      yaw: 0.65 + Math.sin(t * 0.45) * 0.25,
+      pitch: 0.27,
+      accent: back > 0.5 ? C.emerald : C.cyan,
+      vecColor: back > 0.5 ? C.emeraldHi : (goEq > 0.5 ? C.emeraldHi : C.cyanHi),
+      showTrail: trail,
+      showSuper: goEq * (1 - back * 0.7),
+      labelPlus: goEq > 0.45,
+    });
+
+    // Dual 50/50 Probability bars during superposition (25.6 - 32.8s)
+    const barIn = eOut(inv(25.7, 26.4, t)) * (1 - inv(32.5, 33.1, t));
+    if (barIn > 0.01) {
+      const p0 = lerp(1.0, 0.5, goEq);
+      const p1 = lerp(0.0, 0.5, goEq);
+      const drawBar = (y, lbl, pct, col) => {
+        ctx.save();
+        ctx.globalAlpha = barIn;
+        ctx.font = '700 30px JetBrainsMono';
+        ctx.fillStyle = col;
+        ctx.textAlign = 'left';
+        ctx.fillText(lbl, 160, y + 10);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${Math.round(pct * 100)}%`, 920, y + 10);
+
+        rr(255, y - 16, 560, 32, 16);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fill();
+        rr(255, y - 16, Math.max(24, 560 * pct), 32, 16);
+        ctx.fillStyle = col;
+        ctx.shadowColor = col; ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.restore();
+      };
+      drawBar(980, '|0⟩', p0, C.cyanHi);
+      drawBar(1042, '|1⟩', p1, C.goldHi);
+    }
+
+    // Matrix & Exact Equation (29.2s - 32.9s)
+    const matA = eOut(inv(28.8, 29.5, t)) * (1 - inv(32.5, 33.1, t));
+    if (matA > 0.01) {
+      drawMatrix(590, 1215, [[1, 1], [1, '−1']], {
+        prefix: 'H = 1/√2',
+        cellW: 96, cellH: 76,
+        scale: lerp(0.88, 0.96, matA),
+        accent: C.cyanHi,
+        alpha: matA,
+      });
+    }
+
+    // H^2 = I Boomerang proof (32.95s - 35.75s)
+    const h2 = inv(32.95, 33.55, t);
+    if (h2 > 0.01) {
+      const sc = eSpring(inv(34.15, 34.65, t));
+      ctx.save();
+      ctx.globalAlpha = h2;
+      ctx.textAlign = 'center';
+      ctx.font = '700 38px JetBrainsMono';
+      ctx.fillStyle = C.white;
+      ctx.fillText('|0⟩  ──[H]──  |+⟩  ──[H]──  |0⟩', 540, 1055);
+
+      if (sc > 0.01) {
+        ctx.translate(540, 1205);
+        ctx.scale(sc, sc);
+        rr(-235, -52, 470, 104, 52);
+        ctx.fillStyle = rgba(C.emerald, 0.22);
+        ctx.fill();
+        ctx.strokeStyle = C.emeraldHi;
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+        ctx.font = '800 54px Montserrat';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = C.emeraldHi;
+        ctx.shadowColor = C.emerald; ctx.shadowBlur = 22;
+        ctx.fillText('H² = I  ✓', 0, 2);
+      }
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // SCENE 3: CNOT 2-QUBIT (35.75 - 48.00s) — Live Quantum Wire Circuit + Flip!
+  // =========================================================================
+  function sceneCNOT(t) {
+    const lt = t - 35.75;
+    const isFlipCase = t >= 45.20;
+    const flipFired = t >= 46.55;
+    drawBackground(t, flipFired ? C.coralHi : C.cyan, isFlipCase ? 0.22 : 0.0);
+    drawEyebrow(230, 'GATE 03', 'CNOT  ·  2-QUBIT CONTROLLED NOT', flipFired ? C.coralHi : C.cyanHi, eOut(inv(0, 0.5, lt)));
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '800 80px Montserrat';
+    ctx.fillStyle = C.white;
+    ctx.fillText('CNOT Gate', 540, 342);
+    ctx.font = '600 31px Inter';
+    ctx.fillStyle = C.sub;
+    ctx.fillText('Target flips ONLY when Control = |1⟩', 540, 398);
+    ctx.restore();
+
+    // Animated 2-wire quantum circuit (NO heavy card — open Manim stage!)
+    const drawP = eOut(inv(0.6, 1.8, lt));
+    const xL = 200, xR = 860, xC = 530;
+    const y0 = 640, y1 = 860;
+    const curR = lerp(xL, xR, drawP);
+
+    ctx.save();
+    // Wires
+    ctx.strokeStyle = rgba('#CBD5E1', 0.45);
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(xL, y0); ctx.lineTo(curR, y0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xL, y1); ctx.lineTo(curR, y1); ctx.stroke();
+
+    // Wire labels
+    const lA = eOut(inv(40.9, 41.4, t));
+    ctx.font = '700 26px JetBrainsMono';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = rgba(C.goldHi, Math.max(0.35, lA));
+    ctx.fillText('CONTROL (q₀)', xL, y0 - 44);
+    ctx.fillStyle = rgba(C.cyanHi, Math.max(0.35, eOut(inv(41.9, 42.3, t))));
+    ctx.fillText('TARGET (q₁)', xL, y1 - 44);
+
+    // Input/Output qubits
+    const inC = isFlipCase ? '|1⟩' : '|0⟩';
+    const inT = '|0⟩';
+    const outT = flipFired ? '|1⟩' : '|0⟩';
+    ctx.font = '800 44px JetBrainsMono';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = isFlipCase ? C.goldHi : C.sub;
+    ctx.fillText(inC, xL - 22, y0);
+    ctx.fillStyle = C.cyanHi;
+    ctx.fillText(inT, xL - 22, y1);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = isFlipCase ? C.goldHi : C.sub;
+    ctx.fillText(inC, xR + 22, y0);
+    ctx.fillStyle = flipFired ? C.coralHi : C.cyanHi;
+    if (flipFired) { ctx.shadowColor = C.coral; ctx.shadowBlur = 18; }
+    ctx.fillText(outT, xR + 22, y1);
+    ctx.shadowBlur = 0;
+
+    // Vertical coupling wire ● — ⊕
+    const gIn = eSpring(inv(38.8, 39.6, t));
+    if (gIn > 0.01) {
+      const boltHot = flipFired ? 1 : 0;
+      ctx.strokeStyle = boltHot ? C.coralHi : C.cyanHi;
+      ctx.lineWidth = boltHot ? 8 : 5;
+      if (boltHot) { ctx.shadowColor = C.coralHi; ctx.shadowBlur = 24; }
+      ctx.beginPath(); ctx.moveTo(xC, y0); ctx.lineTo(xC, lerp(y0, y1, gIn)); ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Traveling photon zap down vertical bar at 46.25 -> 46.58s!
+      if (t >= 46.18 && t < 46.65) {
+        const zp = inv(46.18, 46.58, t);
+        const zy = lerp(y0, y1, zp);
+        const zg = ctx.createRadialGradient(xC, zy, 4, xC, zy, 46);
+        zg.addColorStop(0, '#FFFFFF'); zg.addColorStop(0.4, C.coralHi); zg.addColorStop(1, rgba(C.coral, 0));
+        ctx.fillStyle = zg;
+        ctx.beginPath(); ctx.arc(xC, zy, 46, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Control dot ●
+      ctx.fillStyle = isFlipCase ? C.goldHi : C.sub;
+      if (isFlipCase) { ctx.shadowColor = C.gold; ctx.shadowBlur = 22; }
+      ctx.beginPath(); ctx.arc(xC, y0, 19 * gIn, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Target ⊕ circle
+      const tr = 40 * gIn;
+      const tRot = flipFired ? eSpring(inv(46.55, 47.05, t)) * Math.PI : 0;
+      ctx.save();
+      ctx.translate(xC, y1);
+      ctx.rotate(tRot);
+      ctx.fillStyle = '#060D1B';
+      ctx.beginPath(); ctx.arc(0, 0, tr, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = flipFired ? C.coralHi : C.cyanHi;
+      ctx.lineWidth = 5;
+      if (flipFired) { ctx.shadowColor = C.coral; ctx.shadowBlur = 24; }
+      ctx.beginPath(); ctx.arc(0, 0, tr, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-tr, 0); ctx.lineTo(tr, 0); ctx.moveTo(0, -tr); ctx.lineTo(0, tr); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Photon pulse traveling along q0 wire
+    const travel = (t0, t1, y, col) => {
+      if (t < t0 || t > t1) return;
+      const p = inv(t0, t1, t);
+      const px = lerp(xL, xR, p);
+      const pg = ctx.createRadialGradient(px, y, 4, px, y, 42);
+      pg.addColorStop(0, '#FFFFFF'); pg.addColorStop(0.35, col); pg.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(px, y, 42, 0, Math.PI * 2); ctx.fill();
+    };
+    travel(43.25, 44.65, y0, C.sub);
+    travel(45.35, 46.75, y0, C.goldHi);
+    travel(46.55, 47.65, y1, C.coralHi);
+
+    // Status pill cleanly below wires
+    const statusText = flipFired ? 'c = 1  →  TARGET FLIPPED!  |10⟩ → |11⟩' : (t >= 43.10 ? 'c = 0  →  NO CHANGE  |00⟩ → |00⟩' : '|c, t⟩  →  |c, c ⊕ t⟩');
+    const statusCol = flipFired ? C.coralHi : (t >= 43.10 ? C.sub : C.cyanHi);
+    ctx.font = '800 32px JetBrainsMono';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = statusCol;
+    if (flipFired) { ctx.shadowColor = C.coral; ctx.shadowBlur = 16; }
+    ctx.fillText(statusText, 540, 962);
+    ctx.shadowBlur = 0;
+
+    // 4x4 CNOT unitary matrix cleanly beneath (with bottom-right swap block lit up on flip!)
+    const mA = eOut(inv(39.4, 40.3, t));
+    drawMatrix(540, 1200, [
+      [1, 0, 0, 0],
+      [0, 1, 0, 0],
+      [0, 0, 0, 1],
+      [0, 0, 1, 0],
+    ], {
+      cellW: 82, cellH: 64,
+      scale: lerp(0.86, 0.96, mA),
+      accent: flipFired ? C.coralHi : C.cyanHi,
+      hlBlock: flipFired,
+      alpha: mA,
+      label: '4×4 CNOT MATRIX  (BOTTOM-RIGHT = X FLIP)',
+    });
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SCENE 4: BELL STATE JACKPOT (48.00 - 61.85s) — Whisper Build + 53.34s BOOM!
+  // =========================================================================
+  function sceneBell(t) {
+    const boomP = inv(53.34, 54.05, t);
+    const isBoom = t >= 53.34;
+    drawBackground(t, isBoom ? C.emerald : C.gold, isBoom ? 0.55 : 0.25);
+    drawEyebrow(230, 'EXAM JACKPOT', 'BELL STATE CIRCUIT  ·  7 MARKS', isBoom ? C.emeraldHi : C.goldHi, 1);
+
+    // Compact title balancing upper stage
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '800 72px Montserrat';
+    ctx.fillStyle = C.white;
+    ctx.fillText(isBoom ? 'Entanglement!' : 'The Combo', 540, 342);
+    ctx.font = '600 30px Inter';
+    ctx.fillStyle = isBoom ? C.emeraldHi : C.sub;
+    ctx.fillText(isBoom ? 'Two qubits locked as ONE quantum state' : 'H on q₀  +  CNOT across both qubits', 540, 396);
+    ctx.restore();
+
+    // Whisper vignette tension (48.0 -> 53.3s)
+    if (!isBoom) {
+      const vig = ctx.createRadialGradient(540, 820, 260, 540, 820, 980);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.68)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Circuit diagram (upper stage: q0 —[H]—●— / q1 ———⊕—)
+    const xL = 215, xH = 420, xC = 655, xR = 885;
+    const y0 = 560, y1 = 720;
+    const cIn = eOut(inv(48.5, 50.4, t));
+    const hIn = eSpring(inv(50.55, 51.05, t));
+    const cnIn = eSpring(inv(51.75, 52.35, t));
+
+    ctx.save();
+    ctx.globalAlpha = lerp(0.55, 1.0, cIn);
+    ctx.strokeStyle = isBoom ? C.emeraldHi : 'rgba(203,213,225,0.65)';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(xL, y0); ctx.lineTo(lerp(xL, xR, cIn), y0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xL, y1); ctx.lineTo(lerp(xL, xR, cIn), y1); ctx.stroke();
+
+    ctx.font = '800 36px JetBrainsMono';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.cyanHi;
+    ctx.fillText('q₀ |0⟩', xL - 18, y0);
+    ctx.fillText('q₁ |0⟩', xL - 18, y1);
+
+    // [H] gate box
+    if (hIn > 0.01) {
+      ctx.save();
+      ctx.translate(xH, y0); ctx.scale(hIn, hIn);
+      rr(-50, -50, 100, 100, 20);
+      ctx.fillStyle = '#0B1B34';
+      ctx.fill();
+      ctx.strokeStyle = C.cyanHi;
+      ctx.lineWidth = 4;
+      ctx.shadowColor = C.cyan; ctx.shadowBlur = 22;
+      ctx.stroke();
+      ctx.font = '800 56px InterTight';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.fillText('H', 0, 2);
+      ctx.restore();
+    }
+
+    // CNOT bridge
+    if (cnIn > 0.01) {
+      ctx.strokeStyle = isBoom ? C.emeraldHi : C.coralHi;
+      ctx.lineWidth = 5.5;
+      ctx.shadowColor = isBoom ? C.emerald : C.coral; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.moveTo(xC, y0); ctx.lineTo(xC, lerp(y0, y1, cnIn)); ctx.stroke();
+      ctx.fillStyle = isBoom ? C.emeraldHi : C.goldHi;
+      ctx.beginPath(); ctx.arc(xC, y0, 16 * cnIn, 0, Math.PI * 2); ctx.fill();
+
+      const tr = 34 * cnIn;
+      ctx.fillStyle = '#060D1B';
+      ctx.beginPath(); ctx.arc(xC, y1, tr, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isBoom ? C.emeraldHi : C.coralHi;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(xC, y1, tr, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xC - tr, y1); ctx.lineTo(xC + tr, y1); ctx.moveTo(xC, y1 - tr); ctx.lineTo(xC, y1 + tr); ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // Charging pulse right before BOOM (50.6 -> 53.34s)
+    if (t >= 50.6 && t < 53.34) {
+      const p = inv(50.6, 53.32, t);
+      const px = lerp(xH, xR, p);
+      const pg = ctx.createRadialGradient(px, y0, 4, px, y0, 32 + p * 44);
+      pg.addColorStop(0, '#FFFFFF'); pg.addColorStop(0.35, C.goldHi); pg.addColorStop(1, rgba(C.gold, 0));
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(px, y0, 32 + p * 44, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // MASSIVE SHOCKWAVE FLASH AT 53.34s!
+    if (isBoom && t < 54.4) {
+      const sp = inv(53.34, 54.4, t);
+      const rad = lerp(20, 1150, eOut(sp));
+      ctx.save();
+      ctx.strokeStyle = rgba(C.emeraldHi, (1 - sp) * 0.85);
+      ctx.lineWidth = lerp(22, 2, sp);
+      ctx.beginPath(); ctx.arc(540, 960, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = rgba('#FFFFFF', (1 - inv(53.34, 53.62, t)) * 0.42);
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    // Entangled orbiting twin orbs + harmonic energy tether (after BOOM!)
+    if (isBoom) {
+      const ent = eSpring(boomP);
+      const cx = 540, cy = 965;
+      const dist = lerp(20, 215, ent);
+      const ang = (t - 53.34) * 1.15;
+      const ax = cx + Math.cos(ang) * dist, ay = cy + Math.sin(ang) * 38;
+      const bx = cx - Math.cos(ang) * dist, by = cy - Math.sin(ang) * 38;
+
+      // Double-helix quantum entanglement tether!
+      ctx.save();
+      for (const strand of [0, Math.PI]) {
+        ctx.beginPath();
+        for (let k = 0; k <= 40; k++) {
+          const u = k / 40;
+          const x = lerp(ax, bx, u);
+          const y = lerp(ay, by, u) + Math.sin(u * Math.PI * 4 + t * 8 + strand) * 26 * Math.sin(u * Math.PI);
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = rgba(strand === 0 ? C.cyanHi : C.goldHi, 0.82);
+        ctx.lineWidth = 4;
+        ctx.shadowColor = strand === 0 ? C.cyan : C.gold; ctx.shadowBlur = 16;
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+
+      for (const [ox, oy, col, lbl] of [[ax, ay, C.cyanHi, 'q₀'], [bx, by, C.goldHi, 'q₁']]) {
+        const og = ctx.createRadialGradient(ox, oy, 8, ox, oy, 92);
+        og.addColorStop(0, '#FFFFFF');
+        og.addColorStop(0.28, col);
+        og.addColorStop(0.65, rgba(col, 0.25));
+        og.addColorStop(1, rgba(col, 0));
+        ctx.fillStyle = og;
+        ctx.beginPath(); ctx.arc(ox, oy, 92, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#040812';
+        ctx.beginPath(); ctx.arc(ox, oy, 36, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke();
+        ctx.font = '800 30px JetBrainsMono';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, ox, oy + 1);
+      }
+
+      // Bell State Formula Reveal
+      ctx.textAlign = 'center';
+      ctx.font = '800 66px Montserrat';
+      ctx.fillStyle = C.emeraldHi;
+      ctx.shadowColor = C.emerald; ctx.shadowBlur = 22;
+      ctx.fillText('BELL STATE  |Φ⁺⟩', 540, 1135);
+      ctx.shadowBlur = 0;
+
+      const eqA = eOut(inv(56.3, 56.9, t));
+      ctx.globalAlpha = eqA;
+      ctx.font = '800 54px JetBrainsMono';
+      ctx.fillStyle = C.white;
+      ctx.fillText('(|00⟩ + |11⟩) / √2', 540, 1218);
+
+      // Correlated outcome mini-badges (50% |00⟩ / 50% |11⟩) before 7 Marks seal
+      const pBadge = eOut(inv(56.8, 57.5, t)) * (1 - inv(59.6, 60.0, t));
+      if (pBadge > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = pBadge;
+        const drawChip = (bx, lbl, col) => {
+          rr(bx - 165, 1280, 330, 62, 31);
+          ctx.fillStyle = rgba(col, 0.14);
+          ctx.fill();
+          ctx.strokeStyle = rgba(col, 0.72);
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.font = '800 28px JetBrainsMono';
+          ctx.fillStyle = col;
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, bx, 1312);
+        };
+        drawChip(355, '|00⟩  ·  50%', C.cyanHi);
+        drawChip(725, '|11⟩  ·  50%', C.goldHi);
+        ctx.restore();
+      }
+
+      // 7 Marks locked stamp
+      const s7 = eSpring(inv(59.9, 60.55, t));
+      if (s7 > 0.01) {
+        ctx.save();
+        ctx.translate(540, 1322);
+        ctx.scale(s7, s7);
+        rr(-275, -39, 550, 78, 39);
+        ctx.fillStyle = rgba(C.gold, 0.24);
+        ctx.fill();
+        ctx.strokeStyle = C.goldHi; ctx.lineWidth = 3; ctx.stroke();
+        ctx.font = '800 32px Montserrat';
+        ctx.fillStyle = C.goldHi;
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★  7 MARKS LOCKED  ✓', 0, 1);
+        ctx.restore();
+      }
+      ctx.restore();
+    } else {
+      // Suspense headline before BOOM
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '800 56px InterTight';
+      ctx.fillStyle = C.goldHi;
+      ctx.globalAlpha = 0.65 + 0.35 * Math.sin(t * 7);
+      ctx.fillText('H  +  CNOT  =  ???', 540, 1020);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // SCENE 5: OUTRO CTA (61.85 - 70.85s) — Real qc-q2.webp + Comment "GATES"
+  // =========================================================================
+  function sceneOutro(t) {
+    const lt = t - 61.85;
+    drawBackground(t, C.emerald, 0.32);
+    drawEyebrow(225, 'FREE NOTE', 'BRO.DEV  ·  QC-Q2 CHEAT SHEET', C.emeraldHi, eOut(inv(0, 0.45, lt)));
+
+    // Floating tilted real note image (assets/notes/qc-q2.webp)
+    const cIn = eSpring(inv(0.1, 0.85, lt));
+    const bob = Math.sin(t * 2.1) * 8;
+    ctx.save();
+    ctx.translate(540, 625 + bob);
+    ctx.rotate(lerp(-0.08, -0.025, eOut(inv(0.1, 1.0, lt))));
+    ctx.scale(cIn, cIn);
+
+    const nw = 720, nh = 600;
+    // Soft ambient shadow
+    ctx.shadowColor = 'rgba(0,0,0,0.68)';
+    ctx.shadowBlur = 46;
+    ctx.shadowOffsetY = 24;
+    rr(-nw / 2, -nh / 2, nw, nh, 26);
+    ctx.fillStyle = '#0F172A';
+    ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+    if (noteReady) {
+      ctx.save();
+      rr(-nw / 2, -nh / 2, nw, nh, 26);
+      ctx.clip();
+      ctx.drawImage(noteImg, -nw / 2, -nh / 2, nw, nh);
+      // Animated diagonal glass sheen sweep
+      const sx = lerp(-nw, nw * 1.4, (t * 0.42) % 1);
+      const sheen = ctx.createLinearGradient(sx - 120, -nh / 2, sx + 120, nh / 2);
+      sheen.addColorStop(0, 'rgba(255,255,255,0)');
+      sheen.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+      sheen.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(-nw / 2, -nh / 2, nw, nh);
+      ctx.restore();
+    }
+    rr(-nw / 2, -nh / 2, nw, nh, 26);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+
+    // 2 crisp CTA steps (Follow + Comment "GATES")
+    const fIn = eSpring(inv(66.00, 66.55, t));
+    const gIn = eSpring(inv(67.20, 67.85, t));
+    const dIn = eSpring(inv(68.98, 69.50, t));
+
+    ctx.save();
+    ctx.translate(540, 1070);
+    ctx.scale(Math.max(0.86, fIn), Math.max(0.86, fIn));
+    ctx.globalAlpha = clamp(0.45 + 0.55 * fIn);
+    rr(-355, -48, 710, 96, 48);
+    ctx.fillStyle = fIn > 0.2 ? rgba(C.emerald, 0.22) : 'rgba(255,255,255,0.06)';
+    ctx.fill();
+    ctx.strokeStyle = fIn > 0.2 ? C.emeraldHi : 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.font = '800 38px InterTight';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = fIn > 0.2 ? C.emeraldHi : C.white;
+    ctx.fillText('1.  Follow  @bro.dev404', 0, 2);
+    ctx.restore();
+
+    ctx.save();
+    const pulse = gIn > 0.3 ? (1 + Math.sin(t * 9) * 0.025) : 1;
+    ctx.translate(540, 1192);
+    ctx.scale(Math.max(0.86, gIn) * pulse, Math.max(0.86, gIn) * pulse);
+    ctx.globalAlpha = clamp(0.45 + 0.55 * gIn);
+    rr(-355, -48, 710, 96, 48);
+    ctx.fillStyle = gIn > 0.2 ? rgba(C.gold, 0.25) : 'rgba(255,255,255,0.06)';
+    ctx.fill();
+    ctx.strokeStyle = gIn > 0.2 ? C.goldHi : 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 3.4;
+    if (gIn > 0.2) { ctx.shadowColor = C.gold; ctx.shadowBlur = 22; }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.font = '800 40px Montserrat';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = gIn > 0.2 ? C.goldHi : C.white;
+    ctx.fillText('2.  Comment  "GATES"', 0, 2);
+    ctx.restore();
+
+    // Floating Auto-DM toast notification
+    if (dIn > 0.01) {
+      ctx.save();
+      ctx.translate(540, lerp(1355, 1308, eOut(dIn)));
+      ctx.globalAlpha = clamp(dIn);
+      rr(-320, -34, 640, 68, 34);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+      ctx.fill();
+      ctx.strokeStyle = C.emeraldHi;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.font = '700 26px JetBrainsMono';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = C.emeraldHi;
+      ctx.fillText('✓  Sent qc-q2 Notes + Site Link in DM', 0, 1);
+      ctx.restore();
+    }
+  }
+
+  // MASTER RENDER FRAME (deterministic at any t in [0, DURATION])
+  function renderFrame(t) {
+    t = clamp(t, 0, DURATION);
+    ctx.save();
+    const [sx, sy] = getShake(t);
+    // Subtle global breathing camera zoom (cinema feel!)
+    const camZ = 1 + Math.sin(t * 0.22) * 0.008;
+    ctx.translate(W / 2 + sx, H / 2 + sy);
+    ctx.scale(camZ, camZ);
+    ctx.translate(-W / 2, -H / 2);
+
+    if (t < 9.45) sceneHook(t);
+    else if (t < 21.55) scenePauliX(t);
+    else if (t < 35.75) sceneHadamard(t);
+    else if (t < 48.00) sceneCNOT(t);
+    else if (t < 61.85) sceneBell(t);
+    else sceneOutro(t);
+
+    drawTransitionWipe(t);
+    ctx.restore();
+
+    // Subtle film grain anti-banding pass over entire frame
+    ctx.save();
+    ctx.fillStyle = grainPattern;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    drawHUD(t);
+    drawCaptions(t);
+
+    // Seamless subtle iris-dim loop bridge in final 0.35s
+    if (t > DURATION - 0.35) {
+      const f = inv(DURATION - 0.35, DURATION, t);
+      ctx.fillStyle = `rgba(2, 4, 9, ${f * 0.72})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  window.DURATION = DURATION;
+  window.renderFrame = renderFrame;
+  window.__ready = Promise.all([
+    document.fonts.ready,
+    new Promise(res => {
+      if (noteImg.complete) return res();
+      noteImg.addEventListener('load', res, { once: true });
+      noteImg.addEventListener('error', res, { once: true });
+    }),
+  ]).then(() => {
+    renderFrame(0);
+    return true;
+  });
+})();
+</script>
+</body>
+</html>

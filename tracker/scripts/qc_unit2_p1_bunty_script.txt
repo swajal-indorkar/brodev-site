@@ -1,0 +1,41 @@
+# Quantum Computing — Unit 2 · Part A (RTMNU BMD4T14 · 7M PYQ)
+# Covers existing note: assets/notes/qc-q2.webp (Quantum Gates: Pauli-X, Hadamard H & CNOT + Bell State Circuit)
+# Visual Style: Evolved Fusion (Manim Vector Clarity + 3D Bloch Sphere/Gates + Film Grain + Bloom + 60 fps CRF 18)
+# Target Duration: ~50–56 sec (high completion & replay rate)
+# Voice: ElevenLabs — Bunty (Use Version 1 for ElevenLabs v3/v4!)
+# Save generated MP3 to: tracker/audio/qc_unit2_p1_bunty_v4.mp3
+
+--- VERSION 1: HINDI (DEVANAGARI) + ENGLISH (BEST FOR ELEVENLABS v3/v4) ---
+[excited] Superposition तो बना लिया... पर Qubit से असली calculation आख़िर होती कैसे है? [pause] सिर्फ़ तीन Quantum Gates से — और exam में पूरा सात marks!
+
+[curious] सबसे पहला — Pauli-X! ये Quantum दुनिया का simple NOT gate है। [pause] ज़ीरो डालो, वन निकलेगा। वन डालो, ज़ीरो! Matrix देखो — पहली row ज़ीरो-वन, दूसरी row वन-ज़ीरो!
+
+[energetic] अब असली magic — Hadamard Gate, यानी H! [pause] ये एक normal ज़ीरो को पचास-पचास Superposition में तोड़ देता है — one by root two, ज़ीरो प्लस वन! [curious] और सबसे cool बात? इसे दो बार लगाओ... तो वापस वही state!
+
+[serious] पर अकेला Qubit काफ़ी नहीं... [pause] अब entry होती है two-qubit CNOT gate की! एक Control, एक Target। Control अगर ज़ीरो, तो कुछ नहीं। [excited] पर जैसे ही Control वन — Target flip!
+
+[whispers] अब exam का jackpot combo देखो... [pause] [excited] Q-zero पर H... फिर दोनों पर CNOT! BOOM — बन गई Bell State, Phi Plus! Zero-zero plus one-one, divide by root two! यही circuit तुम्हें पूरा seven marks दिलाएगा!
+
+[energetic] इसके exact Matrices, Bell State diagram और free short notes चाहिए? पहले follow करो, और नीचे comment में लिखो GATES — मैं सीधा DM में भेज दूँगा!
+
+--- VERSION 2: NO-BRACKET CLEAN (IF USING MULTILINGUAL v2) ---
+Superposition तो बना लिया... पर Qubit से असली calculation आख़िर होती कैसे है? सिर्फ़ तीन Quantum Gates से — और exam में पूरा सात marks!
+
+सबसे पहला — Pauli-X! ये Quantum दुनिया का simple NOT gate है। ज़ीरो डालो, वन निकलेगा। वन डालो, ज़ीरो! Matrix देखो — पहली row ज़ीरो-वन, दूसरी row वन-ज़ीरो!
+
+अब असली magic — Hadamard Gate, यानी H! ये एक normal ज़ीरो को पचास-पचास Superposition में तोड़ देता है — one by root two, ज़ीरो प्लस वन! और सबसे cool बात? इसे दो बार लगाओ... तो वापस वही state!
+
+पर अकेला Qubit काफ़ी नहीं... अब entry होती है two-qubit CNOT gate की! एक Control, एक Target। Control अगर ज़ीरो, तो कुछ नहीं। पर जैसे ही Control वन — Target flip!
+
+अब exam का jackpot combo देखो... Q-zero पर H... फिर दोनों पर CNOT! BOOM — बन गई Bell State, Phi Plus! Zero-zero plus one-one, divide by root two! यही circuit तुम्हें पूरा seven marks दिलाएगा!
+
+इसके exact Matrices, Bell State diagram और free short notes चाहिए? पहले follow करो, और नीचे comment में लिखो GATES — मैं सीधा DM में भेज दूँगा!
+
+--- VISUAL & AUDIO UPGRADE NOTES (EVOLVED FUSION · 60 FPS) ---
+1. Hook (0–6s): Frame-0 glowing 3D Bloch sphere + 3 snapping gate tokens (X · H · CNOT) — zero empty fade-in, instant scroll-stopper.
+2. Pauli-X: Live 3D π-rotation around the X-axis on the Bloch sphere while the 2×2 matrix cells highlight in sync with "row 0-1, row 1-0".
+3. Hadamard (H): Vector swings from North Pole |0⟩ down to equator |+⟩ splitting into dual glowing 50/50 wave rings; quick double-H boomerang flip showing H² = I.
+4. CNOT: Live animated 2-wire quantum circuit with glowing control pulse — when c=|0⟩ pulse dies, when c=|1⟩ cyan arc snaps down and flips Target.
+5. Bell State Combo: Silence/tension drop on "[whispers]", then full-screen circuit build q0—[H]—●— / q1———⊕— merging into an orbiting entangled pair |Φ⁺⟩ = (|00⟩+|11⟩)/√2.
+6. Outro CTA: Real assets/notes/qc-q2.webp crisp card tilt + Follow + Comment "GATES" badge, plus seamless loop-back frame.
+7. Master: 1080×1920 · 60 fps · CRF 18 (high bitrate, zero gradient banding) · upgraded SFX/risers/voice-ducking · -14 LUFS dual-pass loudnorm.

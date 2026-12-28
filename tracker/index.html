@@ -393,13 +393,13 @@
   <div class="toast" id="toast" hidden></div>
 
   <script>
-    const STORAGE_KEY = 'brodev_content_tracker_v4';
+    const STORAGE_KEY = 'brodev_content_tracker_v7';
 
     const DEFAULT_ITEMS = [
       // Artificial Intelligence (5 units)
       { id:'AI-U1-P1', subj:'AI', unit:'Unit 1 · Complete', title:'What is AI, 4 Views, Turing Test, State Space & Production Sys', hrs:'8', marks:'4M PYQ', format:'Reel 9:16', duration:'1:12', fps:'30 fps', voice:'Bunty v4 Done', video:'Done', note:'Done', noteCode:'ai-q3', posted:true, videoSrc:'../videos/ai_part1.mp4', poster:'../assets/poster_ai1.jpg', noteImg:'../assets/notes/ai-q3.webp', remarks:'LIVE ON IG (Dec 27, 2026) · /reel/DhcwLO_SOBr/ · Bunty 3D.' },
       { id:'AI-U2-P2', subj:'AI', unit:'Unit 2 · Part A', title:'Search Techniques: BFS, DFS & A* Search', hrs:'7', marks:'7M PYQ', format:'Reel 9:16', duration:'1:10', fps:'24 fps', voice:'Bunty Done', video:'Done', note:'Done', noteCode:'ai-q2', posted:true, videoSrc:'../videos/ai_part2.mp4', poster:'../assets/poster_ai2.jpg', noteImg:'../assets/notes/ai-q2.webp', remarks:'LIVE ON IG (Dec 26, 2026) · /reel/DhcK3KDy8LJ/ · Flagship 3D Bunty reel.' },
-      { id:'AI-U2-P3', subj:'AI', unit:'Unit 2 · Part B', title:'Generate & Test, Hill Climbing, Best-First, Problem Reduction & CSP', hrs:'7', marks:'TBD', format:'Reel 9:16', duration:'1:09', fps:'30 fps', voice:'Bunty v4 Done', video:'Done', note:'Pending', noteCode:'—', posted:false, videoSrc:'../videos/ai_part3.mp4', poster:'../assets/poster_ai3.jpg', noteImg:'', remarks:'VIDEO READY (Bunty 3D, -14.8 LUFS) — NOT POSTED TO IG YET!' },
+      { id:'AI-U2-P3', subj:'AI', unit:'Unit 2 · Part B', title:'Generate & Test, Hill Climbing, Best-First, Problem Reduction & CSP', hrs:'7', marks:'TBD', format:'Reel 9:16', duration:'1:09', fps:'30 fps', voice:'Bunty v4 Done', video:'Done', note:'Pending', noteCode:'—', posted:true, videoSrc:'../videos/ai_part3.mp4', poster:'../assets/poster_ai3.jpg', noteImg:'', remarks:'LIVE ON IG (Dec 27, 2026) · /reel/Dhc7hVmBdx1/ · Bunty 3D (-14.8 LUFS).' },
       { id:'AI-U3', subj:'AI', unit:'Unit 3', title:'Knowledge Representation: FOL, Chaining, Resolution, Semantic Nets, Frames, Scripts, Ontology', hrs:'7', marks:'TBD', format:'Reel 9:16', duration:'—', fps:'—', voice:'Pending', video:'Pending', note:'Pending', noteCode:'—', posted:false, videoSrc:'', poster:'', noteImg:'', remarks:'Full AI Unit 3 pending.' },
       { id:'AI-U4-A', subj:'AI', unit:'Unit 4 · Part A', title:'Intelligent Agents, Types & PEAS Framework', hrs:'7', marks:'7M PYQ', format:'Reel 9:16', duration:'—', fps:'—', voice:'Pending', video:'Pending', note:'Done', noteCode:'ai-q1', posted:false, videoSrc:'', poster:'', noteImg:'../assets/notes/ai-q1.webp', remarks:'Note READY! Official syllabus places this in Unit 4.' },
       { id:'AI-U4-B', subj:'AI', unit:'Unit 4 · Part B', title:'Uncertainty, Probability, Bayes Rule, Bayesian Networks & Fuzzy Logic', hrs:'7', marks:'TBD', format:'Reel 9:16', duration:'—', fps:'—', voice:'Pending', video:'Pending', note:'Pending', noteCode:'—', posted:false, videoSrc:'', poster:'', noteImg:'', remarks:'Remaining topics of AI Unit 4.' },
@@ -417,9 +417,9 @@
       { id:'OS-U5', subj:'OS', unit:'Unit 5', title:'I/O Mgmt: Buffering, Disk Scheduling Algorithms & Disk Cache', hrs:'7', marks:'TBD', format:'Reel 9:16', duration:'—', fps:'—', voice:'Pending', video:'Pending', note:'Pending', noteCode:'—', posted:false, videoSrc:'', poster:'', noteImg:'', remarks:'Full OS Unit 5 pending.' },
 
       // Quantum Computing (4 units)
-      { id:'QC-U1-A', subj:'QC', unit:'Unit 1 · Part A', title:'Classical Bit vs Qubit, Superposition & Bloch Sphere', hrs:'8', marks:'6M PYQ', format:'Reel 9:16', duration:'—', fps:'—', voice:'Pending', video:'Pending', note:'Done', noteCode:'qc-q1', posted:false, videoSrc:'', poster:'', noteImg:'../assets/notes/qc-q1.webp', remarks:'Note READY! Reel pending.' },
+      { id:'QC-U1-A', subj:'QC', unit:'Unit 1 · Part A', title:'Classical Bit vs Qubit, Superposition & Bloch Sphere', hrs:'8', marks:'6M PYQ', format:'Reel 9:16', duration:'0:57', fps:'30 fps', voice:'Bunty v4 Done', video:'Done', note:'Done', noteCode:'qc-q1', posted:true, videoSrc:'../videos/qc_part1.mp4', poster:'../assets/poster_qc1.jpg', noteImg:'../assets/notes/qc-q1.webp', remarks:'LIVE ON IG (Dec 27, 2026) · /reel/DhdIQDTJwti/ · YT Public (8VDv9tp6Yxg).' },
       { id:'QC-U1-B', subj:'QC', unit:'Unit 1 · Part B', title:'Complex Numbers, Linear Algebra, Matrices & Postulates of QM', hrs:'8', marks:'TBD', format:'Reel 9:16', duration:'—', fps:'—', voice:'Pending', video:'Pending', note:'Pending', noteCode:'—', posted:false, videoSrc:'', poster:'', noteImg:'', remarks:'Remaining math basics of QC Unit 1.' },
-      { id:'QC-U2-A', subj:'QC', unit:'Unit 2 · Part A', title:'Quantum Gates: Pauli-X, Hadamard (H) & CNOT', hrs:'7', marks:'7M PYQ', format:'Reel 9:16', duration:'—', fps:'—', voice:'Pending', video:'Pending', note:'Done', noteCode:'qc-q2', posted:false, videoSrc:'', poster:'', noteImg:'../assets/notes/qc-q2.webp', remarks:'Note READY! Reel pending.' },
+      { id:'QC-U2-A', subj:'QC', unit:'Unit 2 · Part A', title:'Quantum Gates: Pauli-X, Hadamard (H) & CNOT', hrs:'7', marks:'7M PYQ', format:'Reel 9:16', duration:'1:11', fps:'60 fps', voice:'Bunty v4 Done', video:'Done', note:'Done', noteCode:'qc-q2', posted:false, videoSrc:'../videos/qc_part2.mp4', poster:'../assets/poster_qc2.jpg', noteImg:'../assets/notes/qc-q2.webp', remarks:'VIDEO READY (Dec 28, 2026) — Evolved Fusion 60fps CRF 18 · -14.0 LUFS · GATES CTA.' },
       { id:'QC-U2-B', subj:'QC', unit:'Unit 2 · Part B', title:'Quantum Entanglement & Bell State', hrs:'7', marks:'4M PYQ', format:'Reel 9:16', duration:'—', fps:'—', voice:'Pending', video:'Pending', note:'Done', noteCode:'qc-q3', posted:false, videoSrc:'', poster:'', noteImg:'../assets/notes/qc-q3.webp', remarks:'Note READY! Reel pending.' },
       { id:'QC-U2-C', subj:'QC', unit:'Unit 2 · Part C', title:'Universal Logic Gates, Circuit Dev & Quantum Error Correction', hrs:'7', marks:'TBD', format:'Reel 9:16', duration:'—', fps:'—', voice:'Pending', video:'Pending', note:'Pending', noteCode:'—', posted:false, videoSrc:'', poster:'', noteImg:'', remarks:'Remaining QC Unit 2 topics.' },
       { id:'QC-U3', subj:'QC', unit:'Unit 3', title:'Quantum Algorithms: Parallelism, Deutsch-Jozsa, QFT & Grover’s Algorithm', hrs:'8', marks:'TBD', format:'Reel 9:16', duration:'—', fps:'—', voice:'Pending', video:'Pending', note:'Pending', noteCode:'—', posted:false, videoSrc:'', poster:'', noteImg:'', remarks:'Full QC Unit 3 pending.' },
@@ -461,8 +461,8 @@
       { id:'ai-q1', subj:'AI', title:'Intelligent Agent & PEAS (Unit 4)', img:'../assets/notes/ai-q1.webp', reel:'Pending Reel' },
       { id:'ai-q2', subj:'AI', title:'BFS vs DFS vs A* Search (Unit 2)', img:'../assets/notes/ai-q2.webp', reel:'Done (AI-U2-P2)' },
       { id:'ai-q3', subj:'AI', title:'The Turing Test (1950 · Unit 1)', img:'../assets/notes/ai-q3.webp', reel:'Done (AI-U1-P1)' },
-      { id:'qc-q1', subj:'QC', title:'Bit vs Qubit & Bloch Sphere (Unit 1)', img:'../assets/notes/qc-q1.webp', reel:'Pending Reel' },
-      { id:'qc-q2', subj:'QC', title:'Quantum Gates: X, H & CNOT (Unit 2)', img:'../assets/notes/qc-q2.webp', reel:'Pending Reel' },
+      { id:'qc-q1', subj:'QC', title:'Bit vs Qubit & Bloch Sphere (Unit 1)', img:'../assets/notes/qc-q1.webp', reel:'Done (QC-U1-A)' },
+      { id:'qc-q2', subj:'QC', title:'Quantum Gates: X, H & CNOT (Unit 2)', img:'../assets/notes/qc-q2.webp', reel:'Done (QC-U2-A)' },
       { id:'qc-q3', subj:'QC', title:'Entanglement & Bell State (Unit 2)', img:'../assets/notes/qc-q3.webp', reel:'Pending Reel' },
     ];
 

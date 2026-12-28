@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>bro.dev · 10-Style Motion Lab (A* Search)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #090A0F; color: #F8FAFC; font-family: system-ui, -apple-system, sans-serif; padding: 28px 24px 64px; }
+  header { max-width: 1480px; margin: 0 auto 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: end; }
+  h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { color: #94A3B8; font-size: 14px; margin-top: 4px; }
+  .controls button { background: #1E293B; color: #F8FAFC; border: 1px solid #334155; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .controls button:hover { border-color: #38BDF8; }
+  .grid { max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .card { background: #11141E; border: 1px solid rgba(148,163,184,0.18); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .card video { width: 100%; aspect-ratio: 9 / 16; display: block; background: #000; }
+  .meta { padding: 11px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .tag { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; color: #38BDF8; font-weight: 700; }
+  .name { font-size: 14px; font-weight: 700; }
+  .desc { font-size: 12px; color: #94A3B8; line-height: 1.35; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>bro.dev · 10-Style Motion Lab</h1>
+    <div class="sub">Same topic: <b>A* Search — f(n) = g(n) + h(n)</b> · 10 completely different silent 3s systems (30 fps, 540×960)</div>
+  </div>
+  <div class="controls">
+    <button onclick="document.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play();})">↻ Restart All Sync</button>
+    <button onclick="document.querySelectorAll('video').forEach(v=>v.paused?v.play():v.pause())">⏯ Play / Pause All</button>
+  </div>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+  const list = [
+    ['01_swiss', '01 · Swiss Editorial', 'Archival cream grid, vermilion blocks, bar race'],
+    ['02_blueprint', '02 · Blueprint CAD', 'Technical drafting indigo, cyan vector graph, specs'],
+    ['03_terminal', '03 · Fireship Code', 'IDE typewriter Python code + blinking cursor'],
+    ['04_linear', '04 · Linear Graphite', 'Monochrome dark, specular 1px hairlines'],
+    ['05_brutal', '05 · Neo-Brutalism', 'Acid yellow, 4px black borders, hard shadows'],
+    ['06_paper', '06 · Tactile Paper', 'Notebook ruled card, tape, yellow highlighter swipe'],
+    ['07_manim', '07 · Manim Math', '3Blue1Brown coordinate axes & live equation plot'],
+    ['08_obsidian_gold', '08 · Obsidian & Gold', 'Luxury espresso dark + brushed metallic gold orbs'],
+    ['09_kinetic_poster', '09 · Kinetic Poster', 'Full-bleed red/black/white typography rhythm cuts'],
+    ['10_glass_prism', '10 · Glass Prism Light', 'Light modern Bento frosted cards matching bro.dev'],
+  ];
+  document.getElementById('grid').innerHTML = list.map(([file, name, desc]) => `
+    <div class="card">
+      <video src="videos/${file}.mp4" poster="videos/${file}_thumb.jpg" autoplay loop muted playsinline controls></video>
+      <div class="meta">
+        <div class="tag">3.0s · SILENT · ${file}.mp4</div>
+        <div class="name">${name}</div>
+        <div class="desc">${desc}</div>
+      </div>
+    </div>
+  `).join('');
+</script>
+</body>
+</html>
