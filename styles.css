@@ -46,6 +46,23 @@ body {
 body.reels-open,
 body.lightbox-open { overflow: hidden; }
 
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--indigo);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.14s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+
 button, a { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   outline: 2.5px solid var(--indigo);
@@ -587,12 +604,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .pyq-card.open { box-shadow: var(--shadow); border-color: rgba(79, 70, 229, 0.34); }
 .pyq-card.revised { border-color: rgba(5, 150, 105, 0.45); background: #F7FCFA; }
 .pyq-head {
-  padding: 17px 20px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
+  padding: 14px 18px 14px 20px;
+}
+.pyq-toggle {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 3px 0;
+  text-align: left;
   cursor: pointer;
+  color: inherit;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 10px;
 }
 .pyq-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .pill {
@@ -605,13 +636,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   color: var(--muted);
 }
 .pill-os { background: var(--indigo-soft); color: var(--indigo); }
-.pill-ai { background: var(--amber-soft); color: var(--amber); }
-.pill-qc { background: var(--rose-soft); color: var(--rose); }
+.pill-ai { background: var(--amber-soft); color: #B45309; }
+.pill-qc { background: var(--rose-soft); color: #BE123C; }
 .pill-marks { background: #111827; color: #FFFFFF; }
 .pill-pic { background: #ECFDF5; color: #047857; border: 1px solid rgba(5, 150, 105, 0.22); }
 
 .pyq-q { font-size: 15.5px; font-weight: 700; line-height: 1.38; letter-spacing: -0.015em; }
-.pyq-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.pyq-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; padding-top: 2px; }
 .check-btn {
   font-family: "JetBrainsMono", monospace;
   font-size: 10.5px;
@@ -625,10 +656,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   white-space: nowrap;
 }
 .check-btn:hover { background: #E5E7EB; }
-.check-btn.done { background: var(--emerald); color: #FFFFFF; border-color: var(--emerald); }
+.check-btn.done { background: #047857; color: #FFFFFF; border-color: #047857; }
 .expand-icon {
   width: 30px;
   height: 30px;
+  border: 0;
   border-radius: 999px;
   display: grid;
   place-items: center;
@@ -636,7 +668,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   color: var(--ink);
   font-weight: 700;
   font-size: 16px;
+  cursor: pointer;
 }
+.expand-icon:hover { background: #E5E7EB; }
 
 .pyq-body {
   display: none;
@@ -774,6 +808,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   top: 76px;
   max-height: calc(100dvh - 96px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 13px 14px;
   display: flex;
   flex-direction: column;
@@ -975,7 +1010,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 
 .queue-head-row { display: flex; justify-content: space-between; align-items: center; }
 .queue-head { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
-.queue-hint { font-size: 9.5px; font-weight: 700; color: var(--emerald); }
+.queue-hint { font-size: 9.5px; font-weight: 700; color: #047857; }
 .reel-queue { display: flex; flex-direction: column; gap: 6px; }
 .queue-item {
   display: grid;
@@ -1472,6 +1507,7 @@ body.reels-open .bn-reels.active { background: var(--indigo); color: #FFFFFF; }
   max-height: calc(100dvh - 165px);
   max-width: 100%;
   overflow: auto;
+  overscroll-behavior: contain;
   border-radius: 14px;
   background: #EAE1CE;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);

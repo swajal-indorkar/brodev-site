@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /tracker/
+Disallow: /voices/
+Disallow: /styles/
+Disallow: /style-lab/
+
+Sitemap: https://swajal-indorkar.github.io/brodev-site/sitemap.xml

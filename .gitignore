@@ -2,8 +2,11 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
-# Python / virtualenvs
+# Node / Python / virtualenvs
+node_modules/
 __pycache__/
 *.py[cod]
 .venv/
@@ -20,3 +23,5 @@ Thumbs.db
 # Logs & temp files
 *.log
 tmp/
+*.tmp
+_previews/

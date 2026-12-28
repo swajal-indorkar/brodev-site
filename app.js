@@ -1,382 +1,7 @@
-const REELS = [
-  {
-    id: "os-p1",
-    badge: "OS · UNIT 1 · PART 01",
-    shortLabel: "PART 01",
-    title: "OS Bridge, Objectives, Functions & Evolution",
-    duration: "0:49",
-    src: "videos/os_part1.mp4",
-    poster: "assets/poster_p1.jpg",
-    note: "Exam cue: Draw the 4-layer stack (User → Apps → Kernel → HW) + list 4 core functions.",
-    relatedNotes: ["os-q1", "os-q5"],
-  },
-  {
-    id: "os-p2",
-    badge: "OS · UNIT 1 · PART 02",
-    shortLabel: "PART 02",
-    title: "Program vs Process, Files, Shell & System Calls",
-    duration: "0:46",
-    src: "videos/os_part2.mp4",
-    poster: "assets/poster_p2.jpg",
-    note: "Exam cue: Passive Disk file vs Active RAM Process (PID) + fork/read/write/exit trap.",
-    relatedNotes: ["os-q2", "os-q6"],
-  },
-  {
-    id: "os-p3",
-    badge: "OS · UNIT 1 · PART 03",
-    shortLabel: "PART 03",
-    title: "Kernel Architectures & Dual-Mode Operation",
-    duration: "0:53",
-    src: "videos/os_part3.mp4",
-    poster: "assets/poster_p3.jpg",
-    note: "Exam cue: Monolithic vs Micro vs Layered (L0→L3) + CPU Mode Bit 1 (User) ⇄ 0 (Kernel).",
-    relatedNotes: ["os-q3", "os-q4"],
-  },
-  {
-    id: "os-u2-p1",
-    badge: "OS · UNIT 2 · PART 01",
-    shortLabel: "U2 · P01",
-    title: "CPU Scheduling: FCFS, SJF & Round Robin",
-    duration: "0:47",
-    src: "videos/os_unit2_p1.mp4",
-    poster: "assets/poster_u2_p1.jpg",
-    note: "Exam cue: Gantt charts for P1(12), P2(4), P3(2) — FCFS 9.3ms vs SJF 2.7ms vs RR (q=2) 5.3ms.",
-    relatedNotes: ["os-q7"],
-  },
-  {
-    id: "ai-p1",
-    badge: "AI · UNIT 1 · 3D EDITION",
-    shortLabel: "AI · P01",
-    fpsLabel: "3D · 30 FPS",
-    title: "AI Views, Turing Test, State Space & Production Sys (3D · Bunty Voice)",
-    duration: "1:12",
-    src: "videos/ai_part1.mp4?v=bunty2",
-    poster: "assets/poster_ai1.jpg?v=modern1",
-    note: "Exam cue: Russell & Norvig 2×2 grid, 1950 Turing Test, 3D S₀→Rules→Goal tree & KB/WM/Control loop.",
-    relatedNotes: ["ai-q3", "ai-q1"],
-  },
-  {
-    id: "ai-p2",
-    badge: "AI · UNIT 2 · 3D EDITION",
-    shortLabel: "AI · P02",
-    fpsLabel: "3D · 24 FPS",
-    title: "BFS vs DFS vs A* Search (3D · Bunty Voice)",
-    duration: "1:10",
-    src: "videos/ai_part2.mp4",
-    poster: "assets/poster_ai2.jpg",
-    note: "Exam cue (7M PYQ): BFS Queue O(bᵈ) vs DFS Stack O(bm) vs A* f(n)=g(n)+h(n) admissible heuristic.",
-    relatedNotes: ["ai-q2"],
-  },
-  {
-    id: "ai-p3",
-    badge: "AI · UNIT 2 · 3D EDITION",
-    shortLabel: "AI · P03",
-    fpsLabel: "3D · 30 FPS",
-    title: "Gen & Test, Hill Climbing, Best-First, AO* & CSP (3D · Bunty Voice)",
-    duration: "1:09",
-    src: "videos/ai_part3.mp4",
-    poster: "assets/poster_ai3.jpg",
-    note: "Exam cue: Hill Climbing traps (Local Max, Plateau, Ridge), Priority Queue h(n), AO* AND-OR tree & CSP (X, D, C).",
-    relatedNotes: ["ai-q2"],
-  },
-  {
-    id: "qc-p1",
-    badge: "QC · UNIT 1 · 3D EDITION",
-    shortLabel: "QC · P01",
-    fpsLabel: "3D · 30 FPS",
-    title: "Classical Bit vs Qubit, Superposition & Bloch Sphere (3D · Bunty Voice)",
-    duration: "0:57",
-    src: "videos/qc_part1.mp4",
-    poster: "assets/poster_qc1.jpg",
-    note: "Exam cue (6M): Superposition |ψ⟩=α|0⟩+β|1⟩ (|α|²+|β|²=1), Bloch Sphere poles |0⟩/|1⟩ & measurement collapse.",
-    relatedNotes: ["qc-q1"],
-  },
-  {
-    id: "qc-p2",
-    badge: "QC · UNIT 2 · EVOLVED FUSION",
-    shortLabel: "QC · P02",
-    fpsLabel: "60 FPS · CRF 18",
-    title: "Quantum Gates: Pauli-X, Hadamard (H), CNOT & Bell State |Φ⁺⟩ (Bunty v4)",
-    duration: "1:11",
-    src: "videos/qc_part2.mp4",
-    poster: "assets/poster_qc2.jpg",
-    note: "Exam cue (7M): Pauli-X flip [[0,1],[1,0]], Hadamard H²=I superposition, CNOT 4×4 matrix & H+CNOT → Bell State |Φ⁺⟩=(|00⟩+|11⟩)/√2.",
-    relatedNotes: ["qc-q2"],
-  },
-];
-
-const SUBJECTS = [
-  {
-    code: "BCSE4T12 · PCC-IV",
-    key: "OS",
-    name: "Operating System",
-    status: "4 REELS + 7 NOTES",
-    soon: false,
-    desc: "Unit 1 complete + Unit 2 CPU Scheduling (FCFS, SJF & Round Robin Gantt charts).",
-  },
-  {
-    code: "BCSE4T13 · PCC-V",
-    key: "AI",
-    name: "Artificial Intelligence",
-    status: "3 REELS + 3 NOTES",
-    soon: false,
-    desc: "Unit 1 & Unit 2 complete (3D Bunty reels): AI Views, Turing Test, BFS/DFS/A*, Hill Climbing, AO* & CSP + PEAS PYQs.",
-  },
-  {
-    code: "BMD4T14 · MDM-II",
-    key: "QC",
-    name: "Quantum Computing",
-    status: "1 REEL + 3 NOTES",
-    soon: false,
-    desc: "Unit 1 3D reel ready (Qubit, Superposition & Bloch Sphere) + quantum gates (X, H, CNOT) & entanglement PYQs.",
-  },
-  {
-    code: "BOE4T01–03 · OE-II",
-    key: "ALL",
-    name: "OE-II, AEC/VEC & Labs",
-    status: "COMING SOON",
-    soon: true,
-    desc: "Biomedical Engg (OE-II), TRW, Economics & Entrepreneurship, UHV, OS/AI Labs & Hardware & Networking Lab.",
-  },
-];
-
-const PYQS = [
-  {
-    id: "os-q1",
-    subj: "OS",
-    unit: "Unit 1",
-    year: "RTMNU SEE Pattern",
-    marks: "7M",
-    reelId: "os-p1",
-    noteTitle: "OS Objectives, Functions & 4-Layer Bridge",
-    noteImg: "assets/notes/os-q1.webp",
-    noteCaption: "Covers the 4-layer bridge diagram, 3 core objectives, 4 functions (2×2 rubric) & OS evolution cue.",
-    q: "Explain the objectives and four core functions of an Operating System with a neat layered diagram.",
-    points: [
-      "3 Core Objectives: Convenience (easy user interface), Efficiency (maximize CPU/RAM/I/O utilization), and Ability to Evolve (support new hardware/features).",
-      "4 Core Functions: Process Management (scheduling, threads), Memory Management (allocation, paging), File Management (folders, permissions), I/O & Security (drivers, protection).",
-      "Briefly summarize OS evolution: 1950s Batch → Multiprogramming → Time-Sharing → Modern Multithreaded/Cloud OS.",
-    ],
-    diagram: "Draw 4-layer stack: USER ↔ APPS ↔ OS KERNEL (Resource Manager) ↔ HARDWARE (CPU, RAM, Disk, I/O).",
-  },
-  {
-    id: "os-q2",
-    subj: "OS",
-    unit: "Unit 1",
-    year: "RTMNU SEE Pattern",
-    marks: "6M",
-    reelId: "os-p2",
-    noteTitle: "Program vs Process, Shell & System Calls",
-    noteImg: "assets/notes/os-q2.webp",
-    noteCaption: "Passive Disk Program vs Active RAM Process (PID, PCB, Stack/Heap), Shell & Syscall Trap doorway.",
-    q: "Differentiate between Program and Process. Explain the role of Shell and System Calls.",
-    points: [
-      "Program: Passive, static executable file stored on disk (no CPU, no stack/heap). Process: Active program loaded into RAM with PID, Stack, Heap, Data/Text & PCB.",
-      "Shell: Command interpreter (Bash / PowerShell) that parses user commands and forwards requests to the kernel.",
-      "System Calls: Only safe programmatic interface for user apps to request privileged kernel services via a software Trap (e.g., fork(), read(), write(), exit()).",
-    ],
-    diagram: "Show User Space (App) → [SYSCALL / TRAP: fork, read, write, exit] → Kernel Space (Privileged Hardware Access).",
-  },
-  {
-    id: "os-q3",
-    subj: "OS",
-    unit: "Unit 1",
-    year: "RTMNU SEE Pattern",
-    marks: "7M",
-    reelId: "os-p3",
-    noteTitle: "Kernel Architectures Compared",
-    noteImg: "assets/notes/os-q3.webp",
-    noteCaption: "Side-by-side Monolithic, Micro-Kernel & Layered (L0→L3) diagrams plus full exam comparison table.",
-    q: "Compare Monolithic, Micro-Kernel, and Layered Kernel architectures with pros and cons.",
-    points: [
-      "Monolithic (e.g., Linux): All OS services run inside kernel space. Pro: Very fast. Con: Single driver bug can crash entire OS.",
-      "Micro-Kernel: Minimal core (IPC, basic scheduling, core memory); drivers/file servers live in user space. Pro: Safer & modular. Con: Higher IPC overhead.",
-      "Layered (L0 → LN): Strict bottom-up stack where layer i calls only layer i-1. Pro: Easy to debug & maintain. Con: Hard to strictly order layers.",
-    ],
-    diagram: "Side-by-side 3 boxes: Big Kernel slab (Monolithic) | User servers ↕ IPC ↕ Tiny core (Micro) | L3→L2→L1→L0 (Layered).",
-  },
-  {
-    id: "os-q4",
-    subj: "OS",
-    unit: "Unit 1",
-    year: "RTMNU SEE Pattern",
-    marks: "4M",
-    reelId: "os-p3",
-    noteTitle: "Dual-Mode Operation & Mode Bit",
-    noteImg: "assets/notes/os-q4.webp",
-    noteCaption: "Hardware Mode Bit cycle (1 = User ⇄ 0 = Kernel), privileged instructions & illegal-op trap handling.",
-    q: "What is Dual-Mode Operation? Why is the hardware Mode Bit essential for OS protection?",
-    points: [
-      "CPU uses a hardware Mode Bit to separate User Mode (bit = 1) from Kernel/Supervisor Mode (bit = 0).",
-      "User apps run with restricted privileges so they cannot directly modify hardware, page tables, or other processes.",
-      "On a System Call / Interrupt / Trap, hardware flips bit 1 → 0 to execute privileged instructions safely, then restores 0 → 1 on return.",
-    ],
-    diagram: "Draw User Mode (Bit=1) → [⚡ Trap / Syscall] → Kernel Mode (Bit=0) → [Return] → User Mode.",
-  },
-  {
-    id: "os-q5",
-    subj: "OS",
-    unit: "Unit 1",
-    year: "RTMNU SEE Pattern",
-    marks: "6M",
-    reelId: "os-p1",
-    noteTitle: "Evolution of Operating Systems",
-    noteImg: "assets/notes/os-q5.webp",
-    noteCaption: "1950s Batch → 1960s Multiprogramming → 1970s Time-Sharing → Modern OS timeline with CPU utilization bars.",
-    q: "Trace the Evolution of Operating Systems from Batch Systems to Modern OS.",
-    points: [
-      "Batch OS (1950s): Jobs grouped on punch cards; executed sequentially with high CPU idle time during I/O.",
-      "Multiprogramming (1960s): Multiple jobs kept in RAM; CPU switches whenever one waits for I/O to keep CPU busy.",
-      "Time-Sharing (1970s): Rapid CPU time-slices for interactive multi-user computing.",
-      "Modern OS: Multithreaded, virtualized, cloud-ready, and mobile-optimized.",
-    ],
-    diagram: "Vertical timeline: 1950s Batch → 1960s Multiprogramming → 1970s Time-Sharing → Today Modern OS.",
-  },
-  {
-    id: "os-q6",
-    subj: "OS",
-    unit: "Unit 1",
-    year: "RTMNU SEE Pattern",
-    marks: "4M",
-    reelId: "os-p2",
-    noteTitle: "File Abstraction & 4 Core Operations",
-    noteImg: "assets/notes/os-q6.webp",
-    noteCaption: "Raw Disk → Named Files pipeline plus open(), read(), write(), close() and permission/I/O benefits.",
-    q: "Explain the File Abstraction and its four basic operations in an Operating System.",
-    points: [
-      "OS hides raw disk sectors/tracks behind a clean named File abstraction (documents, code, images, device files).",
-      "Core operations: open() to locate & prepare handle, read() to fetch bytes, write() to save updates, close() to release handle/flush buffers.",
-      "Enables permissions, directories, and uniform I/O access across storage devices.",
-    ],
-    diagram: "File row cards (os_notes.pdf, sched.c) feeding into 4 pills: open() → read() → write() → close().",
-  },
-  {
-    id: "os-q7",
-    subj: "OS",
-    unit: "Unit 2",
-    year: "RTMNU SEE Pattern",
-    marks: "7M",
-    reelId: "os-u2-p1",
-    noteTitle: "CPU Scheduling: FCFS, SJF & Round Robin",
-    noteImg: "assets/notes/os-q7.webp",
-    noteCaption: "Color-coded Gantt charts, exact Waiting Time math (9.3 vs 2.7 vs 5.3 ms), formulas & trade-offs.",
-    q: "Compare FCFS, SJF, and Round Robin (q = 2 ms) CPU Scheduling algorithms with Gantt charts and Average Waiting Time.",
-    points: [
-      "Given AT = 0 for P1 (12 ms), P2 (4 ms), P3 (2 ms): FCFS executes P1 → P2 → P3 with WT (0, 12, 16), Avg WT = 9.3 ms (suffers from Convoy Effect).",
-      "SJF (non-preemptive) runs shortest burst first P3 → P2 → P1 with WT (0, 2, 6), Avg WT = 2.7 ms (−71% lower wait, but risks starvation of long jobs).",
-      "Round Robin (q = 2 ms) gives every process fair time slices with 2.0 ms response time, WT (6, 6, 4), Avg WT = 5.3 ms (zero starvation, small context-switch overhead).",
-    ],
-    diagram: "Draw all 3 Gantt charts (0–18 ms) + state TAT = CT − AT and WT = TAT − BT.",
-  },
-  {
-    id: "ai-q1",
-    subj: "AI",
-    unit: "Unit 4",
-    year: "RTMNU SEE Pattern",
-    marks: "7M",
-    reelId: null,
-    noteTitle: "Intelligent Agent & PEAS Framework",
-    noteImg: "assets/notes/ai-q1.webp",
-    noteCaption: "Sensors–Program–Actuators loop, full Automated Taxi PEAS breakdown & 4 agent types.",
-    q: "Define an Intelligent Agent and explain PEAS (Performance, Environment, Actuators, Sensors) with an example.",
-    points: [
-      "An agent perceives its environment through sensors and acts upon it through actuators to maximize a performance measure.",
-      "PEAS breaks down any AI task cleanly — e.g., Automated Taxi: P (safe, fast, legal), E (roads, traffic, pedestrians), A (steering, brake, horn), S (cameras, LiDAR, GPS).",
-      "Mention agent types: Simple Reflex, Model-Based, Goal-Based, and Utility-Based agents.",
-    ],
-    diagram: "Agent loop: Environment → Sensors → Agent Program → Actuators → Environment.",
-  },
-  {
-    id: "ai-q2",
-    subj: "AI",
-    unit: "Unit 2",
-    year: "RTMNU SEE Pattern",
-    marks: "7M",
-    reelId: "ai-p2",
-    noteTitle: "BFS vs DFS vs A* Search",
-    noteImg: "assets/notes/ai-q2.webp",
-    noteCaption: "Visual traversal trees, f(n) = g(n) + h(n) admissible heuristic rule & complete exam comparison table.",
-    q: "Compare Uninformed Search (BFS, DFS) vs Informed Search (A*) with completeness and optimality.",
-    points: [
-      "BFS explores level-by-level (Queue): Complete & Optimal (unit cost), high space O(b^d).",
-      "DFS explores deep first (Stack): Low space O(bm), not guaranteed optimal or complete in infinite spaces.",
-      "A* uses f(n) = g(n) + h(n). With an admissible (never overestimating) heuristic h(n), A* is both Complete and Optimal.",
-    ],
-    diagram: "Small comparison table: Algorithm | Data Structure | Complete | Optimal | Space.",
-  },
-  {
-    id: "ai-q3",
-    subj: "AI",
-    unit: "Unit 1",
-    year: "RTMNU SEE Pattern",
-    marks: "4M",
-    reelId: "ai-p1",
-    noteTitle: "The Turing Test (1950)",
-    noteImg: "assets/notes/ai-q3.webp",
-    noteCaption: "Blind text-terminal diagram (C vs B & A), pass rule & 4 AI capabilities (NLP, KR, Reasoning, ML).",
-    q: "What is the Turing Test? Briefly state its significance in Artificial Intelligence.",
-    points: [
-      "Proposed by Alan Turing (1950): A human interrogator chats via text with a human and a machine.",
-      "If the interrogator cannot reliably tell which is the machine, it passes the test of human-level conversational behavior.",
-      "Required capabilities: NLP, Knowledge Representation, Automated Reasoning, and Machine Learning.",
-    ],
-    diagram: "Interrogator (C) connected via text terminals to Human (B) and AI Machine (A).",
-  },
-  {
-    id: "qc-q1",
-    subj: "QC",
-    unit: "Unit 1",
-    year: "RTMNU SEE Pattern",
-    marks: "6M",
-    reelId: null,
-    noteTitle: "Classical Bit vs Qubit & Bloch Sphere",
-    noteImg: "assets/notes/qc-q1.webp",
-    noteCaption: "3D Bloch sphere vector diagram, |ψ⟩ = α|0⟩ + β|1⟩ normalization, comparison & Born rule collapse.",
-    q: "Differentiate between a Classical Bit and a Qubit. Explain Superposition and Measurement.",
-    points: [
-      "Classical bit is strictly 0 or 1. A Qubit is a two-level quantum state |ψ⟩ = α|0⟩ + β|1⟩ where |α|² + |β|² = 1.",
-      "Superposition lets a qubit exist in a linear combination of |0⟩ and |1⟩ until measured.",
-      "Measurement collapses |ψ⟩ to |0⟩ with probability |α|² or |1⟩ with probability |β|² (Born rule).",
-    ],
-    diagram: "Draw a Bloch sphere showing |0⟩ (north pole), |1⟩ (south pole), and state vector |ψ⟩.",
-  },
-  {
-    id: "qc-q2",
-    subj: "QC",
-    unit: "Unit 2",
-    year: "RTMNU SEE Pattern",
-    marks: "7M",
-    reelId: "qc-p2",
-    noteTitle: "Quantum Gates: Pauli-X, H & CNOT",
-    noteImg: "assets/notes/qc-q2.webp",
-    noteCaption: "Exact 2×2 & 4×4 unitary matrices, state actions & Bell-state circuit creating |Φ⁺⟩.",
-    q: "Explain the Hadamard (H), Pauli-X, and CNOT quantum gates with matrix representations.",
-    points: [
-      "Pauli-X acts like a classical NOT gate: flips |0⟩ ↔ |1⟩.",
-      "Hadamard (H) creates equal superposition: H|0⟩ = (|0⟩ + |1⟩)/√2 = |+⟩.",
-      "CNOT (2-qubit gate) flips the target qubit iff the control qubit is |1⟩ — key to creating entanglement.",
-    ],
-    diagram: "Show circuit: q0 —[H]—●—  and  q1 —⊕— to produce Bell State |Φ+⟩.",
-  },
-  {
-    id: "qc-q3",
-    subj: "QC",
-    unit: "Unit 2",
-    year: "RTMNU SEE Pattern",
-    marks: "4M",
-    reelId: null,
-    noteTitle: "Quantum Entanglement & Bell State",
-    noteImg: "assets/notes/qc-q3.webp",
-    noteCaption: "Non-separable EPR pair |Φ⁺⟩ = (|00⟩+|11⟩)/√2, Alice/Bob correlation diagram & all 4 Bell states.",
-    q: "What is Quantum Entanglement? Give the expression for a Bell State.",
-    points: [
-      "A joint state of two or more qubits that cannot be factored into individual single-qubit states.",
-      "Measuring one entangled qubit immediately correlates with the outcome of the other.",
-      "Bell State example: |Φ+⟩ = (|00⟩ + |11⟩) / √2.",
-    ],
-    diagram: "Circuit H on q0 followed by CNOT(q0 → q1) producing |Φ+⟩.",
-  },
-];
+const DATA = window.BRODEV_DATA || { REELS: [], SUBJECTS: [], PYQS: [] };
+const REELS = Array.isArray(DATA.REELS) ? DATA.REELS : [];
+const SUBJECTS = Array.isArray(DATA.SUBJECTS) ? DATA.SUBJECTS : [];
+const PYQS = Array.isArray(DATA.PYQS) ? DATA.PYQS : [];
 
 // SVG icon templates
 const ICONS = {
@@ -393,26 +18,67 @@ const ICONS = {
 };
 
 const SPEEDS = [1, 1.25, 1.5, 2];
+const VALID_PYQ_IDS = new Set(PYQS.map((p) => p.id));
+const VALID_REEL_IDS = new Set(REELS.map((r) => r.id));
+const DESKTOP_MQ = window.matchMedia("(min-width: 981px)");
 
-// Persisted state helpers
-function loadJson(key, fallback) {
+// Utilities & hardened state helpers
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function safeUrl(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s) return "";
+  if (/^(?:assets|videos)\/[a-zA-Z0-9._/-]+(?:\?[a-zA-Z0-9=&_-]+)?$/.test(s) && !s.includes("..")) {
+    return s;
+  }
+  try {
+    const parsed = new URL(s, window.location.href);
+    if (parsed.protocol === "https:" && parsed.origin === window.location.origin) {
+      return parsed.href;
+    }
+  } catch {}
+  return "";
+}
+
+function loadJson(key, fallback, validator = null) {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    if (!raw) return fallback;
+    const val = JSON.parse(raw);
+    if (validator && !validator(val)) return fallback;
+    return val;
   } catch {
     return fallback;
   }
 }
 
-let activeReelId = REELS[0].id;
+function saveStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
+function loadIdSet(key, allowedSet) {
+  const arr = loadJson(key, [], Array.isArray);
+  return new Set(arr.filter((v) => typeof v === "string" && allowedSet.has(v)));
+}
+
+let activeReelId = REELS[0] ? REELS[0].id : "";
 let activeSubjFilter = "ALL";
 let notesSubjFilter = "ALL";
 let searchTerm = "";
-let revisedSet = new Set(loadJson("brodev_revised", []));
-let savedReels = new Set(loadJson("brodev_saved_reels", []));
-let autoNext = loadJson("brodev_autonext", true);
-let isMuted = loadJson("brodev_muted", false);
-let speedIdx = Math.max(0, SPEEDS.indexOf(loadJson("brodev_speed", 1)));
+let revisedSet = loadIdSet("brodev_revised", VALID_PYQ_IDS);
+let savedReels = loadIdSet("brodev_saved_reels", VALID_REEL_IDS);
+let autoNext = loadJson("brodev_autonext", true, (v) => typeof v === "boolean");
+let isMuted = loadJson("brodev_muted", false, (v) => typeof v === "boolean");
+let speedIdx = Math.max(0, SPEEDS.indexOf(loadJson("brodev_speed", 1, (v) => typeof v === "number")));
 
 let overlayOpen = false;
 let slideObserver = null;
@@ -420,16 +86,8 @@ let toastTimer = null;
 let lbItems = [];
 let lbIndex = 0;
 let lbOpen = false;
-
-// Utilities
-function escapeHtml(str) {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+let lastOverlayFocus = null;
+let lastLightboxFocus = null;
 
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -448,8 +106,37 @@ function showToast(msg) {
   }, 2200);
 }
 
+function setBackgroundInert(isInert) {
+  const topHeader = document.querySelector(".masthead");
+  const mainShell = document.querySelector(".page-shell");
+  if (topHeader) topHeader.inert = isInert;
+  if (mainShell) mainShell.inert = isInert;
+}
+
+function getFocusable(container) {
+  return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
+    (el) => el.offsetParent !== null || el.getClientRects().length > 0
+  );
+}
+
+function trapFocus(event, container) {
+  if (event.key !== "Tab") return;
+  const focusable = getFocusable(container);
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 function saveRevised() {
-  localStorage.setItem("brodev_revised", JSON.stringify([...revisedSet]));
+  revisedSet = new Set([...revisedSet].filter((id) => VALID_PYQ_IDS.has(id)));
+  saveStorage("brodev_revised", [...revisedSet]);
   const total = PYQS.length;
   const done = revisedSet.size;
   const pct = total ? Math.round((done / total) * 100) : 0;
@@ -459,17 +146,24 @@ function saveRevised() {
 }
 
 function saveBookmarks() {
-  localStorage.setItem("brodev_saved_reels", JSON.stringify([...savedReels]));
+  savedReels = new Set([...savedReels].filter((id) => VALID_REEL_IDS.has(id)));
+  saveStorage("brodev_saved_reels", [...savedReels]);
   renderQueue();
   syncOverlayControls();
 }
 
 function setActiveNav(key) {
   document.querySelectorAll(".bottom-nav .bn-item").forEach((b) => {
-    b.classList.toggle("active", b.dataset.nav === key);
+    const active = b.dataset.nav === key;
+    b.classList.toggle("active", active);
+    if (active) b.setAttribute("aria-current", "location");
+    else b.removeAttribute("aria-current");
   });
   document.querySelectorAll(".top-nav a[data-nav]").forEach((a) => {
-    a.classList.toggle("active", a.dataset.nav === key);
+    const active = a.dataset.nav === key;
+    a.classList.toggle("active", active);
+    if (active) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
   });
 }
 
@@ -502,14 +196,14 @@ function renderSubjects() {
     const count = s.key === "ALL" ? PYQS.length : PYQS.filter((p) => p.subj === s.key).length;
     const foot = s.soon ? "Upcoming syllabus" : `${count} Short Note Pics · ${count} PYQs →`;
     return `
-      <button type="button" class="subj-card" data-jump="${s.key}">
+      <button type="button" class="subj-card" data-jump="${escapeHtml(s.key)}">
         <div class="subj-top">
-          <span class="subj-code">${s.code}</span>
-          <span class="subj-status ${s.soon ? "soon" : ""}">${s.status}</span>
+          <span class="subj-code">${escapeHtml(s.code)}</span>
+          <span class="subj-status ${s.soon ? "soon" : ""}">${escapeHtml(s.status)}</span>
         </div>
-        <div class="subj-name">${s.name}</div>
-        <div class="subj-desc">${s.desc}</div>
-        <div class="subj-foot">${foot}</div>
+        <div class="subj-name">${escapeHtml(s.name)}</div>
+        <div class="subj-desc">${escapeHtml(s.desc)}</div>
+        <div class="subj-foot">${escapeHtml(foot)}</div>
       </button>
     `;
   }).join("");
@@ -528,7 +222,9 @@ function renderSubjects() {
 function setNotesFilter(k) {
   notesSubjFilter = k;
   document.querySelectorAll("#notes-filters .filter-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.subj === k);
+    const active = b.dataset.subj === k;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
   });
   renderNotesGallery();
 }
@@ -536,7 +232,9 @@ function setNotesFilter(k) {
 function setPyqFilter(k) {
   activeSubjFilter = k;
   document.querySelectorAll("#pyq-filters .filter-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.subj === k);
+    const active = b.dataset.subj === k;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
   });
   renderPyqs();
 }
@@ -547,12 +245,12 @@ function renderMobileReelsRail() {
   if (!rail) return;
   rail.innerHTML = REELS.map(
     (r) => `
-      <button type="button" class="mr-card" data-open-reel-id="${r.id}">
-        <img src="${r.poster}" alt="${escapeHtml(r.title)}" loading="lazy" />
-        <span class="mr-dur">${r.duration}</span>
+      <button type="button" class="mr-card" data-open-reel-id="${escapeHtml(r.id)}">
+        <img src="${escapeHtml(safeUrl(r.poster))}" alt="${escapeHtml(r.title)}" loading="lazy" decoding="async" width="156" height="277" />
+        <span class="mr-dur">${escapeHtml(r.duration)}</span>
         <span class="mr-play-badge" aria-hidden="true">${ICONS.playSm}</span>
         <div class="mr-meta">
-          <div class="mr-part">${r.shortLabel} · ${r.fpsLabel || "60 FPS"}</div>
+          <div class="mr-part">${escapeHtml(r.shortLabel)} · ${escapeHtml(r.fpsLabel || "60 FPS")}</div>
           <div class="mr-title">${escapeHtml(r.title)}</div>
         </div>
       </button>
@@ -599,6 +297,15 @@ function updateSidebarSpeedUI() {
   sbSpeedBtn.textContent = `${sp}×`;
 }
 
+function ensureSidebarVideoLoaded(reel) {
+  const src = safeUrl(reel.src);
+  if (src && sbVideo.getAttribute("src") !== src) {
+    sbVideo.preload = "metadata";
+    sbVideo.src = src;
+    sbVideo.load();
+  }
+}
+
 function selectReel(id, autoplay = false) {
   const idx = REELS.findIndex((x) => x.id === id);
   if (idx === -1) return;
@@ -607,11 +314,15 @@ function selectReel(id, autoplay = false) {
 
   sbError.hidden = true;
   sbLoading.hidden = !autoplay;
-  sbVideo.poster = r.poster;
-  if (sbVideo.getAttribute("src") !== r.src) {
-    sbVideo.src = r.src;
-    sbVideo.load();
+  sbVideo.poster = safeUrl(r.poster);
+
+  if (autoplay || DESKTOP_MQ.matches) {
+    ensureSidebarVideoLoaded(r);
+  } else {
+    sbVideo.removeAttribute("src");
+    sbVideo.preload = "none";
   }
+
   sbVideo.playbackRate = currentSpeed();
   sbVideo.muted = isMuted;
   sbProgressFill.style.width = "0%";
@@ -620,7 +331,6 @@ function selectReel(id, autoplay = false) {
 
   if (autoplay) {
     sbVideo.play().catch(() => {
-      // Retry muted if browser blocks unmuted autoplay
       sbVideo.muted = true;
       sbVideo.play().catch(() => {});
     });
@@ -637,7 +347,7 @@ function selectReel(id, autoplay = false) {
     .map((nid) => {
       const note = PYQS.find((p) => p.id === nid);
       if (!note) return "";
-      return `<button type="button" class="np-note-chip" data-open-note="${nid}">📷 ${nid.toUpperCase()} Note</button>`;
+      return `<button type="button" class="np-note-chip" data-open-note="${escapeHtml(nid)}">📷 ${escapeHtml(nid.toUpperCase())} Note</button>`;
     })
     .join("");
   linksWrap.querySelectorAll("[data-open-note]").forEach((b) => {
@@ -649,10 +359,13 @@ function selectReel(id, autoplay = false) {
 }
 
 function toggleSidebarPlay() {
+  const r = REELS.find((x) => x.id === activeReelId);
+  if (r) ensureSidebarVideoLoaded(r);
   if (sbVideo.paused || sbVideo.ended) {
     sbVideo.play().catch(() => {
       sbVideo.muted = true;
       isMuted = true;
+      saveStorage("brodev_muted", isMuted);
       updateSidebarMuteUI();
       sbVideo.play().catch(() => {});
     });
@@ -667,16 +380,16 @@ function renderQueue() {
   if (hint) hint.textContent = autoNext ? "Auto-play next" : "Loop current";
   qEl.innerHTML = REELS.map(
     (r, idx) => `
-      <button type="button" class="queue-item ${r.id === activeReelId ? "active" : ""}" data-reel="${r.id}">
-        <img src="${r.poster}" alt="${escapeHtml(r.title)}" class="q-thumb" />
+      <button type="button" class="queue-item ${r.id === activeReelId ? "active" : ""}" data-reel="${escapeHtml(r.id)}">
+        <img src="${escapeHtml(safeUrl(r.poster))}" alt="${escapeHtml(r.title)}" class="q-thumb" loading="lazy" decoding="async" width="36" height="50" />
         <div class="q-info">
           <div class="q-part">
-            <span>${r.shortLabel || `PART 0${idx + 1}`} · ${r.fpsLabel || "60 FPS"}</span>
+            <span>${escapeHtml(r.shortLabel || `PART 0${idx + 1}`)} · ${escapeHtml(r.fpsLabel || "60 FPS")}</span>
             ${savedReels.has(r.id) ? '<span title="Saved">★</span>' : ""}
           </div>
           <div class="q-title">${escapeHtml(r.title)}</div>
         </div>
-        <span class="q-dur">${r.duration}</span>
+        <span class="q-dur">${escapeHtml(r.duration)}</span>
       </button>
     `
   ).join("");
@@ -715,13 +428,30 @@ function bindProgressScrub(wrapEl, getVideo, onSeek) {
   wrapEl.addEventListener("pointercancel", () => {
     dragging = false;
   });
+  wrapEl.addEventListener("keydown", (e) => {
+    const v = getVideo();
+    if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      v.currentTime = Math.min(v.duration, v.currentTime + 5);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      v.currentTime = Math.max(0, v.currentTime - 5);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      v.currentTime = 0;
+    } else if (e.key === "End") {
+      e.preventDefault();
+      v.currentTime = v.duration;
+    }
+  });
 }
 
 sbTapLayer.addEventListener("click", toggleSidebarPlay);
 sbPlayBtn.addEventListener("click", toggleSidebarPlay);
 sbMuteBtn.addEventListener("click", () => {
   isMuted = !isMuted;
-  localStorage.setItem("brodev_muted", JSON.stringify(isMuted));
+  saveStorage("brodev_muted", isMuted);
   updateSidebarMuteUI();
   syncOverlayControls();
 });
@@ -731,7 +461,8 @@ sbSpeedBtn.addEventListener("click", () => {
 sbRetryBtn.addEventListener("click", () => {
   sbError.hidden = true;
   sbLoading.hidden = false;
-  sbVideo.load();
+  const r = REELS.find((x) => x.id === activeReelId);
+  if (r) ensureSidebarVideoLoaded(r);
   sbVideo.play().catch(() => {});
 });
 bindProgressScrub(
@@ -742,18 +473,17 @@ bindProgressScrub(
     sbProgressWrap.setAttribute("aria-valuenow", String(Math.round(pct)));
   }
 );
-sbProgressWrap.addEventListener("keydown", (e) => {
-  if (!Number.isFinite(sbVideo.duration)) return;
-  if (e.key === "ArrowRight") sbVideo.currentTime = Math.min(sbVideo.duration, sbVideo.currentTime + 5);
-  if (e.key === "ArrowLeft") sbVideo.currentTime = Math.max(0, sbVideo.currentTime - 5);
-});
 
 sbVideo.addEventListener("play", updateSidebarPlayUI);
 sbVideo.addEventListener("pause", updateSidebarPlayUI);
 sbVideo.addEventListener("waiting", () => { sbLoading.hidden = false; });
 sbVideo.addEventListener("canplay", () => { sbLoading.hidden = true; });
 sbVideo.addEventListener("playing", () => { sbLoading.hidden = true; sbError.hidden = true; });
-sbVideo.addEventListener("error", () => { sbLoading.hidden = true; sbError.hidden = false; });
+sbVideo.addEventListener("error", () => {
+  if (!sbVideo.getAttribute("src")) return;
+  sbLoading.hidden = true;
+  sbError.hidden = false;
+});
 sbVideo.addEventListener("timeupdate", () => {
   const dur = sbVideo.duration;
   const r = REELS.find((x) => x.id === activeReelId);
@@ -777,10 +507,17 @@ sbVideo.addEventListener("ended", () => {
   }
 });
 
+DESKTOP_MQ.addEventListener?.("change", (e) => {
+  if (e.matches && !overlayOpen) {
+    const r = REELS.find((x) => x.id === activeReelId);
+    if (r) ensureSidebarVideoLoaded(r);
+  }
+});
+
 function cycleSpeed() {
   speedIdx = (speedIdx + 1) % SPEEDS.length;
   const sp = currentSpeed();
-  localStorage.setItem("brodev_speed", JSON.stringify(sp));
+  saveStorage("brodev_speed", sp);
   updateSidebarSpeedUI();
   document.querySelectorAll("#ro-feed video").forEach((v) => {
     v.playbackRate = sp;
@@ -790,6 +527,17 @@ function cycleSpeed() {
 }
 
 // ---------------- Fullscreen Reels Theater ----------------
+function updateOverlayPreload(activeIdx) {
+  document.querySelectorAll("#ro-feed .ro-slide").forEach((slide) => {
+    const idx = Number(slide.dataset.idx);
+    const v = slide.querySelector("video");
+    if (!v) return;
+    const dist = Math.abs(idx - activeIdx);
+    const desired = dist === 0 ? "auto" : dist === 1 ? "metadata" : "none";
+    if (v.preload !== desired) v.preload = desired;
+  });
+}
+
 function renderReelsOverlay() {
   const feed = document.getElementById("ro-feed");
   const dots = document.getElementById("ro-dots");
@@ -800,19 +548,19 @@ function renderReelsOverlay() {
 
   feed.innerHTML = REELS.map(
     (r, idx) => `
-      <div class="ro-slide" data-slide="${r.id}" data-idx="${idx}">
+      <div class="ro-slide" data-slide="${escapeHtml(r.id)}" data-idx="${idx}">
         <div class="ro-stage">
-          <div class="ro-card paused" data-card="${r.id}">
+          <div class="ro-card paused" data-card="${escapeHtml(r.id)}">
             <video
               playsinline
               webkit-playsinline
-              preload="${idx === 0 ? "auto" : "metadata"}"
-              poster="${r.poster}"
-              src="${r.src}"
-              data-video="${r.id}"
+              preload="none"
+              poster="${escapeHtml(safeUrl(r.poster))}"
+              src="${escapeHtml(safeUrl(r.src))}"
+              data-video="${escapeHtml(r.id)}"
             ></video>
 
-            <button type="button" class="ro-tap-area" data-tap="${r.id}" aria-label="Play or pause ${escapeHtml(r.title)}"></button>
+            <button type="button" class="ro-tap-area" data-tap="${escapeHtml(r.id)}" aria-label="Play or pause ${escapeHtml(r.title)}"></button>
 
             <div class="ro-play-burst" aria-hidden="true">${ICONS.play}</div>
 
@@ -820,12 +568,12 @@ function renderReelsOverlay() {
 
             <div class="ro-error" hidden>
               <span>Couldn't load this reel</span>
-              <button type="button" data-retry="${r.id}">Retry</button>
+              <button type="button" data-retry="${escapeHtml(r.id)}">Retry</button>
             </div>
 
-            <div class="ro-scrub-bar" data-scrub="${r.id}" role="slider" aria-label="Seek reel progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="ro-scrub-bar" data-scrub="${escapeHtml(r.id)}" role="slider" aria-label="Seek reel progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
               <div class="ro-scrub-track">
-                <div class="ro-scrub-fill" data-fill="${r.id}"></div>
+                <div class="ro-scrub-fill" data-fill="${escapeHtml(r.id)}"></div>
               </div>
             </div>
           </div>
@@ -839,15 +587,15 @@ function renderReelsOverlay() {
               <span class="ro-act-ico mono">${currentSpeed()}×</span>
               <span>Speed</span>
             </button>
-            <button type="button" class="ro-act-btn" data-act="notes" data-from-reel="${r.id}" aria-label="Open short notes for this reel">
+            <button type="button" class="ro-act-btn" data-act="notes" data-from-reel="${escapeHtml(r.id)}" aria-label="Open short notes for this reel">
               <span class="ro-act-ico">${ICONS.notes}</span>
               <span>Notes</span>
             </button>
-            <button type="button" class="ro-act-btn ${savedReels.has(r.id) ? "active" : ""}" data-act="save" data-reel-id="${r.id}" aria-label="Save reel">
+            <button type="button" class="ro-act-btn ${savedReels.has(r.id) ? "active" : ""}" data-act="save" data-reel-id="${escapeHtml(r.id)}" aria-label="Save reel" aria-pressed="${savedReels.has(r.id)}">
               <span class="ro-act-ico">${savedReels.has(r.id) ? ICONS.bookmarkFill : ICONS.bookmark}</span>
               <span>${savedReels.has(r.id) ? "Saved" : "Save"}</span>
             </button>
-            <button type="button" class="ro-act-btn" data-act="share" data-reel-id="${r.id}" aria-label="Share reel link">
+            <button type="button" class="ro-act-btn" data-act="share" data-reel-id="${escapeHtml(r.id)}" aria-label="Share reel link">
               <span class="ro-act-ico">${ICONS.share}</span>
               <span>Share</span>
             </button>
@@ -855,8 +603,8 @@ function renderReelsOverlay() {
 
           <div class="ro-meta">
             <div class="ro-meta-chips">
-              <span class="ro-pill">${r.badge}</span>
-              <span class="ro-time-badge" data-time="${r.id}">0:00 / ${r.duration}</span>
+              <span class="ro-pill">${escapeHtml(r.badge)}</span>
+              <span class="ro-time-badge" data-time="${escapeHtml(r.id)}">0:00 / ${escapeHtml(r.duration)}</span>
             </div>
             <div class="ro-title">${escapeHtml(r.title)}</div>
             <div class="ro-note">${escapeHtml(r.note)}</div>
@@ -864,7 +612,7 @@ function renderReelsOverlay() {
               ${(r.relatedNotes || [])
                 .map(
                   (nid) =>
-                    `<button type="button" class="ro-note-chip" data-reel-note="${nid}" data-from-reel="${r.id}">📷 ${nid.toUpperCase()} Short Note</button>`
+                    `<button type="button" class="ro-note-chip" data-reel-note="${escapeHtml(nid)}" data-from-reel="${escapeHtml(r.id)}">📷 ${escapeHtml(nid.toUpperCase())} Short Note</button>`
                 )
                 .join("")}
             </div>
@@ -874,7 +622,6 @@ function renderReelsOverlay() {
     `
   ).join("");
 
-  // Bind each slide video cleanly
   feed.querySelectorAll(".ro-slide").forEach((slide) => {
     const id = slide.dataset.slide;
     const v = slide.querySelector("video");
@@ -960,7 +707,6 @@ function renderReelsOverlay() {
     });
   });
 
-  // Note chips inside overlay
   feed.querySelectorAll("[data-reel-note]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -970,7 +716,6 @@ function renderReelsOverlay() {
     });
   });
 
-  // Right rail actions
   feed.querySelectorAll(".ro-act-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -996,7 +741,9 @@ function renderReelsOverlay() {
         }
         saveBookmarks();
       } else if (act === "share") {
-        shareLink(`${window.location.origin}${window.location.pathname}?reel=${btn.dataset.reelId}`);
+        const reelId = encodeURIComponent(btn.dataset.reelId);
+        const reel = REELS.find((x) => x.id === btn.dataset.reelId);
+        shareLink(`${window.location.origin}${window.location.pathname}?reel=${reelId}`, reel ? reel.title : "bro.dev Reel");
       }
     });
   });
@@ -1011,6 +758,7 @@ function playOverlaySlide(id) {
   activeReelId = id;
   const idx = REELS.findIndex((x) => x.id === id);
   updateOverlayHeader(idx);
+  updateOverlayPreload(idx);
 
   document.querySelectorAll("#ro-feed .ro-slide").forEach((slide) => {
     const v = slide.querySelector("video");
@@ -1022,9 +770,9 @@ function playOverlaySlide(id) {
           document.getElementById("ro-unmute-toast").hidden = !v.muted;
         })
         .catch(() => {
-          // Browser autoplay policy fallback: play muted and invite user to unmute
           v.muted = true;
           isMuted = true;
+          saveStorage("brodev_muted", isMuted);
           syncOverlayControls();
           updateSidebarMuteUI();
           document.getElementById("ro-unmute-toast").hidden = false;
@@ -1038,7 +786,7 @@ function playOverlaySlide(id) {
 
 function toggleOverlayMute(forceUnmute = false) {
   isMuted = forceUnmute ? false : !isMuted;
-  localStorage.setItem("brodev_muted", JSON.stringify(isMuted));
+  saveStorage("brodev_muted", isMuted);
   document.querySelectorAll("#ro-feed video").forEach((v) => {
     v.muted = isMuted;
   });
@@ -1082,6 +830,7 @@ function syncOverlayControls() {
   document.querySelectorAll('#ro-feed [data-act="save"]').forEach((btn) => {
     const isSaved = savedReels.has(btn.dataset.reelId);
     btn.classList.toggle("active", isSaved);
+    btn.setAttribute("aria-pressed", String(isSaved));
     btn.querySelector(".ro-act-ico").innerHTML = isSaved ? ICONS.bookmarkFill : ICONS.bookmark;
     btn.querySelector("span:last-child").textContent = isSaved ? "Saved" : "Save";
   });
@@ -1120,19 +869,26 @@ function initSlideObserver() {
 }
 
 function openReelsOverlay(scrollToId = activeReelId) {
+  if (!VALID_REEL_IDS.has(scrollToId)) scrollToId = REELS[0]?.id || "";
+  if (!scrollToId) return;
   const overlay = document.getElementById("reels-overlay");
+  if (!overlayOpen) lastOverlayFocus = document.activeElement;
   sbVideo.pause();
   overlayOpen = true;
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden", "false");
   document.body.classList.add("reels-open");
+  setBackgroundInert(true);
   setActiveNav("reels");
   syncOverlayControls();
 
   const target = overlay.querySelector(`[data-slide="${scrollToId}"]`);
   if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
   initSlideObserver();
-  requestAnimationFrame(() => playOverlaySlide(scrollToId));
+  requestAnimationFrame(() => {
+    playOverlaySlide(scrollToId);
+    document.getElementById("ro-close")?.focus({ preventScroll: true });
+  });
 }
 
 function closeReelsOverlay(nextNav = "home") {
@@ -1148,8 +904,13 @@ function closeReelsOverlay(nextNav = "home") {
   overlay.setAttribute("aria-hidden", "true");
   document.getElementById("ro-unmute-toast").hidden = true;
   document.body.classList.remove("reels-open");
+  if (!lbOpen) setBackgroundInert(false);
   selectReel(activeReelId, false);
   setActiveNav(nextNav);
+  if (lastOverlayFocus && typeof lastOverlayFocus.focus === "function") {
+    lastOverlayFocus.focus({ preventScroll: true });
+  }
+  lastOverlayFocus = null;
 }
 
 // ---------------- Short Notes Gallery ----------------
@@ -1180,21 +941,21 @@ function renderNotesGallery() {
     .map(
       (item) => `
       <article class="note-card">
-        <button type="button" class="note-thumb-btn" data-zoom-note="${item.id}" aria-label="View full short note for ${escapeHtml(item.noteTitle)}">
-          <img src="${item.noteImg}" alt="${escapeHtml(item.noteTitle)} short note cheat sheet" loading="lazy" width="1200" height="1000" />
+        <button type="button" class="note-thumb-btn" data-zoom-note="${escapeHtml(item.id)}" aria-label="View full short note for ${escapeHtml(item.noteTitle)}">
+          <img src="${escapeHtml(safeUrl(item.noteImg))}" alt="${escapeHtml(item.noteTitle)} short note cheat sheet" loading="lazy" decoding="async" width="1200" height="1000" />
           <div class="note-hover-bar">
             <span class="note-zoom-pill">🔍 Zoom Note</span>
           </div>
         </button>
         <div class="note-body">
           <div class="note-meta-row">
-            <span class="pill ${subjPillClass(item.subj)}">${item.subj} · ${item.unit}</span>
-            <span class="pill pill-marks">${item.marks}</span>
+            <span class="pill ${subjPillClass(item.subj)}">${escapeHtml(item.subj)} · ${escapeHtml(item.unit)}</span>
+            <span class="pill pill-marks">${escapeHtml(item.marks)}</span>
           </div>
           <h3 class="note-title">${escapeHtml(item.noteTitle)}</h3>
           <div class="note-actions">
-            <button type="button" class="note-action-link" data-jump-pyq="${item.id}">PYQ Answer →</button>
-            <a class="note-save-btn" href="${item.noteImg}" download="brodev-${item.id}-short-note.webp">Save ↓</a>
+            <button type="button" class="note-action-link" data-jump-pyq="${escapeHtml(item.id)}">PYQ Answer →</button>
+            <a class="note-save-btn" href="${escapeHtml(safeUrl(item.noteImg))}" download="brodev-${escapeHtml(item.id)}-short-note.webp">Save ↓</a>
           </div>
         </div>
       </article>
@@ -1239,38 +1000,38 @@ function renderPyqs(autoExpandId = null) {
       const done = revisedSet.has(item.id);
       const isOpen = autoExpandId === item.id;
       return `
-        <article class="pyq-card ${done ? "revised" : ""} ${isOpen ? "open" : ""}" id="card-${item.id}">
-          <div class="pyq-head" data-toggle="${item.id}" role="button" tabindex="0" aria-expanded="${isOpen}">
-            <div>
-              <div class="pyq-meta">
-                <span class="pill ${subjPillClass(item.subj)}">${item.subj} · ${item.unit}</span>
-                <span class="pill pill-marks">${item.marks}</span>
+        <article class="pyq-card ${done ? "revised" : ""} ${isOpen ? "open" : ""}" id="card-${escapeHtml(item.id)}">
+          <div class="pyq-head">
+            <button type="button" class="pyq-toggle" data-toggle="${escapeHtml(item.id)}" aria-expanded="${isOpen}" aria-controls="body-${escapeHtml(item.id)}">
+              <span class="pyq-meta">
+                <span class="pill ${subjPillClass(item.subj)}">${escapeHtml(item.subj)} · ${escapeHtml(item.unit)}</span>
+                <span class="pill pill-marks">${escapeHtml(item.marks)}</span>
                 <span class="pill pill-pic">📷 Note Pic</span>
-                <span class="pill">${item.year}</span>
-              </div>
-              <h3 class="pyq-q">${escapeHtml(item.q)}</h3>
-            </div>
+                <span class="pill">${escapeHtml(item.year)}</span>
+              </span>
+              <span class="pyq-q">${escapeHtml(item.q)}</span>
+            </button>
             <div class="pyq-actions">
-              <button type="button" class="check-btn ${done ? "done" : ""}" data-check="${item.id}">${done ? "✓ REVISED" : "MARK DONE"}</button>
-              <span class="expand-icon" aria-hidden="true">${isOpen ? "−" : "+"}</span>
+              <button type="button" class="check-btn ${done ? "done" : ""}" data-check="${escapeHtml(item.id)}" aria-pressed="${done}">${done ? "✓ REVISED" : "MARK DONE"}</button>
+              <button type="button" class="expand-icon" data-toggle="${escapeHtml(item.id)}" aria-label="${isOpen ? "Collapse" : "Expand"} answer" aria-expanded="${isOpen}" aria-controls="body-${escapeHtml(item.id)}">${isOpen ? "−" : "+"}</button>
             </div>
           </div>
-          <div class="pyq-body">
+          <div class="pyq-body" id="body-${escapeHtml(item.id)}">
             <div class="pyq-note-box">
               <div class="pyq-note-bar">
                 <span class="pyq-note-label">Visual Short Note · ${escapeHtml(item.noteTitle)}</span>
                 <div class="pyq-note-btns">
-                  <button type="button" class="mini-btn" data-zoom-note="${item.id}">🔍 Zoom</button>
-                  <a class="mini-btn mini-btn-accent" href="${item.noteImg}" download="brodev-${item.id}-short-note.webp">Save Pic ↓</a>
+                  <button type="button" class="mini-btn" data-zoom-note="${escapeHtml(item.id)}">🔍 Zoom</button>
+                  <a class="mini-btn mini-btn-accent" href="${escapeHtml(safeUrl(item.noteImg))}" download="brodev-${escapeHtml(item.id)}-short-note.webp">Save Pic ↓</a>
                   ${
                     item.reelId
-                      ? `<button type="button" class="mini-btn" data-watch-reel="${item.reelId}">▶ Watch Reel</button>`
+                      ? `<button type="button" class="mini-btn" data-watch-reel="${escapeHtml(item.reelId)}">▶ Watch Reel</button>`
                       : ""
                   }
                 </div>
               </div>
-              <button type="button" class="pyq-note-img-btn" data-zoom-note="${item.id}" aria-label="Zoom short note image">
-                <img src="${item.noteImg}" alt="${escapeHtml(item.noteTitle)} exam short note" loading="lazy" width="1200" height="1000" />
+              <button type="button" class="pyq-note-img-btn" data-zoom-note="${escapeHtml(item.id)}" aria-label="Zoom short note image">
+                <img src="${escapeHtml(safeUrl(item.noteImg))}" alt="${escapeHtml(item.noteTitle)} exam short note" loading="lazy" decoding="async" width="1200" height="1000" />
               </button>
             </div>
 
@@ -1287,25 +1048,23 @@ function renderPyqs(autoExpandId = null) {
     })
     .join("");
 
-  const toggleCard = (id) => {
-    const card = document.getElementById(`card-${id}`);
-    if (!card) return;
-    const isOpen = card.classList.toggle("open");
-    card.querySelector(".expand-icon").textContent = isOpen ? "−" : "+";
-    card.querySelector("[data-toggle]").setAttribute("aria-expanded", String(isOpen));
+  const syncCardOpenState = (card, isOpen) => {
+    card.classList.toggle("open", isOpen);
+    card.querySelectorAll("[data-toggle]").forEach((btn) => {
+      btn.setAttribute("aria-expanded", String(isOpen));
+    });
+    const ico = card.querySelector(".expand-icon");
+    if (ico) {
+      ico.textContent = isOpen ? "−" : "+";
+      ico.setAttribute("aria-label", isOpen ? "Collapse answer" : "Expand answer");
+    }
   };
 
-  list.querySelectorAll("[data-toggle]").forEach((head) => {
-    head.addEventListener("click", (e) => {
-      if (e.target.closest("[data-check]")) return;
-      toggleCard(head.dataset.toggle);
-    });
-    head.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        if (e.target.closest("[data-check]")) return;
-        e.preventDefault();
-        toggleCard(head.dataset.toggle);
-      }
+  list.querySelectorAll("[data-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = document.getElementById(`card-${btn.dataset.toggle}`);
+      if (!card) return;
+      syncCardOpenState(card, !card.classList.contains("open"));
     });
   });
 
@@ -1325,11 +1084,7 @@ function renderPyqs(autoExpandId = null) {
       renderPyqs();
       openIds.forEach((oid) => {
         const c = document.getElementById(`card-${oid}`);
-        if (c) {
-          c.classList.add("open");
-          c.querySelector(".expand-icon").textContent = "−";
-          c.querySelector("[data-toggle]").setAttribute("aria-expanded", "true");
-        }
+        if (c) syncCardOpenState(c, true);
       });
     });
   });
@@ -1350,7 +1105,9 @@ function jumpToPyq(id) {
   if (activeSubjFilter !== "ALL" && activeSubjFilter !== item.subj) {
     activeSubjFilter = item.subj;
     document.querySelectorAll("#pyq-filters .filter-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.subj === activeSubjFilter);
+      const active = b.dataset.subj === activeSubjFilter;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
     });
   }
   renderPyqs(id);
@@ -1379,7 +1136,8 @@ function renderLightboxItem() {
   if (!item) return;
 
   setLightboxZoom(false);
-  lbImg.src = item.noteImg;
+  const imgUrl = safeUrl(item.noteImg);
+  lbImg.src = imgUrl;
   lbImg.alt = `${item.noteTitle} exam short note`;
   document.getElementById("lb-pill").textContent = `${item.subj} · ${item.unit.toUpperCase()} · ${item.marks}`;
   document.getElementById("lb-title").textContent = item.noteTitle;
@@ -1387,7 +1145,7 @@ function renderLightboxItem() {
   document.getElementById("lb-caption").textContent = item.noteCaption;
 
   const dl = document.getElementById("lb-download-btn");
-  dl.href = item.noteImg;
+  dl.href = imgUrl;
   dl.download = `brodev-${item.id}-short-note.webp`;
 
   document.getElementById("lb-prev").style.display = lbItems.length > 1 ? "grid" : "none";
@@ -1410,11 +1168,14 @@ function openNoteLightbox(id, contextIds = null) {
   lbItems = contextIds && contextIds.length ? [...contextIds] : PYQS.map((p) => p.id);
   const idx = lbItems.indexOf(id);
   lbIndex = idx >= 0 ? idx : 0;
+  if (!lbOpen) lastLightboxFocus = document.activeElement;
   lbOpen = true;
   lbEl.classList.add("open");
   lbEl.setAttribute("aria-hidden", "false");
   document.body.classList.add("lightbox-open");
+  setBackgroundInert(true);
   renderLightboxItem();
+  document.getElementById("lb-close")?.focus({ preventScroll: true });
 }
 
 function closeNoteLightbox() {
@@ -1424,9 +1185,14 @@ function closeNoteLightbox() {
   lbEl.setAttribute("aria-hidden", "true");
   document.body.classList.remove("lightbox-open");
   setLightboxZoom(false);
+  if (!overlayOpen) setBackgroundInert(false);
   if (overlayOpen) {
     playOverlaySlide(activeReelId);
   }
+  if (lastLightboxFocus && typeof lastLightboxFocus.focus === "function") {
+    lastLightboxFocus.focus({ preventScroll: true });
+  }
+  lastLightboxFocus = null;
 }
 
 function stepLightbox(delta) {
@@ -1442,14 +1208,35 @@ document.getElementById("lb-next").addEventListener("click", () => stepLightbox(
 lbZoomBtn.addEventListener("click", () => setLightboxZoom(!lbImgWrap.classList.contains("zoomed")));
 lbImg.addEventListener("click", () => setLightboxZoom(!lbImgWrap.classList.contains("zoomed")));
 
-function shareLink(url) {
+function fallbackCopy(url) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = url;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    showToast(ok ? "Link copied to clipboard!" : "Copy link from address bar");
+  } catch {
+    showToast("Copy link from address bar");
+  }
+}
+
+function shareLink(url, title = "bro.dev") {
+  if (navigator.share) {
+    navigator.share({ title, url }).catch(() => {});
+    return;
+  }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard
       .writeText(url)
       .then(() => showToast("Link copied to clipboard!"))
-      .catch(() => showToast("Copy failed — copy URL from bar"));
+      .catch(() => fallbackCopy(url));
   } else {
-    showToast("Link ready: " + url);
+    fallbackCopy(url);
   }
 }
 
@@ -1473,14 +1260,8 @@ function initScrollSpy() {
 
 // ---------------- Global Keyboard Shortcuts ----------------
 document.addEventListener("keydown", (e) => {
-  if (e.target.matches("input, textarea")) {
-    if (e.key === "Escape") {
-      e.target.blur();
-    }
-    return;
-  }
-
   if (lbOpen) {
+    trapFocus(e, lbEl);
     if (e.key === "Escape") closeNoteLightbox();
     if (e.key === "ArrowRight") stepLightbox(1);
     if (e.key === "ArrowLeft") stepLightbox(-1);
@@ -1489,6 +1270,8 @@ document.addEventListener("keydown", (e) => {
   }
 
   if (overlayOpen) {
+    const overlay = document.getElementById("reels-overlay");
+    trapFocus(e, overlay);
     const idx = REELS.findIndex((x) => x.id === activeReelId);
     const activeVid = document.querySelector(`#ro-feed video[data-video="${activeReelId}"]`);
     if (e.key === "Escape") {
@@ -1499,7 +1282,7 @@ document.addEventListener("keydown", (e) => {
     } else if (e.key === "ArrowUp" || e.key.toLowerCase() === "k") {
       e.preventDefault();
       goToReelIndex(idx - 1);
-    } else if (e.key === " ") {
+    } else if (e.key === " " && !e.target.matches("button, a, [role='slider']")) {
       e.preventDefault();
       if (activeVid) {
         if (activeVid.paused) activeVid.play().catch(() => {});
@@ -1507,9 +1290,9 @@ document.addEventListener("keydown", (e) => {
       }
     } else if (e.key.toLowerCase() === "m") {
       toggleOverlayMute();
-    } else if (e.key === "ArrowRight" && activeVid && Number.isFinite(activeVid.duration)) {
+    } else if (e.key === "ArrowRight" && activeVid && Number.isFinite(activeVid.duration) && !e.target.matches("[role='slider']")) {
       activeVid.currentTime = Math.min(activeVid.duration, activeVid.currentTime + 5);
-    } else if (e.key === "ArrowLeft" && activeVid) {
+    } else if (e.key === "ArrowLeft" && activeVid && !e.target.matches("[role='slider']")) {
       activeVid.currentTime = Math.max(0, activeVid.currentTime - 5);
     } else if (e.key.toLowerCase() === "n") {
       const r = REELS[idx];
@@ -1518,6 +1301,17 @@ document.addEventListener("keydown", (e) => {
         openNoteLightbox(r.relatedNotes[0], r.relatedNotes);
       }
     }
+    return;
+  }
+
+  if (e.target.matches("input, textarea, select")) {
+    if (e.key === "Escape") e.target.blur();
+    return;
+  }
+
+  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    document.getElementById("search-input")?.focus();
   }
 });
 
@@ -1550,7 +1344,7 @@ document.getElementById("ro-next").addEventListener("click", () => {
 });
 document.getElementById("ro-auto-btn").addEventListener("click", () => {
   autoNext = !autoNext;
-  localStorage.setItem("brodev_autonext", JSON.stringify(autoNext));
+  saveStorage("brodev_autonext", autoNext);
   syncOverlayControls();
   renderQueue();
   showToast(autoNext ? "Auto-Next enabled" : "Loop current reel enabled");
@@ -1601,8 +1395,20 @@ searchClear.addEventListener("click", () => {
 const params = new URLSearchParams(window.location.search);
 const deepReel = params.get("reel");
 const deepNote = params.get("note");
-if (deepReel && REELS.some((r) => r.id === deepReel)) {
+if (deepReel && VALID_REEL_IDS.has(deepReel)) {
   openReelsOverlay(deepReel);
-} else if (deepNote && PYQS.some((p) => p.id === deepNote)) {
+} else if (deepNote && VALID_PYQ_IDS.has(deepNote)) {
   openNoteLightbox(deepNote);
+}
+
+// Register offline-capable PWA Service Worker (HTTPS / localhost only)
+if (
+  "serviceWorker" in navigator &&
+  (window.location.protocol === "https:" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1")
+) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
 }

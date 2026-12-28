@@ -3,18 +3,51 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description" content="bro.dev (@bro.dev404) — RTMNU B.Tech CSE 4th Sem visual study hub with HD &amp; 3D Hinglish Reels, exam-ready topic short-note cheat sheets, and solved PYQ blueprints." />
     <meta name="theme-color" content="#F1F3F7" />
+    <link rel="canonical" href="https://swajal-indorkar.github.io/brodev-site/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="bro.dev" />
+    <meta property="og:title" content="bro.dev (@bro.dev404) — RTMNU CSE 4th Sem Reels, Short Notes &amp; PYQs" />
+    <meta property="og:description" content="B.Tech CSE concepts in 60 seconds: HD &amp; 3D Hinglish study Reels, saveable short-note cheat sheets, and solved PYQ blueprints." />
+    <meta property="og:url" content="https://swajal-indorkar.github.io/brodev-site/" />
+    <meta property="og:image" content="https://swajal-indorkar.github.io/brodev-site/assets/poster_qc2.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="bro.dev (@bro.dev404) — RTMNU CSE 4th Sem Study Hub" />
+    <meta name="twitter:description" content="Visual Hinglish Reels, saveable exam short-note pics, and solved PYQs for RTMNU B.Tech CSE IV Sem." />
+    <meta name="twitter:image" content="https://swajal-indorkar.github.io/brodev-site/assets/poster_qc2.jpg" />
     <title>bro.dev (@bro.dev404) — RTMNU CSE 4th Sem Reels, Short Notes &amp; PYQs</title>
-    <link rel="icon" href="assets/logo.jpg" type="image/jpeg" />
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="preload" href="assets/inter-tight-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/inter-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "bro.dev",
+        "alternateName": "@bro.dev404",
+        "url": "https://swajal-indorkar.github.io/brodev-site/",
+        "description": "RTMNU B.Tech CSE 4th Sem visual study hub with HD & 3D Hinglish Reels, exam short-note cheat sheets, and solved PYQ blueprints.",
+        "inLanguage": "en"
+      }
+    </script>
   </head>
   <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
     <!-- Top Bento Header -->
     <header class="masthead">
       <div class="masthead-inner">
         <a href="#top" class="brand" data-nav="home">
-          <img src="assets/logo.jpg" alt="bro.dev logo" class="brand-avatar" width="42" height="42" />
+          <img src="assets/logo-96.webp" alt="bro.dev logo" class="brand-avatar" width="42" height="42" decoding="async" />
           <div class="brand-meta">
             <span class="brand-name">bro.dev</span>
             <span class="brand-handle">@bro.dev404</span>
@@ -22,14 +55,14 @@
         </a>
 
         <nav class="top-nav" aria-label="Primary">
-          <a href="#top" class="active" data-nav="home">Home</a>
+          <a href="#top" class="active" aria-current="location" data-nav="home">Home</a>
           <a href="#subjects" data-nav="subjects">Subjects</a>
           <a href="#notes" data-nav="notes">Short Notes</a>
           <a href="#pyqs" data-nav="pyqs">PYQ Vault</a>
           <button type="button" class="top-reels-btn" data-open-reels="true">
             <span class="pulse-dot" aria-hidden="true"></span>
             Reels
-            <span class="badge-count" id="nav-reels-count">6</span>
+            <span class="badge-count" id="nav-reels-count">9</span>
           </button>
         </nav>
 
@@ -41,7 +74,7 @@
           <input
             id="search-input"
             type="search"
-            placeholder="Search OS, Kernel, A*, Qubit..."
+            placeholder="Search OS, Kernel, A*, Qubit... (/)"
             aria-label="Search topics, short notes, and PYQs"
             autocomplete="off"
           />
@@ -52,7 +85,7 @@
 
     <!-- Main Bento Grid Shell -->
     <main id="top" class="page-shell">
-      <div class="main-col">
+      <div class="main-col" id="main-content" tabindex="-1">
         <!-- Hero Bento Card -->
         <section class="bento-card hero-card">
           <div class="hero-eyebrow">
@@ -81,7 +114,7 @@
 
           <div class="hero-stats">
             <div class="stat-tile">
-              <span class="stat-val" id="stat-reels">6</span>
+              <span class="stat-val" id="stat-reels">9</span>
               <span class="stat-lbl">Study Reels</span>
             </div>
             <div class="stat-tile">
@@ -137,14 +170,14 @@
               <p class="section-sub">Saveable cheat-sheet pics covering every exam point, diagram &amp; Hinglish hook</p>
             </div>
             <div class="filter-row" id="notes-filters" role="group" aria-label="Filter short notes by subject">
-              <button type="button" class="filter-btn active" data-subj="ALL">All</button>
-              <button type="button" class="filter-btn" data-subj="OS">OS</button>
-              <button type="button" class="filter-btn" data-subj="AI">AI</button>
-              <button type="button" class="filter-btn" data-subj="QC">Quantum</button>
+              <button type="button" class="filter-btn active" aria-pressed="true" data-subj="ALL">All</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-subj="OS">OS</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-subj="AI">AI</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-subj="QC">Quantum</button>
             </div>
           </div>
 
-          <div class="search-status mono" id="notes-status" hidden></div>
+          <div class="search-status mono" id="notes-status" role="status" aria-live="polite" hidden></div>
           <div class="notes-grid" id="notes-grid"></div>
         </section>
 
@@ -156,21 +189,21 @@
               <p class="section-sub">Tap any question to view its short-note pic, exam points &amp; diagram cues</p>
             </div>
             <div class="filter-row" id="pyq-filters" role="group" aria-label="Filter PYQs by subject">
-              <button type="button" class="filter-btn active" data-subj="ALL">All</button>
-              <button type="button" class="filter-btn" data-subj="OS">OS</button>
-              <button type="button" class="filter-btn" data-subj="AI">AI</button>
-              <button type="button" class="filter-btn" data-subj="QC">Quantum</button>
+              <button type="button" class="filter-btn active" aria-pressed="true" data-subj="ALL">All</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-subj="OS">OS</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-subj="AI">AI</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-subj="QC">Quantum</button>
             </div>
           </div>
 
-          <div class="search-status mono" id="pyq-status" hidden></div>
+          <div class="search-status mono" id="pyq-status" role="status" aria-live="polite" hidden></div>
           <div class="pyq-list" id="pyq-list"></div>
         </section>
 
         <!-- Footer -->
         <footer class="site-footer bento-card">
           <div class="footer-brand">
-            <img src="assets/logo.jpg" alt="" class="footer-logo" width="24" height="24" />
+            <img src="assets/logo-96.webp" alt="" class="footer-logo" width="24" height="24" decoding="async" />
             <span><strong>bro.dev</strong> · @bro.dev404</span>
           </div>
           <div class="footer-right">
@@ -178,7 +211,7 @@
               <a href="tracker/">Content Grid</a>
               <a href="voices/">Voices</a>
             </div>
-            <span class="mono footer-meta">RTMNU B.Tech CSE (IV Sem · NEP) · Bento Edition</span>
+            <span class="mono footer-meta">RTMNU B.Tech CSE (IV Sem · NEP) · Bento PWA</span>
           </div>
         </footer>
       </div>
@@ -190,7 +223,7 @@
             <div class="reels-title-wrap">
               <span class="live-dot" aria-hidden="true"></span>
               <span class="reels-heading">Reels</span>
-              <span class="mono reels-count-tag" id="sidebar-index-tag">1/6</span>
+              <span class="mono reels-count-tag" id="sidebar-index-tag">1/9</span>
             </div>
             <button type="button" class="expand-reels-btn" data-open-reels="true" title="Open fullscreen Reels feed">
               Full View ↗
@@ -201,9 +234,8 @@
             <video
               id="reel-player"
               playsinline
-              preload="metadata"
-              poster="assets/poster_p1.jpg"
-              src="videos/os_part1.mp4"
+              preload="none"
+              poster="assets/poster_p1.webp"
             ></video>
 
             <button type="button" class="sb-tap-layer" id="sb-tap-layer" aria-label="Play or pause reel"></button>
@@ -268,17 +300,17 @@
     <div id="reels-overlay" class="reels-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="bro.dev Reels Feed">
       <div class="ro-topbar">
         <div class="ro-brand">
-          <img src="assets/logo.jpg" alt="bro.dev" class="ro-avatar" width="32" height="32" />
+          <img src="assets/logo-96.webp" alt="bro.dev" class="ro-avatar" width="32" height="32" decoding="async" />
           <div class="ro-brand-text">
             <span>bro.dev <strong>Reels</strong></span>
-            <span class="mono ro-counter" id="ro-counter">01 / 06</span>
+            <span class="mono ro-counter" id="ro-counter">01 / 09</span>
           </div>
         </div>
         <div class="ro-top-actions">
           <button type="button" class="ro-pill-btn" id="ro-auto-btn" title="Auto-advance to next reel" aria-pressed="true">
             Auto-Next: ON
           </button>
-          <button type="button" class="ro-pill-btn ro-sound-pill" id="ro-top-mute" aria-label="Toggle sound">
+          <button type="button" class="ro-pill-btn ro-sound-pill" id="ro-top-mute" aria-label="Toggle sound" aria-pressed="true">
             Sound
           </button>
           <button type="button" class="ro-close" id="ro-close" aria-label="Close Reels">✕ Done</button>
@@ -328,7 +360,7 @@
         <div class="lb-stage" id="lb-stage">
           <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Previous short note">‹</button>
           <div class="lb-img-wrap" id="lb-img-wrap">
-            <img id="lb-img" src="" alt="" />
+            <img id="lb-img" src="" alt="" decoding="async" />
           </div>
           <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Next short note">›</button>
         </div>
@@ -348,7 +380,7 @@
 
     <!-- Reels-Style Floating Bottom Navigation Bar -->
     <nav class="bottom-nav" aria-label="Bottom navigation">
-      <button type="button" class="bn-item active" data-nav="home">
+      <button type="button" class="bn-item active" aria-current="location" data-nav="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 10.5 12 3l9 7.5" />
           <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
@@ -393,6 +425,7 @@
       </button>
     </nav>
 
+    <script src="data.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

@@ -136,7 +136,10 @@ for i in range(N):
         out_L[i] *= g
         out_R[i] *= g
 
-out_path = "/home/swajal/.gemini/antigravity/brain/b4f97932-5fa9-4145-b022-8ddc0c358f5b/scratch/bed_sfx.wav"
+import tempfile
+out_dir = os.environ.get("BRODEV_WORK_DIR", os.path.join(tempfile.gettempdir(), "brodev-audio"))
+os.makedirs(out_dir, exist_ok=True)
+out_path = os.path.join(out_dir, "bed_sfx.wav")
 with wave.open(out_path, "wb") as wf:
     wf.setnchannels(2)
     wf.setsampwidth(2)

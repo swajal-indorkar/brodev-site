@@ -1,9 +1,12 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIR = '/home/swajal/Downloads/brodev-site/style-lab';
+const DIR = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = `${DIR}/videos`;
-const SCRATCH = '/home/swajal/.gemini/antigravity/brain/b4f97932-5fa9-4145-b022-8ddc0c358f5b/scratch';
+const SCRATCH = process.env.BRODEV_WORK_DIR || path.join(os.tmpdir(), 'brodev-stylelab');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.mkdirSync(`${SCRATCH}/chrome_stylelab`, { recursive: true });
 

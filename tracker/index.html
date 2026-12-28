@@ -3,15 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Internal bro.dev syllabus, IG grid, timetable, and production tracker for RTMNU CSE 4th Sem." />
   <title>bro.dev — Syllabus, Timetable, IG Grid &amp; Content Sheets</title>
+  <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32" />
   <style>
-    @font-face { font-family: 'Inter'; src: url('../assets/Inter-Regular.otf') format('opentype'); font-weight: 400; }
-    @font-face { font-family: 'Inter'; src: url('../assets/Inter-Medium.otf') format('opentype'); font-weight: 500; }
-    @font-face { font-family: 'Inter'; src: url('../assets/Inter-SemiBold.otf') format('opentype'); font-weight: 600; }
-    @font-face { font-family: 'Inter'; src: url('../assets/Inter-Bold.otf') format('opentype'); font-weight: 700; }
-    @font-face { font-family: 'InterTight'; src: url('../assets/inter-tight-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
-    @font-face { font-family: 'JetBrainsMono'; src: url('../assets/JetBrainsMono-Medium.ttf') format('truetype'); font-weight: 500; }
-    @font-face { font-family: 'JetBrainsMono'; src: url('../assets/JetBrainsMono-Bold.ttf') format('truetype'); font-weight: 700; }
+    @font-face { font-family: 'Inter'; src: url('../assets/inter-500-normal.woff2') format('woff2'), url('../assets/Inter-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Inter'; src: url('../assets/inter-500-normal.woff2') format('woff2'), url('../assets/Inter-Medium.otf') format('opentype'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'Inter'; src: url('../assets/inter-600-normal.woff2') format('woff2'), url('../assets/Inter-SemiBold.otf') format('opentype'); font-weight: 600; font-display: swap; }
+    @font-face { font-family: 'Inter'; src: url('../assets/inter-700-normal.woff2') format('woff2'), url('../assets/Inter-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'InterTight'; src: url('../assets/inter-tight-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+    @font-face { font-family: 'JetBrainsMono'; src: url('../assets/jetbrains-mono-latin-500-normal.woff2') format('woff2'), url('../assets/JetBrainsMono-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'JetBrainsMono'; src: url('../assets/JetBrainsMono-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
 
     :root {
       --bg: #070a12;
@@ -21,7 +26,7 @@
       --line-hi: rgba(148, 163, 184, 0.34);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --dim: #64748b;
+      --dim: #8294ac;
       --cyan: #38bdf8;
       --violet: #a78bfa;
       --emerald: #34d399;
@@ -332,9 +337,9 @@
     <div class="topbar">
       <a class="brand-link" href="../">← Back to bro.dev</a>
       <div class="top-actions">
-        <a class="btn" href="syllabus_roadmap.md" target="_blank">📋 Syllabus MD</a>
+        <a class="btn" href="syllabus_roadmap.md" target="_blank" rel="noopener noreferrer">📋 Syllabus MD</a>
         <a class="btn" href="content_tracker.csv" download="brodev_syllabus_tracker.csv">⬇ Raw CSV</a>
-        <a class="btn" href="scripts/ai_unit1_p1_bunty_script.txt" target="_blank">📄 AI P1 Script</a>
+        <a class="btn" href="scripts/ai_unit1_p1_bunty_script.txt" target="_blank" rel="noopener noreferrer">📄 AI P1 Script</a>
         <a class="btn" href="audio/ai_unit1_p1_bunty_v4.mp3" download>🎙 Bunty MP3</a>
         <button class="btn btn-emerald" id="btnAddRow">+ Add Row</button>
         <button class="btn btn-primary" id="btnExport">Export CSV</button>
@@ -344,7 +349,7 @@
 
     <section class="profile">
       <div class="avatar-ring">
-        <img src="../assets/logo.jpg" alt="bro.dev logo" />
+        <img src="../assets/logo-96.webp" alt="bro.dev logo" width="86" height="86" decoding="async" />
       </div>
       <div>
         <div class="profile-head">
@@ -370,8 +375,8 @@
     <div class="controls">
       <div class="tabs" role="tablist">
         <button class="tab active" data-tab="ig">▦ IG Grid</button>
-        <button class="tab" data-tab="sheet">⊞ Sheets View (39)</button>
-        <button class="tab" data-tab="notes">▤ Notes (13)</button>
+        <button class="tab" data-tab="sheet" id="tabSheet">⊞ Sheets View</button>
+        <button class="tab" data-tab="notes" id="tabNotes">▤ Notes</button>
         <button class="tab" data-tab="tt">🗓 Timetable</button>
       </div>
       <input class="search" id="searchInput" type="text" placeholder="Search topic, unit, subject, code..." />
@@ -489,17 +494,54 @@
     const VIDEO_OPTS = ['Done', 'In Progress', 'Needs Fix', 'Pending'];
     const NOTE_OPTS = ['Done', 'Pending'];
     const FILTER_DEFS = [
-      ['ALL', 'All (39)'], ['DONE', '✅ Done'], ['PENDING', '⏳ Pending'],
+      ['ALL', 'All'], ['DONE', '✅ Done'], ['PENDING', '⏳ Pending'],
       ['BUNTY', '🎙 Bunty'], ['NOTE_READY', '📝 Note Ready'],
       ['AI', 'AI'], ['OS', 'OS'], ['QC', 'QC'], ['TRW', 'TRW'], ['EE', 'EE'], ['UHV', 'UHV'], ['OE-II', 'OE-II'], ['LAB', 'LAB'],
     ];
 
+    const safeRelUrl = raw => {
+      const s = String(raw ?? '').trim();
+      if (!s) return '';
+      if (/^\.\.\/(?:videos|assets)\/[a-zA-Z0-9._/-]+(?:\?[a-zA-Z0-9=&_-]+)?$/.test(s) && !s.includes('/../')) return s;
+      return '';
+    };
+
+    const sanitizeItem = raw => {
+      if (!raw || typeof raw !== 'object') return null;
+      return {
+        id: String(raw.id ?? ''),
+        subj: String(raw.subj ?? ''),
+        unit: String(raw.unit ?? ''),
+        title: String(raw.title ?? ''),
+        hrs: String(raw.hrs ?? ''),
+        marks: String(raw.marks ?? ''),
+        format: String(raw.format ?? ''),
+        duration: String(raw.duration ?? ''),
+        fps: String(raw.fps ?? ''),
+        voice: String(raw.voice ?? 'Pending'),
+        video: String(raw.video ?? 'Pending'),
+        note: String(raw.note ?? 'Pending'),
+        noteCode: String(raw.noteCode ?? '—'),
+        posted: Boolean(raw.posted),
+        videoSrc: safeRelUrl(raw.videoSrc),
+        poster: safeRelUrl(raw.poster),
+        noteImg: safeRelUrl(raw.noteImg),
+        remarks: String(raw.remarks ?? ''),
+      };
+    };
+
     function loadItems() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const clean = parsed.map(sanitizeItem).filter(Boolean);
+            if (clean.length) return clean;
+          }
+        }
       } catch {}
-      return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      return structuredClone(DEFAULT_ITEMS);
     }
 
     let items = loadItems();
@@ -560,14 +602,19 @@
       document.getElementById('progText').textContent = `Full IV Sem Syllabus: ${done} Done · ${noteReady} Note Ready · ${pend - noteReady} Not Started`;
       document.getElementById('progPct').textContent = `${pct}%`;
       document.getElementById('progFill').style.width = `${pct}%`;
+      const sheetTab = document.getElementById('tabSheet');
+      if (sheetTab) sheetTab.textContent = `⊞ Sheets View (${total})`;
+      const notesTab = document.getElementById('tabNotes');
+      if (notesTab) notesTab.textContent = `▤ Notes (${ALL_NOTES.length})`;
     }
 
     function renderFilters() {
       const el = document.getElementById('filters');
-      if (activeTab === 'tt') { el.innerHTML = ''; return; }
-      el.innerHTML = FILTER_DEFS.map(([k, lbl]) =>
-        `<button class="chip ${activeFilter === k ? 'active' : ''}" data-filter="${k}">${lbl}</button>`
-      ).join('');
+      if (activeTab === 'tt') { el.replaceChildren(); return; }
+      el.innerHTML = FILTER_DEFS.map(([k, lbl]) => {
+        const text = k === 'ALL' ? `All (${items.length})` : lbl;
+        return `<button class="chip ${activeFilter === k ? 'active' : ''}" data-filter="${esc(k)}">${esc(text)}</button>`;
+      }).join('');
       el.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
         activeFilter = b.dataset.filter;
         renderFilters(); renderView();
@@ -667,13 +714,9 @@
 
     function renderTimetable() {
       const rows = TIMETABLES[ttPage].map(([day, ...cells]) => {
-        // First 3 slots = morning, then lunch, then 3 afternoon slots
-        const morning = cells.slice(0, 3);
-        const afternoon = cells.slice(3);
         const drawCells = arr => arr.map(([txt, cls, span]) =>
-          `<td ${span ? `colspan="${span}"` : ''} class="${cls ? `tt-${cls}` : ''}">${esc(txt)}</td>`
+          `<td ${span ? `colspan="${Number(span) || 1}"` : ''} class="${cls ? `tt-${esc(cls)}` : ''}">${esc(txt)}</td>`
         ).join('');
-        // In p1/p4 some days have 2-hr morning lab (span 2)
         const mCells = [];
         let cIdx = 0;
         for (const c of cells) {
@@ -683,7 +726,7 @@
           if (cIdx === 3) break;
         }
         const aCells = cells.slice(mCells.length);
-        return `<tr><td class="tt-day">${day}</td>${drawCells(mCells)}<td class="tt-lunch">LUNCH</td>${drawCells(aCells)}</tr>`;
+        return `<tr><td class="tt-day">${esc(day)}</td>${drawCells(mCells)}<td class="tt-lunch">LUNCH</td>${drawCells(aCells)}</tr>`;
       }).join('');
 
       return `<div class="tt-box">
@@ -777,15 +820,20 @@
       const vid = back.querySelector('video');
       if (vid) vid.pause();
       back.hidden = true;
-      document.getElementById('modalBody').innerHTML = '';
+      document.getElementById('modalBody').replaceChildren();
     }
+
+    const csvSafe = v => {
+      const s = String(v ?? '');
+      const neutralized = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${neutralized.replaceAll('"', '""')}"`;
+    };
 
     function exportCSV() {
       const headers = ['ID','Subject','Unit / Part','Title','Hrs','Marks','Format','Duration','FPS','Voice Status','Video Status','Note Status','IG Posted','Video File','Poster File','Note File','Remarks'];
-      const q = v => `"${String(v ?? '').replaceAll('"','""')}"`;
       const lines = [headers.join(',')];
       for (const it of items) {
-        lines.push([it.id,it.subj,it.unit,it.title,it.hrs,it.marks,it.format,it.duration,it.fps,it.voice,it.video,it.note,it.posted?'Yes':'No',it.videoSrc,it.poster,it.noteImg,it.remarks].map(q).join(','));
+        lines.push([it.id,it.subj,it.unit,it.title,it.hrs,it.marks,it.format,it.duration,it.fps,it.voice,it.video,it.note,it.posted?'Yes':'No',it.videoSrc,it.poster,it.noteImg,it.remarks].map(csvSafe).join(','));
       }
       const blob = new Blob([lines.join('\n')], { type:'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -815,8 +863,9 @@
       save(); renderView(); toast('New row added!');
     });
     document.getElementById('btnReset').addEventListener('click', () => {
-      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-      localStorage.removeItem(STORAGE_KEY);
+      if (!confirm('Reset all local edits back to the official Drive syllabus?')) return;
+      items = structuredClone(DEFAULT_ITEMS);
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
       renderView(); toast('Reset to official Drive syllabus!');
     });
 

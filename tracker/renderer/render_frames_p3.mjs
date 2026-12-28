@@ -1,8 +1,12 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const SCRATCH = '/home/swajal/.gemini/antigravity/brain/b4f97932-5fa9-4145-b022-8ddc0c358f5b/scratch';
-const HTML_URL = `file://${SCRATCH}/render_ai_p3.html`;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const SCRATCH = process.env.BRODEV_WORK_DIR || path.join(os.tmpdir(), 'brodev-render-ai3');
+const HTML_URL = `file://${path.join(__dirname, 'render_ai_p3.html')}`;
 const PORT = 9237;
 const MODE = process.argv[2] || 'preview';
 const FPS = 30;
