@@ -1,5 +1,5 @@
-const SHELL_CACHE = "brodev-shell-v1";
-const ASSET_CACHE = "brodev-assets-v1";
+const SHELL_CACHE = "brodev-shell-v2";
+const ASSET_CACHE = "brodev-assets-v2";
 
 const SHELL_URLS = [
   "./",
@@ -10,6 +10,9 @@ const SHELL_URLS = [
   "./site.webmanifest",
   "./assets/logo-96.webp",
   "./assets/favicon-32.png",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./assets/icon-maskable-512.png",
   "./assets/inter-500-normal.woff2",
   "./assets/inter-600-normal.woff2",
   "./assets/inter-700-normal.woff2",

@@ -1768,6 +1768,46 @@ window.addEventListener("pagehide", () => {
   sbVideo.pause();
 });
 
+// PWA Install Prompt (Chrome/Edge Android & Desktop + iOS Safari fallback)
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById("install-app-btn");
+const isStandalone =
+  window.matchMedia("(display-mode: standalone)").matches ||
+  window.navigator.standalone === true;
+const isIosSafari =
+  /iphone|ipad|ipod/i.test(navigator.userAgent) &&
+  /safari/i.test(navigator.userAgent) &&
+  !/crios|fxios|edgios/i.test(navigator.userAgent);
+
+if (installBtn && !isStandalone) {
+  if (isIosSafari) {
+    installBtn.hidden = false;
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener("click", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice.catch(() => ({ outcome: "dismissed" }));
+      deferredInstallPrompt = null;
+      if (choice.outcome === "accepted") {
+        installBtn.hidden = true;
+        showToast("Installing bro.dev app…");
+      }
+    } else if (isIosSafari) {
+      showToast("Tap Share → Add to Home Screen");
+    }
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+    showToast("bro.dev installed!");
+  });
+}
+
 // Register offline-capable PWA Service Worker (HTTPS / localhost only)
 if (
   "serviceWorker" in navigator &&

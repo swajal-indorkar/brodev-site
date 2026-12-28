@@ -321,6 +321,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
   border-radius: 999px;
 }
 .cta-ghost:hover { background: var(--indigo-soft); }
+.cta-install {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(79, 70, 229, 0.35);
+  background: var(--indigo-soft);
+  color: var(--indigo);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+.cta-install:hover { background: #E0E7FF; transform: translateY(-1px); }
+.cta-install[hidden] { display: none; }
 
 .hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; max-width: 620px; }
 .stat-tile {
