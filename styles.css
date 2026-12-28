@@ -1213,10 +1213,12 @@ body.reels-open .bn-reels.active { background: var(--indigo); color: #FFFFFF; }
 .ro-dot.active { height: 22px; background: #818CF8; }
 
 .ro-feed {
+  position: relative;
   flex: 1;
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -1271,6 +1273,52 @@ body.reels-open .bn-reels.active { background: var(--indigo); color: #FFFFFF; }
   cursor: pointer;
   z-index: 2;
 }
+.ro-edge-zone {
+  position: absolute;
+  top: 48px;
+  bottom: 42px;
+  width: clamp(38px, 16%, 64px);
+  z-index: 3;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ro-edge-left { left: 0; }
+.ro-edge-right { right: 0; }
+.ro-card.speed-hold .ro-edge-zone {
+  touch-action: none;
+}
+.ro-card.speed-hold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px rgba(129, 140, 248, 0.85), inset 0 0 42px rgba(79, 70, 229, 0.25);
+  z-index: 5;
+}
+.ro-speed-pill {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(15, 20, 34, 0.88);
+  border: 1px solid rgba(165, 180, 252, 0.65);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+.ro-speed-pill[hidden] { display: none; }
 .ro-play-burst {
   position: absolute;
   top: 50%;
