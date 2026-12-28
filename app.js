@@ -656,10 +656,6 @@ function renderReelsOverlay() {
               <span class="ro-act-ico">${isMuted ? ICONS.volOff : ICONS.volOn}</span>
               <span>${isMuted ? "Muted" : "Sound"}</span>
             </button>
-            <button type="button" class="ro-act-btn speed-btn" data-act="speed" aria-label="Playback speed">
-              <span class="ro-act-ico mono">${currentSpeed()}×</span>
-              <span>Speed</span>
-            </button>
             <button type="button" class="ro-act-btn" data-act="notes" data-from-reel="${escapeHtml(r.id)}" aria-label="Open short notes for this reel">
               <span class="ro-act-ico">${ICONS.notes}</span>
               <span>Notes</span>
@@ -929,8 +925,6 @@ function renderReelsOverlay() {
       const act = btn.dataset.act;
       if (act === "mute") {
         toggleOverlayMute();
-      } else if (act === "speed") {
-        cycleSpeed();
       } else if (act === "notes") {
         const reel = REELS.find((x) => x.id === btn.dataset.fromReel);
         if (reel && reel.relatedNotes.length) {
@@ -1111,9 +1105,6 @@ function syncOverlayControls() {
   document.querySelectorAll('#ro-feed [data-act="mute"]').forEach((btn) => {
     btn.querySelector(".ro-act-ico").innerHTML = isMuted ? ICONS.volOff : ICONS.volOn;
     btn.querySelector("span:last-child").textContent = isMuted ? "Muted" : "Sound";
-  });
-  document.querySelectorAll('#ro-feed [data-act="speed"]').forEach((btn) => {
-    btn.querySelector(".ro-act-ico").textContent = `${currentSpeed()}×`;
   });
   document.querySelectorAll('#ro-feed [data-act="save"]').forEach((btn) => {
     const isSaved = savedReels.has(btn.dataset.reelId);
