@@ -8,8 +8,20 @@ from pathlib import Path
 
 ROOT = Path(os.getcwd())
 
+PUBLIC_PAGES = {
+    "index.html",
+    "subjects.html",
+    "notes.html",
+    "pyqs.html",
+    "reels.html",
+}
+
 HTML_PAGES = [
     "index.html",
+    "subjects.html",
+    "notes.html",
+    "pyqs.html",
+    "reels.html",
     "tracker/index.html",
     "voices/index.html",
     "styles/index.html",
@@ -112,13 +124,13 @@ def scan_html_and_js():
         if 'rel="icon"' not in lower and "rel='icon'" not in lower:
             add("LOW", "UX", "Missing favicon link", rel)
 
-        if rel == "index.html":
+        if rel in PUBLIC_PAGES:
             for tag in ("og:title", "og:description", "og:image", "twitter:card", 'rel="canonical"'):
                 if tag not in lower:
                     add("LOW", "SEO", f"Missing SEO tag: {tag}", rel)
-            if "application/ld+json" not in lower:
+            if rel == "index.html" and "application/ld+json" not in lower:
                 add("LOW", "SEO", "Missing JSON-LD structured data", rel)
-            if "skip-link" not in lower and "skip to" not in lower:
+            if rel != "reels.html" and "skip-link" not in lower and "skip to" not in lower:
                 add("LOW", "A11y", "Missing skip-to-content link", rel)
         else:
             if "noindex" not in lower:

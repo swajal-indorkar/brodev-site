@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="description" content="RTMNU B.Tech CSE 4th Sem subjects — Operating System, Artificial Intelligence, Quantum Computing &amp; NEP labs with study progress." />
+    <meta name="theme-color" content="#F1F3F7" />
+    <link rel="canonical" href="https://swajal-indorkar.github.io/brodev-site/subjects.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="bro.dev" />
+    <meta property="og:title" content="IV Sem Subjects — bro.dev (@bro.dev404)" />
+    <meta property="og:description" content="Browse Operating System, Artificial Intelligence &amp; Quantum Computing reels, short notes &amp; PYQs." />
+    <meta property="og:image" content="https://swajal-indorkar.github.io/brodev-site/assets/poster_qc2.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Subjects — bro.dev (@bro.dev404)</title>
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="subjects">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a href="index.html" class="brand">
+          <img src="assets/logo-96.webp" alt="bro.dev logo" class="brand-avatar" width="42" height="42" decoding="async" />
+          <div class="brand-meta">
+            <span class="brand-name">bro.dev</span>
+            <span class="brand-handle">@bro.dev404</span>
+          </div>
+        </a>
+
+        <nav class="top-nav" aria-label="Primary">
+          <a href="index.html">Home</a>
+          <a href="subjects.html" class="active" aria-current="page">Subjects</a>
+          <a href="notes.html">Short Notes</a>
+          <a href="pyqs.html">PYQ Vault</a>
+          <a href="reels.html" class="top-reels-btn">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Reels
+            <span class="badge-count" id="nav-reels-count">8</span>
+          </a>
+        </nav>
+
+        <form class="search-wrap" action="notes.html" method="get" role="search">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id="search-input"
+            name="q"
+            type="search"
+            placeholder="Search OS, Kernel, A*, Qubit... (/)"
+            aria-label="Search topics, short notes, and PYQs"
+            autocomplete="off"
+          />
+          <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>✕</button>
+        </form>
+      </div>
+    </header>
+
+    <main id="top" class="page-shell page-shell-single">
+      <div class="main-col" id="main-content" tabindex="-1">
+        <section class="bento-card page-intro">
+          <span class="pill-accent">RTMNU B.TECH CSE · IV SEM</span>
+          <h1 class="page-title">IV Sem Subjects</h1>
+          <p class="page-sub">Har subject ke Short Notes, PYQ Blueprints aur Reels ek click me open karo — apni revision progress ke sath.</p>
+          <div class="mini-progress-row">
+            <span class="mono" id="stat-done">0/13 Revised</span>
+            <span class="mono stat-pct" id="stat-pct">0%</span>
+          </div>
+          <div class="stat-bar" aria-hidden="true">
+            <div class="stat-bar-fill" id="stat-bar-fill"></div>
+          </div>
+        </section>
+
+        <section class="section-block" aria-label="Subjects list">
+          <div class="subject-grid" id="subject-grid"></div>
+        </section>
+
+        <footer class="site-footer bento-card">
+          <div class="footer-brand">
+            <img src="assets/logo-96.webp" alt="" class="footer-logo" width="24" height="24" decoding="async" />
+            <span><strong>bro.dev</strong> · @bro.dev404</span>
+          </div>
+          <div class="footer-right">
+            <div class="footer-links">
+              <a href="tracker/">Content Grid</a>
+              <a href="voices/">Voices</a>
+            </div>
+            <span class="mono footer-meta">RTMNU B.Tech CSE (IV Sem · NEP)</span>
+          </div>
+        </footer>
+      </div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <nav class="bottom-nav" aria-label="Bottom navigation">
+      <a href="index.html" class="bn-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+        </svg>
+        <span>Home</span>
+      </a>
+      <a href="subjects.html" class="bn-item active" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="8" height="8" rx="2" />
+          <rect x="13" y="3" width="8" height="8" rx="2" />
+          <rect x="3" y="13" width="8" height="8" rx="2" />
+          <rect x="13" y="13" width="8" height="8" rx="2" />
+        </svg>
+        <span>Subjects</span>
+      </a>
+      <a href="reels.html" class="bn-item bn-reels">
+        <span class="bn-reels-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <path d="M3 9h18" />
+            <path d="m8 3 2.5 6" />
+            <path d="m14 3 2.5 6" />
+            <path d="m10 12.5 5 3-5 3z" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <span>Reels</span>
+      </a>
+      <a href="notes.html" class="bn-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2.5" />
+          <circle cx="9" cy="10" r="2" />
+          <path d="m21 16-5-5-6 6-2.5-2.5L3 19" />
+        </svg>
+        <span>Notes</span>
+      </a>
+      <a href="pyqs.html" class="bn-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+        <span>PYQs</span>
+      </a>
+    </nav>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

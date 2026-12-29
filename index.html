@@ -21,7 +21,7 @@
     <meta name="twitter:title" content="bro.dev (@bro.dev404) — RTMNU CSE 4th Sem Study Hub" />
     <meta name="twitter:description" content="Visual Hinglish Reels, saveable exam short-note pics, and solved PYQs for RTMNU B.Tech CSE IV Sem." />
     <meta name="twitter:image" content="https://swajal-indorkar.github.io/brodev-site/assets/poster_qc2.jpg" />
-    <title>bro.dev (@bro.dev404) — RTMNU CSE 4th Sem Reels, Short Notes &amp; PYQs</title>
+    <title>bro.dev (@bro.dev404) — RTMNU CSE 4th Sem Study Hub</title>
     <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="site.webmanifest" />
@@ -40,13 +40,12 @@
       }
     </script>
   </head>
-  <body>
+  <body data-page="home">
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <!-- Top Bento Header -->
     <header class="masthead">
       <div class="masthead-inner">
-        <a href="#top" class="brand" data-nav="home">
+        <a href="index.html" class="brand">
           <img src="assets/logo-96.webp" alt="bro.dev logo" class="brand-avatar" width="42" height="42" decoding="async" />
           <div class="brand-meta">
             <span class="brand-name">bro.dev</span>
@@ -55,38 +54,37 @@
         </a>
 
         <nav class="top-nav" aria-label="Primary">
-          <a href="#top" class="active" aria-current="location" data-nav="home">Home</a>
-          <a href="#subjects" data-nav="subjects">Subjects</a>
-          <a href="#notes" data-nav="notes">Short Notes</a>
-          <a href="#pyqs" data-nav="pyqs">PYQ Vault</a>
-          <button type="button" class="top-reels-btn" data-open-reels="true">
+          <a href="index.html" class="active" aria-current="page">Home</a>
+          <a href="subjects.html">Subjects</a>
+          <a href="notes.html">Short Notes</a>
+          <a href="pyqs.html">PYQ Vault</a>
+          <a href="reels.html" class="top-reels-btn">
             <span class="pulse-dot" aria-hidden="true"></span>
             Reels
             <span class="badge-count" id="nav-reels-count">8</span>
-          </button>
+          </a>
         </nav>
 
-        <div class="search-wrap">
+        <form class="search-wrap" action="notes.html" method="get" role="search">
           <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
           <input
             id="search-input"
+            name="q"
             type="search"
             placeholder="Search OS, Kernel, A*, Qubit... (/)"
             aria-label="Search topics, short notes, and PYQs"
             autocomplete="off"
           />
           <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>✕</button>
-        </div>
+        </form>
       </div>
     </header>
 
-    <!-- Main Bento Grid Shell -->
     <main id="top" class="page-shell">
       <div class="main-col" id="main-content" tabindex="-1">
-        <!-- Hero Bento Card -->
         <section class="bento-card hero-card">
           <div class="hero-eyebrow">
             <span class="pill-accent">RTMNU B.TECH CSE · IV SEM</span>
@@ -102,14 +100,14 @@
           </p>
 
           <div class="hero-actions">
-            <button type="button" class="cta-primary" data-open-reels="true">
+            <a href="reels.html" class="cta-primary">
               <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
               </svg>
               Watch Reels Feed
-            </button>
-            <a href="#notes" class="cta-secondary" data-nav="notes">Open Short Notes</a>
-            <a href="#pyqs" class="cta-ghost" data-nav="pyqs">PYQ Vault ↓</a>
+            </a>
+            <a href="notes.html" class="cta-secondary">Open Short Notes</a>
+            <a href="pyqs.html" class="cta-ghost">PYQ Vault →</a>
             <button type="button" class="cta-install" id="install-app-btn" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="15" height="15" aria-hidden="true">
                 <path d="M12 3v12" />
@@ -121,19 +119,19 @@
           </div>
 
           <div class="hero-stats">
-            <div class="stat-tile">
+            <a href="reels.html" class="stat-tile stat-link">
               <span class="stat-val" id="stat-reels">8</span>
               <span class="stat-lbl">Study Reels</span>
-            </div>
-            <div class="stat-tile">
+            </a>
+            <a href="notes.html" class="stat-tile stat-link">
               <span class="stat-val" id="stat-notes">13</span>
               <span class="stat-lbl">Note Pics</span>
-            </div>
-            <div class="stat-tile">
+            </a>
+            <a href="pyqs.html" class="stat-tile stat-link">
               <span class="stat-val" id="stat-pyqs">13</span>
               <span class="stat-lbl">Exam PYQs</span>
-            </div>
-            <div class="stat-tile stat-tile-accent">
+            </a>
+            <a href="pyqs.html" class="stat-tile stat-tile-accent stat-link">
               <div class="stat-top-row">
                 <span class="stat-val" id="stat-done">0/13</span>
                 <span class="stat-pct mono" id="stat-pct">0%</span>
@@ -142,73 +140,54 @@
               <div class="stat-bar" aria-hidden="true">
                 <div class="stat-bar-fill" id="stat-bar-fill"></div>
               </div>
-            </div>
+            </a>
           </div>
         </section>
 
-        <!-- Mobile/Tablet Reels Preview Strip (Visible when desktop sidebar hides) -->
+        <!-- Quick Reels Preview Rail -->
         <section class="section-block mobile-reels-section" aria-label="Quick Reels preview">
           <div class="section-head">
             <div>
               <h2 class="section-title">Watch Reels</h2>
-              <p class="section-sub">Tap any part for fullscreen swipeable Reels + sound</p>
+              <p class="section-sub">Swipeable randomized Reels + sound &amp; edge 2× speed</p>
             </div>
-            <button type="button" class="link-btn" data-open-reels="true">Open All ↗</button>
+            <a href="reels.html" class="link-btn">Open All ↗</a>
           </div>
           <div class="mobile-reels-rail" id="mobile-reels-rail"></div>
         </section>
 
-        <!-- Subjects Bento Section -->
-        <section id="subjects" class="section-block">
+        <!-- Quick Hub Cards -->
+        <section class="section-block" aria-label="Browse sections">
           <div class="section-head">
             <div>
-              <h2 class="section-title">IV Sem Subjects</h2>
-              <p class="section-sub">Tap a subject card to filter its short notes &amp; PYQ blueprints</p>
-            </div>
-            <span class="section-code mono">BCSE4T12 · BCSE4T13 · BMD4T14</span>
-          </div>
-          <div class="subject-grid" id="subject-grid"></div>
-        </section>
-
-        <!-- Topic Short-Note Pics Gallery -->
-        <section id="notes" class="section-block">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">Visual Short Notes</h2>
-              <p class="section-sub">Saveable cheat-sheet pics covering every exam point, diagram &amp; Hinglish hook</p>
-            </div>
-            <div class="filter-row" id="notes-filters" role="group" aria-label="Filter short notes by subject">
-              <button type="button" class="filter-btn active" aria-pressed="true" data-subj="ALL">All</button>
-              <button type="button" class="filter-btn" aria-pressed="false" data-subj="OS">OS</button>
-              <button type="button" class="filter-btn" aria-pressed="false" data-subj="AI">AI</button>
-              <button type="button" class="filter-btn" aria-pressed="false" data-subj="QC">Quantum</button>
+              <h2 class="section-title">Explore bro.dev</h2>
+              <p class="section-sub">Dedicated pages — fast, clean &amp; distraction-free revision</p>
             </div>
           </div>
-
-          <div class="search-status mono" id="notes-status" role="status" aria-live="polite" hidden></div>
-          <div class="notes-grid" id="notes-grid"></div>
-        </section>
-
-        <!-- PYQ Vault Section -->
-        <section id="pyqs" class="section-block">
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">PYQ Vault &amp; Answer Blueprints</h2>
-              <p class="section-sub">Tap any question to view its short-note pic, exam points &amp; diagram cues</p>
-            </div>
-            <div class="filter-row" id="pyq-filters" role="group" aria-label="Filter PYQs by subject">
-              <button type="button" class="filter-btn active" aria-pressed="true" data-subj="ALL">All</button>
-              <button type="button" class="filter-btn" aria-pressed="false" data-subj="OS">OS</button>
-              <button type="button" class="filter-btn" aria-pressed="false" data-subj="AI">AI</button>
-              <button type="button" class="filter-btn" aria-pressed="false" data-subj="QC">Quantum</button>
-            </div>
+          <div class="hub-grid">
+            <a href="subjects.html" class="hub-card">
+              <span class="hub-kicker mono">01 · SYLLABUS</span>
+              <strong class="hub-title">Subjects Hub →</strong>
+              <span class="hub-desc">OS, AI, Quantum Computing &amp; upcoming NEP courses with live revision progress.</span>
+            </a>
+            <a href="notes.html" class="hub-card">
+              <span class="hub-kicker mono">02 · 13 PICS</span>
+              <strong class="hub-title">Visual Short Notes →</strong>
+              <span class="hub-desc">Saveable WebP cheat-sheets with instant search, subject filters &amp; zoom viewer.</span>
+            </a>
+            <a href="pyqs.html" class="hub-card">
+              <span class="hub-kicker mono">03 · EXAM PREP</span>
+              <strong class="hub-title">PYQ Vault →</strong>
+              <span class="hub-desc">Solved RTMNU SEE blueprints, diagram cues &amp; saved revision tracker.</span>
+            </a>
+            <a href="reels.html" class="hub-card hub-card-accent">
+              <span class="hub-kicker mono">04 · FULLSCREEN</span>
+              <strong class="hub-title">Reels Theater →</strong>
+              <span class="hub-desc">Randomized Instagram-style feed, smart pre-buffering &amp; edge long-press 2× speed.</span>
+            </a>
           </div>
-
-          <div class="search-status mono" id="pyq-status" role="status" aria-live="polite" hidden></div>
-          <div class="pyq-list" id="pyq-list"></div>
         </section>
 
-        <!-- Footer -->
         <footer class="site-footer bento-card">
           <div class="footer-brand">
             <img src="assets/logo-96.webp" alt="" class="footer-logo" width="24" height="24" decoding="async" />
@@ -233,33 +212,20 @@
               <span class="reels-heading">Reels</span>
               <span class="mono reels-count-tag" id="sidebar-index-tag">1/8</span>
             </div>
-            <button type="button" class="expand-reels-btn" data-open-reels="true" title="Open fullscreen Reels feed">
-              Full View ↗
-            </button>
+            <a href="reels.html" class="expand-reels-btn">Full View ↗</a>
           </div>
 
           <div class="player-frame" id="sb-player-frame">
-            <video
-              id="reel-player"
-              playsinline
-              preload="none"
-              poster="assets/poster_p1.webp"
-            ></video>
-
+            <video id="reel-player" playsinline preload="none" poster="assets/poster_p1.webp"></video>
             <button type="button" class="sb-tap-layer" id="sb-tap-layer" aria-label="Play or pause reel"></button>
             <div class="sb-center-indicator" id="sb-center-indicator" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M8 5v14l11-7z" /></svg>
             </div>
-
-            <div class="sb-loading" id="sb-loading" hidden aria-hidden="true">
-              <span class="spinner"></span>
-            </div>
-
+            <div class="sb-loading" id="sb-loading" hidden aria-hidden="true"><span class="spinner"></span></div>
             <div class="sb-error" id="sb-error" hidden>
               <span>Video failed to load</span>
               <button type="button" id="sb-retry-btn">Retry</button>
             </div>
-
             <div class="sb-ctrl-bar">
               <div class="sb-progress-wrap" id="sb-progress-wrap" role="slider" aria-label="Seek video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
                 <div class="sb-progress-track">
@@ -304,98 +270,17 @@
       </aside>
     </main>
 
-    <!-- Fullscreen Vertical Snap-Scroll Reels Theater -->
-    <div id="reels-overlay" class="reels-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="bro.dev Reels Feed">
-      <div class="ro-topbar">
-        <div class="ro-brand">
-          <img src="assets/logo-96.webp" alt="bro.dev" class="ro-avatar" width="32" height="32" decoding="async" />
-          <div class="ro-brand-text">
-            <span>bro.dev <strong>Reels</strong></span>
-            <span class="mono ro-counter" id="ro-counter">01 / 08</span>
-          </div>
-        </div>
-        <div class="ro-top-actions">
-          <button type="button" class="ro-pill-btn" id="ro-auto-btn" title="Auto-advance to next reel" aria-pressed="true">
-            Auto-Next: ON
-          </button>
-          <button type="button" class="ro-pill-btn ro-sound-pill" id="ro-top-mute" aria-label="Toggle sound" aria-pressed="true">
-            Sound
-          </button>
-          <button type="button" class="ro-close" id="ro-close" aria-label="Close Reels">✕ Done</button>
-        </div>
-      </div>
-
-      <button type="button" class="ro-unmute-toast" id="ro-unmute-toast" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16" aria-hidden="true">
-          <path d="M11 5 6 9H2v6h4l5 4V5z" />
-          <path d="m23 9-6 6" />
-          <path d="m17 9 6 6" />
-        </svg>
-        Tap for sound
-      </button>
-
-      <!-- Desktop vertical prev/next step controls -->
-      <div class="ro-nav-arrows" aria-label="Switch reel">
-        <button type="button" class="ro-arrow-btn" id="ro-prev" aria-label="Previous reel" title="Previous (↑)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" width="20" height="20"><path d="m18 15-6-6-6 6" /></svg>
-        </button>
-        <div class="ro-dots" id="ro-dots" aria-hidden="true"></div>
-        <button type="button" class="ro-arrow-btn" id="ro-next" aria-label="Next reel" title="Next (↓)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" width="20" height="20"><path d="m6 9 6 6 6-6" /></svg>
-        </button>
-      </div>
-
-      <div class="ro-feed" id="ro-feed"></div>
-    </div>
-
-    <!-- Fullscreen Short-Note Image Lightbox -->
-    <div id="note-lightbox" class="note-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Short note image viewer">
-      <div class="lb-backdrop" id="lb-backdrop"></div>
-      <div class="lb-shell">
-        <div class="lb-header">
-          <div class="lb-meta">
-            <span class="lb-pill mono" id="lb-pill">OS · UNIT 1 · 7M</span>
-            <span class="lb-title" id="lb-title">OS Objectives, Functions &amp; Layers</span>
-            <span class="lb-counter mono" id="lb-counter">1 / 13</span>
-          </div>
-          <div class="lb-actions">
-            <button type="button" class="lb-btn" id="lb-zoom-btn" aria-pressed="false" title="Toggle zoom">Zoom</button>
-            <a class="lb-btn lb-btn-accent" id="lb-download-btn" href="assets/notes/os-q1.webp" download="brodev-os-q1-short-note.webp">Save Pic ↓</a>
-            <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="Close viewer">✕</button>
-          </div>
-        </div>
-
-        <div class="lb-stage" id="lb-stage">
-          <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Previous short note">‹</button>
-          <div class="lb-img-wrap" id="lb-img-wrap">
-            <img id="lb-img" alt="" decoding="async" />
-          </div>
-          <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Next short note">›</button>
-        </div>
-
-        <div class="lb-footer">
-          <p class="lb-caption" id="lb-caption"></p>
-          <div class="lb-footer-btns">
-            <button type="button" class="lb-btn" id="lb-open-reel-btn" hidden>▶ Watch Reel</button>
-            <button type="button" class="lb-btn" id="lb-open-pyq-btn">Open PYQ Blueprint →</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Toast Notification -->
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <!-- Reels-Style Floating Bottom Navigation Bar -->
     <nav class="bottom-nav" aria-label="Bottom navigation">
-      <button type="button" class="bn-item active" aria-current="location" data-nav="home">
+      <a href="index.html" class="bn-item active" aria-current="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 10.5 12 3l9 7.5" />
           <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
         </svg>
         <span>Home</span>
-      </button>
-      <button type="button" class="bn-item" data-nav="subjects">
+      </a>
+      <a href="subjects.html" class="bn-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="8" height="8" rx="2" />
           <rect x="13" y="3" width="8" height="8" rx="2" />
@@ -403,8 +288,8 @@
           <rect x="13" y="13" width="8" height="8" rx="2" />
         </svg>
         <span>Subjects</span>
-      </button>
-      <button type="button" class="bn-item bn-reels" data-nav="reels" id="bn-reels">
+      </a>
+      <a href="reels.html" class="bn-item bn-reels">
         <span class="bn-reels-ico">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -415,22 +300,22 @@
           </svg>
         </span>
         <span>Reels</span>
-      </button>
-      <button type="button" class="bn-item" data-nav="notes">
+      </a>
+      <a href="notes.html" class="bn-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="2.5" />
           <circle cx="9" cy="10" r="2" />
           <path d="m21 16-5-5-6 6-2.5-2.5L3 19" />
         </svg>
         <span>Notes</span>
-      </button>
-      <button type="button" class="bn-item" data-nav="pyqs">
+      </a>
+      <a href="pyqs.html" class="bn-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
         </svg>
         <span>PYQs</span>
-      </button>
+      </a>
     </nav>
 
     <script src="data.js"></script>

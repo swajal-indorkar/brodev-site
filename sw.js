@@ -1,9 +1,13 @@
-const SHELL_CACHE = "brodev-shell-v2";
-const ASSET_CACHE = "brodev-assets-v2";
+const SHELL_CACHE = "brodev-shell-v3";
+const ASSET_CACHE = "brodev-assets-v3";
 
 const SHELL_URLS = [
   "./",
   "./index.html",
+  "./subjects.html",
+  "./notes.html",
+  "./pyqs.html",
+  "./reels.html",
   "./styles.css",
   "./data.js",
   "./app.js",
