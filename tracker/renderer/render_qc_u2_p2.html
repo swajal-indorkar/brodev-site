@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>bro.dev · QC-U2-P2 Quantum Entanglement & Bell States</title>
+<style>
+  @font-face { font-family: 'InterTight'; src: url('../../assets/inter-tight-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+  @font-face { font-family: 'InterTight'; src: url('../../assets/inter-tight-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-style: normal; }
+  @font-face { font-family: 'Inter'; src: url('../../assets/Inter-Medium.otf') format('opentype'); font-weight: 500; font-style: normal; }
+  @font-face { font-family: 'Inter'; src: url('../../assets/Inter-SemiBold.otf') format('opentype'); font-weight: 600; font-style: normal; }
+  @font-face { font-family: 'Inter'; src: url('../../assets/Inter-Bold.otf') format('opentype'); font-weight: 700; font-style: normal; }
+  @font-face { font-family: 'JetBrainsMono'; src: url('../../assets/JetBrainsMono-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; }
+  @font-face { font-family: 'JetBrainsMono'; src: url('../../assets/JetBrainsMono-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070A10; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="fusion_engine/engine.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const W = 1080;
+  const H = 1920;
+  const DURATION = 49.60;
+  window.DURATION = DURATION;
+
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d', { alpha: false });
+
+  const fe = window.FusionEngine.create(ctx, {
+    W,
+    H,
+    duration: DURATION,
+    seed: 20262,
+    moteCount: 44,
+    moteColors: ['#2CE6FF', '#2EE59D', '#FFD166'],
+    sparkColors: ['#FFD166', '#2CE6FF', '#2EE59D'],
+  });
+
+  const { C, clamp, lerp, smooth, easeOut, easeOutQuint, spring, rr, txt, drawCard, drawGlowOrb, drawSparks } = fe;
+
+  // Impact camera shake beats synced to key narration & visual events
+  const SHAKE_BEATS = [
+    { t0: 0.00, dur: 0.45, amp: 13, decay: 9.5 },
+    { t0: 2.60, dur: 0.50, amp: 15, decay: 8.5 },
+    { t0: 6.32, dur: 0.45, amp: 11, decay: 9.0 },
+    { t0: 14.91, dur: 0.42, amp: 12, decay: 9.5 },
+    { t0: 16.32, dur: 0.50, amp: 15, decay: 8.5 },
+    { t0: 25.17, dur: 0.48, amp: 13, decay: 9.0 },
+    { t0: 27.31, dur: 0.45, amp: 11, decay: 9.5 },
+    { t0: 35.12, dur: 0.40, amp: 10, decay: 10.0 },
+  ];
+
+  // Exact word-level timestamps from tracker/audio/qc_unit2_p2_words.json
+  const CAPTIONS = [
+    {
+      s: 0.00, e: 2.50,
+      words: ['दो', 'coins', 'एक', 'हज़ार', 'किलोमीटर', 'दूर', 'हैं...', 'फिर', 'भी'],
+      hi: ['coins', 'हज़ार', 'किलोमीटर'],
+      wordTimes: [0.0, 0.176, 0.618, 0.794, 1.059, 1.5, 1.676, 2.029, 2.206],
+    },
+    {
+      s: 2.55, e: 5.45,
+      words: ['दोनों', 'एक', 'साथ', 'same', 'side', 'कैसे', 'गिरे?', 'यही', 'real-life'],
+      hi: ['same', 'side', 'real-life'],
+      wordTimes: [2.603, 2.774, 2.945, 3.116, 3.458, 3.8, 3.971, 4.313, 4.484],
+    },
+    {
+      s: 5.65, e: 8.85,
+      words: ['magic', 'है', 'Quantum', 'Entanglement!', 'Normal'],
+      hi: ['Quantum', 'Entanglement!'],
+      wordTimes: [5.712, 6.143, 6.315, 6.919, 8.126],
+    },
+    {
+      s: 9.00, e: 11.95,
+      words: ['coins', 'को', 'एक-दूसरे', 'से', 'कोई', 'फ़र्क', 'नहीं', 'पड़ता।', 'पर', 'दो'],
+      hi: ['coins'],
+      wordTimes: [9.069, 9.546, 9.737, 10.215, 10.406, 10.596, 10.883, 11.074, 11.36, 11.551],
+    },
+    {
+      s: 12.10, e: 14.55,
+      words: ['entangled', 'qubits', 'जुड़वाँ', 'हैं!', 'Alice', 'को'],
+      hi: ['entangled', 'qubits', 'Alice'],
+      wordTimes: [12.146, 12.8, 13.236, 13.454, 13.744, 14.108],
+    },
+    {
+      s: 14.85, e: 16.10,
+      words: ['ज़ीरो', 'मिला?', 'तो', 'हज़ार'],
+      hi: ['ज़ीरो'],
+      wordTimes: [14.905, 15.082, 15.437, 15.614],
+    },
+    {
+      s: 16.25, e: 20.10,
+      words: ['किलोमीटर', 'दूर', 'Bob', 'का', 'Qubit', 'instantly', 'ज़ीरो', 'पर', 'lock!', 'कोई', 'wire'],
+      hi: ['Bob', 'Qubit', 'instantly', 'lock!', 'wire'],
+      wordTimes: [16.321, 16.75, 16.922, 17.18, 17.352, 17.781, 18.554, 18.726, 18.897, 19.413, 19.584],
+    },
+    {
+      s: 20.22, e: 21.15,
+      words: ['नहीं,', 'कोई', 'delay'],
+      hi: ['delay'],
+      wordTimes: [20.281, 20.511, 20.665],
+    },
+    {
+      s: 21.20, e: 22.05,
+      words: ['नहीं!', 'बनता'],
+      hi: ['नहीं!'],
+      wordTimes: [21.231, 21.603],
+    },
+    {
+      s: 22.18, e: 23.15,
+      words: ['कैसे', 'है?'],
+      hi: ['कैसे'],
+      wordTimes: [22.225, 22.46],
+    },
+    {
+      s: 23.38, e: 25.05,
+      words: ['Q-zero', 'पर', 'Hadamard', 'gate,'],
+      hi: ['Q-zero', 'Hadamard'],
+      wordTimes: [23.429, 23.801, 23.95, 24.546],
+    },
+    {
+      s: 25.12, e: 27.08,
+      words: ['फिर', 'दोनों', 'पर', 'CNOT!', 'बन', 'गई', 'Bell'],
+      hi: ['CNOT!', 'Bell'],
+      wordTimes: [25.173, 25.342, 25.511, 25.68, 26.186, 26.355, 26.524],
+    },
+    {
+      s: 27.26, e: 28.48,
+      words: ['State,', 'Phi'],
+      hi: ['State,', 'Phi'],
+      wordTimes: [27.309, 28.014],
+    },
+    {
+      s: 28.54, e: 32.08,
+      words: ['Plus', 'one', 'by', 'root', 'two,', 'ज़ीरो-ज़ीरो', 'प्लस', 'वन-वन!', 'ये', 'non-separable'],
+      hi: ['Plus', 'non-separable'],
+      wordTimes: [28.588, 28.885, 29.108, 29.257, 29.554, 29.851, 30.149, 30.372, 30.818, 30.966],
+    },
+    {
+      s: 32.26, e: 33.62,
+      words: ['है', 'अलग', 'नहीं', 'तोड़'],
+      hi: ['अलग'],
+      wordTimes: [32.316, 32.562, 32.932, 33.178],
+    },
+    {
+      s: 33.78, e: 34.90,
+      words: ['सकते।', 'Exam', 'में'],
+      hi: ['Exam'],
+      wordTimes: [33.836, 34.122, 34.503],
+    },
+    {
+      s: 35.06, e: 36.98,
+      words: ['चार', 'marks', 'पक्के', 'ये', 'circuit,'],
+      hi: ['marks', 'circuit,'],
+      wordTimes: [35.118, 35.287, 35.71, 35.964, 36.133],
+    },
+    {
+      s: 37.10, e: 40.15,
+      words: ['formula,', 'और', 'चारों', 'Bell', 'states', 'लिख', 'दो!', 'Quick'],
+      hi: ['formula,', 'Bell', 'states', 'Quick'],
+      wordTimes: [37.147, 37.815, 37.982, 38.148, 38.482, 38.983, 39.15, 39.484],
+    },
+    {
+      s: 40.35, e: 41.25,
+      words: ['puzzle...'],
+      hi: ['puzzle...'],
+      wordTimes: [40.409],
+    },
+    {
+      s: 41.52, e: 43.88,
+      words: ['Alice', 'को', 'वन', 'मिला,', 'तो', 'Bob', 'को', 'क्या', 'मिलेगा'],
+      hi: ['Alice', 'Bob'],
+      wordTimes: [41.586, 42.038, 42.219, 42.4, 42.671, 42.852, 43.123, 43.304, 43.485],
+    },
+    {
+      s: 43.93, e: 45.12,
+      words: ['ज़ीरो', 'या', 'वन?'],
+      hi: ['ज़ीरो', 'वन?'],
+      wordTimes: [43.982, 44.223, 44.463],
+    },
+    {
+      s: 45.26, e: 46.18,
+      words: ['Comment', 'में'],
+      hi: ['Comment'],
+      wordTimes: [45.317, 45.902],
+    },
+    {
+      s: 46.22, e: 49.55,
+      words: ['बताओ,', 'और', 'free', 'notes', 'चाहिए', 'तो', 'follow', 'करके', 'लिखो', 'NOTES!'],
+      hi: ['free', 'notes', 'follow', 'NOTES!'],
+      wordTimes: [46.262, 46.592, 46.757, 47.087, 47.5, 47.747, 47.913, 48.408, 48.655, 48.82],
+    },
+  ];
+
+  // Helper: Draw a pill badge
+  function drawPill(x, y, w, h, text, borderCol, fillCol, textCol, font = '700 22px JetBrainsMono', glow = null) {
+    drawCard(x - w / 2, y - h / 2, w, h, h / 2, borderCol, fillCol, glow, 2);
+    txt(text, x, y + 1, font, textCol, 'center', 'middle', 1.2);
+  }
+
+  // Helper: Draw a 3D-shaded spinning golden Quantum Coin
+  function drawQuantumCoin(cx, cy, r, spinAngle, faceVal, name, accentCol, glowStrength = 1) {
+    ctx.save();
+    const cosA = Math.cos(spinAngle);
+    const scaleX = Math.max(0.14, Math.abs(cosA));
+    const showFront = cosA >= 0;
+    const thickness = 18 * (1 - scaleX);
+
+    // Outer ambient glow
+    const ag = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.7);
+    ag.addColorStop(0, `rgba(255, 209, 102, ${0.32 * glowStrength})`);
+    ag.addColorStop(0.55, `rgba(44, 230, 255, ${0.12 * glowStrength})`);
+    ag.addColorStop(1, 'rgba(7, 10, 16, 0)');
+    ctx.fillStyle = ag;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Coin 3D edge rim
+    if (thickness > 0.8) {
+      ctx.save();
+      ctx.translate(cx + (cosA >= 0 ? -thickness : thickness), cy);
+      ctx.scale(scaleX, 1);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#8A5A12';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Main coin face
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scaleX, 1);
+
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.32, r * 0.08, 0, 0, r);
+    g.addColorStop(0, '#FFF4C2');
+    g.addColorStop(0.32, '#FFD166');
+    g.addColorStop(0.78, '#D99B26');
+    g.addColorStop(1, '#6E470B');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner engraved ring
+    ctx.strokeStyle = 'rgba(255, 248, 220, 0.72)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(92, 55, 5, 0.55)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.74, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Face value (0 or 1)
+    const displayVal = showFront ? faceVal : (faceVal === '0' ? '1' : '0');
+    txt(displayVal, 0, 6, `800 ${Math.round(r * 0.92)}px InterTight`, '#1A1103', 'center', 'middle');
+    ctx.restore();
+
+    // Label below coin
+    drawPill(cx, cy + r + 48, 176, 46, name, accentCol, 'rgba(14, 20, 32, 0.94)', accentCol, '700 22px JetBrainsMono', accentCol);
+    ctx.restore();
+  }
+
+  // Helper: Draw a glowing 3D-wireframe Bloch Sphere
+  function drawBlochSphere(cx, cy, r, theta, phi, color, title, stateLabel, locked = false) {
+    ctx.save();
+
+    // Glow halo
+    const g = ctx.createRadialGradient(cx, cy, r * 0.15, cx, cy, r * 1.55);
+    g.addColorStop(0, locked ? `${color}55` : `${color}28`);
+    g.addColorStop(1, `${color}00`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sphere dark core
+    const bg = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.08, cx, cy, r);
+    bg.addColorStop(0, 'rgba(30, 44, 68, 0.75)');
+    bg.addColorStop(1, 'rgba(7, 10, 18, 0.92)');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer sphere boundary
+    ctx.strokeStyle = locked ? color : `${color}AA`;
+    ctx.lineWidth = locked ? 3.5 : 2.2;
+    if (locked) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 22;
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Equator & meridian wireframes
+    ctx.strokeStyle = `${color}48`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r, r * 0.30, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r * 0.34, r, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Z-axis line
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx, cy + r);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Poles |0⟩ and |1⟩
+    txt('|0⟩', cx, cy - r - 24, '700 28px JetBrainsMono', C.white, 'center', 'middle');
+    txt('|1⟩', cx, cy + r + 26, '700 28px JetBrainsMono', C.muted, 'center', 'middle');
+
+    // State vector (theta from +Z, phi azimuth)
+    const vx = Math.sin(theta) * Math.cos(phi) * r * 0.92;
+    const vy = -Math.cos(theta) * r * 0.92 + Math.sin(theta) * Math.sin(phi) * r * 0.22;
+
+    ctx.save();
+    ctx.strokeStyle = locked ? C.gold : color;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = locked ? C.gold : color;
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + vx, cy + vy);
+    ctx.stroke();
+
+    // Vector tip dot
+    ctx.fillStyle = C.white;
+    ctx.beginPath();
+    ctx.arc(cx + vx, cy + vy, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Title & state readout
+    txt(title, cx, cy - r - 68, '800 32px InterTight', color, 'center', 'middle', 1.5, color, 14);
+    drawPill(cx, cy + r + 76, 220, 50, stateLabel, locked ? C.gold : color, 'rgba(12, 18, 30, 0.95)', locked ? C.gold : C.white, '700 24px JetBrainsMono', locked ? C.gold : null);
+
+    ctx.restore();
+  }
+
+  // Scene 1: 0.00 - 5.65s — 1,000 KM Coin Shock Hook
+  function sceneHook(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Top hook header
+    const headDrop = spring(clamp(t / 0.45));
+    ctx.save();
+    ctx.translate(0, (1 - headDrop) * -36);
+    drawPill(540, 232, 390, 48, '1,000 KM QUANTUM PARADOX', C.gold, 'rgba(255, 209, 102, 0.12)', C.gold, '700 21px JetBrainsMono', C.gold);
+    txt('TWO COINS · SAME SIDE?!', 540, 314, '800 58px InterTight', C.white, 'center', 'middle', 0.5, C.cyan, 20);
+    ctx.restore();
+
+    // Distance arc between Alice & Bob
+    const arcY = 475;
+    ctx.save();
+    const gArc = ctx.createLinearGradient(250, arcY, 830, arcY);
+    gArc.addColorStop(0, C.cyan);
+    gArc.addColorStop(0.5, C.gold);
+    gArc.addColorStop(1, C.emerald);
+    ctx.strokeStyle = gArc;
+    ctx.lineWidth = 4;
+    ctx.setLineDash([12, 10]);
+    ctx.lineDashOffset = -t * 90;
+    ctx.beginPath();
+    ctx.moveTo(260, 560);
+    ctx.quadraticCurveTo(540, 375, 820, 560);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Traveling pulse along quadratic arc
+    const pArc = (t * 0.85) % 1;
+    const ax = (1 - pArc) * (1 - pArc) * 260 + 2 * (1 - pArc) * pArc * 540 + pArc * pArc * 820;
+    const ay = (1 - pArc) * (1 - pArc) * 560 + 2 * (1 - pArc) * pArc * 375 + pArc * pArc * 560;
+    ctx.fillStyle = C.gold;
+    ctx.shadowColor = C.gold;
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.arc(ax, ay, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    drawPill(540, 448, 250, 46, '1,000 KM APART', C.cyan, 'rgba(10, 16, 28, 0.95)', C.white, '700 22px JetBrainsMono', C.cyan);
+
+    // Coins spin fast then lock on SAME SIDE ('0' & '0') at t = 2.60s
+    const lockT = smooth(2.15, 2.62, t);
+    const spinA = lerp(t * 15.0, 0, easeOutQuint(lockT));
+    const spinB = lerp(t * 15.0 + Math.PI * 0.65, 0, easeOutQuint(lockT));
+    const bounce = t >= 2.60 ? (1 + 0.08 * Math.exp(-(t - 2.60) * 6) * Math.cos((t - 2.60) * 18)) : 1;
+
+    ctx.save();
+    ctx.translate(275, 675);
+    ctx.scale(bounce, bounce);
+    drawQuantumCoin(0, 0, 138, spinA, '0', 'ALICE', C.cyan, lockT > 0.5 ? 1.3 : 0.9);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(805, 675);
+    ctx.scale(bounce, bounce);
+    drawQuantumCoin(0, 0, 138, spinB, '0', 'BOB', C.emerald, lockT > 0.5 ? 1.3 : 0.9);
+    ctx.restore();
+
+    // Sparks on slam at t=2.60s
+    if (t >= 2.60 && t < 3.20) {
+      drawSparks(275, 675, t - 2.60, 0.55, 0.9, C.gold);
+      drawSparks(805, 675, t - 2.60, 0.55, 0.9, C.emerald);
+    }
+
+    // Bottom punch card: NO WIRE · 0ms DELAY?!
+    const cardReveal = t < 2.60 ? 0.55 + 0.25 * Math.sin(t * 5) : 1;
+    const flash = t >= 2.60 ? 0.5 + 0.5 * Math.sin((t - 2.60) * 10) : 0;
+    const borderCol = t >= 2.60 ? (flash > 0.5 ? C.crimson : C.gold) : C.line;
+
+    ctx.save();
+    ctx.globalAlpha = alpha * cardReveal;
+    drawCard(96, 945, 888, 300, 28, borderCol, 'rgba(14, 20, 34, 0.94)', t >= 2.60 ? C.crimson : null, 3.5);
+
+    if (t < 2.60) {
+      txt('FLIPPING 1,000 KM APART...', 540, 1045, '700 30px JetBrainsMono', C.cyan, 'center', 'middle', 1.5);
+      txt('PROBABILITY: 50% / 50%', 540, 1135, '800 44px InterTight', C.white, 'center', 'middle');
+    } else {
+      txt('BOTH LANDED SAME SIDE (0 & 0)', 540, 1020, '700 26px JetBrainsMono', C.emerald, 'center', 'middle', 1.4);
+      txt('NO WIRE · 0ms DELAY?!', 540, 1112, '800 62px InterTight', C.gold, 'center', 'middle', 0.5, C.gold, 22);
+      txt('REAL-LIFE QUANTUM CORRELATION', 540, 1192, '600 25px Inter', C.muted, 'center', 'middle', 1.2);
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // Scene 2: 5.65 - 9.00s — Quantum Entanglement Reveal
+  function sceneReveal(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    const p = spring(clamp((t - 5.65) / 0.55));
+    ctx.save();
+    ctx.translate(0, (1 - p) * 28);
+    drawPill(540, 250, 340, 48, 'REAL-LIFE QUANTUM MAGIC', C.cyan, 'rgba(44, 230, 255, 0.12)', C.cyan, '700 21px JetBrainsMono', C.cyan);
+    txt('QUANTUM', 540, 345, '800 78px InterTight', C.white, 'center', 'middle', 1.5, C.cyan, 24);
+    txt('ENTANGLEMENT', 540, 430, '800 78px InterTight', C.gold, 'center', 'middle', 1.5, C.gold, 24);
+    ctx.restore();
+
+    // Vibrating quantum wave tether between twin spheres
+    const yOrb = 755;
+    const xA = 270;
+    const xB = 810;
+
+    ctx.save();
+    for (let layer = 0; layer < 3; layer++) {
+      ctx.beginPath();
+      const freq = 0.032 + layer * 0.015;
+      const amp = 26 - layer * 6;
+      const speed = 10 + layer * 4;
+      for (let x = xA; x <= xB; x += 6) {
+        const norm = (x - xA) / (xB - xA);
+        const env = Math.sin(norm * Math.PI);
+        const y = yOrb + Math.sin(x * freq - t * speed + layer) * amp * env;
+        if (x === xA) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = layer === 0 ? C.cyan : (layer === 1 ? C.emerald : C.gold);
+      ctx.lineWidth = layer === 0 ? 5 : 2.5;
+      ctx.shadowColor = layer === 0 ? C.cyan : C.emerald;
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const pulse = 1 + 0.04 * Math.sin(t * 7);
+    drawGlowOrb(xA, yOrb, 110 * pulse, C.cyan, 'A', 'QUBIT A');
+    drawGlowOrb(xB, yOrb, 110 * pulse, C.emerald, 'B', 'QUBIT B');
+
+    // Bottom summary card
+    drawCard(96, 1025, 888, 250, 28, C.cyan, 'rgba(14, 20, 34, 0.94)', C.cyan, 2.5);
+    txt('SINGLE SHARED QUANTUM STATE', 540, 1098, '700 28px JetBrainsMono', C.cyan, 'center', 'middle', 1.4);
+    txt('|ψ⟩AB  ≠  |ψ⟩A ⊗ |ψ⟩B', 540, 1168, '800 50px JetBrainsMono', C.white, 'center', 'middle', 0, C.gold, 14);
+    txt('ONE SYSTEM · EVEN 1,000 KM APART', 540, 1234, '600 24px Inter', C.muted, 'center', 'middle', 1.2);
+
+    ctx.restore();
+  }
+
+  // Scene 3: 9.00 - 14.80s — Normal vs Entangled Twins
+  function sceneComparison(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    txt('CLASSICAL vs QUANTUM', 540, 240, '800 54px InterTight', C.white, 'center', 'middle', 1, C.cyan, 16);
+
+    const cardY = 310;
+    const cardH = 970;
+    const cardW = 446;
+
+    // Highlight active side based on narration
+    const entFocus = smooth(11.6, 12.4, t);
+
+    // LEFT CARD: NORMAL COINS
+    ctx.save();
+    ctx.globalAlpha = alpha * lerp(1.0, 0.65, entFocus);
+    drawCard(72, cardY, cardW, cardH, 28, C.crimson, 'rgba(16, 22, 34, 0.92)', entFocus < 0.5 ? C.crimson : null, 2.5);
+    drawPill(295, cardY + 56, 310, 44, 'NORMAL COINS', C.crimson, 'rgba(255, 71, 105, 0.14)', C.crimson, '700 20px JetBrainsMono');
+    txt('INDEPENDENT 50/50', 295, cardY + 122, '700 28px InterTight', C.white, 'center', 'middle');
+
+    // Two independent mismatching coins
+    const flipStep = Math.floor(t * 2.2);
+    const valL = flipStep % 2 === 0 ? '0' : '1';
+    const valR = flipStep % 2 === 0 ? '1' : '0';
+    drawQuantumCoin(295, cardY + 265, 80, t * 5.2, valL, `COIN 1 = ${valL}`, C.muted, 0.45);
+    drawQuantumCoin(295, cardY + 595, 80, -t * 6.7, valR, `COIN 2 = ${valR}`, C.muted, 0.45);
+
+    // Broken link indicator
+    txt('✕  NO LINK  ✕', 295, cardY + 462, '700 22px JetBrainsMono', C.crimson, 'center', 'middle', 1.2);
+
+    drawCard(102, cardY + 755, 386, 170, 20, 'rgba(255, 71, 105, 0.35)', 'rgba(255, 71, 105, 0.08)', null, 1.5);
+    txt('MISMATCH POSSIBLE', 295, cardY + 812, '700 22px JetBrainsMono', C.crimson, 'center', 'middle');
+    txt('0 vs 1 · 1 vs 0', 295, cardY + 868, '800 32px InterTight', C.white, 'center', 'middle');
+    ctx.restore();
+
+    // RIGHT CARD: ENTANGLED QUBITS
+    ctx.save();
+    ctx.globalAlpha = alpha * lerp(0.75, 1.0, entFocus);
+    drawCard(562, cardY, cardW, cardH, 28, C.emerald, 'rgba(14, 24, 36, 0.94)', entFocus > 0.3 ? C.emerald : null, 3);
+    drawPill(785, cardY + 56, 330, 44, 'ENTANGLED QUBITS', C.emerald, 'rgba(46, 229, 157, 0.14)', C.emerald, '700 20px JetBrainsMono');
+    txt('TWIN LOCK', 785, cardY + 122, '700 30px InterTight', C.gold, 'center', 'middle', 0.5, C.gold, 12);
+
+    // Twin qubits oscillating synchronously
+    const syncState = Math.sin(t * 3.6) >= 0 ? '0' : '1';
+    const syncCol = syncState === '0' ? C.cyan : C.gold;
+    const bobOffset = Math.sin(t * 5) * 8;
+
+    // Glowing twin tether
+    ctx.save();
+    ctx.strokeStyle = syncCol;
+    ctx.lineWidth = 4;
+    ctx.shadowColor = syncCol;
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.moveTo(785, cardY + 305);
+    ctx.lineTo(785, cardY + 575);
+    ctx.stroke();
+    ctx.restore();
+
+    drawGlowOrb(785, cardY + 305 + bobOffset, 76, syncCol, syncState, `ALICE = ${syncState}`);
+    drawGlowOrb(785, cardY + 575 + bobOffset, 76, syncCol, syncState, `BOB = ${syncState}`);
+
+    drawCard(592, cardY + 755, 386, 170, 20, 'rgba(46, 229, 157, 0.45)', 'rgba(46, 229, 157, 0.10)', null, 1.8);
+    txt('100% SYNCHRONIZED', 785, cardY + 812, '700 22px JetBrainsMono', C.emerald, 'center', 'middle');
+    txt('ALWAYS SAME!', 785, cardY + 868, '800 34px InterTight', C.gold, 'center', 'middle');
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // Scene 4: 14.80 - 22.15s — 1,000 KM Instant Collapse
+  function sceneCollapse(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    drawPill(540, 232, 370, 48, 'INSTANT STATE COLLAPSE', C.cyan, 'rgba(44, 230, 255, 0.12)', C.cyan, '700 21px JetBrainsMono', C.cyan);
+    txt('1,000 KM MEASUREMENT', 540, 310, '800 54px InterTight', C.white, 'center', 'middle', 0.5, C.cyan, 18);
+
+    // Alice collapses at 14.91s, pulse travels 14.91 -> 16.32s, Bob locks at 16.32s
+    const aliceCollapsed = t >= 14.91;
+    const bobLocked = t >= 16.32;
+
+    const aliceTheta = aliceCollapsed
+      ? lerp(Math.PI * 0.42, 0, easeOutQuint(clamp((t - 14.91) / 0.35)))
+      : Math.PI * 0.45 + 0.18 * Math.sin(t * 4.5);
+    const alicePhi = t * 3.8;
+
+    const bobTheta = bobLocked
+      ? lerp(Math.PI * 0.42, 0, easeOutQuint(clamp((t - 16.32) / 0.25)))
+      : Math.PI * 0.45 + 0.18 * Math.cos(t * 4.5);
+    const bobPhi = -t * 3.8;
+
+    // Quantum pulse bridge across 1,000 KM
+    ctx.save();
+    ctx.strokeStyle = bobLocked ? C.emerald : C.cyan;
+    ctx.lineWidth = bobLocked ? 5 : 3;
+    ctx.setLineDash([10, 10]);
+    ctx.lineDashOffset = -t * 110;
+    ctx.beginPath();
+    ctx.moveTo(370, 445);
+    ctx.quadraticCurveTo(540, 365, 710, 445);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (aliceCollapsed && !bobLocked) {
+      const p = clamp((t - 14.91) / (16.32 - 14.91));
+      const px = (1 - p) * (1 - p) * 370 + 2 * (1 - p) * p * 540 + p * p * 710;
+      const py = (1 - p) * (1 - p) * 445 + 2 * (1 - p) * p * 365 + p * p * 445;
+      ctx.fillStyle = C.gold;
+      ctx.shadowColor = C.gold;
+      ctx.shadowBlur = 26;
+      ctx.beginPath();
+      ctx.arc(px, py, 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    drawPill(540, 412, 220, 42, '1,000 KM', C.gold, 'rgba(12, 18, 30, 0.95)', C.gold, '700 20px JetBrainsMono');
+
+    // Bloch Spheres
+    drawBlochSphere(
+      280, 685, 160,
+      aliceTheta, alicePhi,
+      C.cyan, 'ALICE',
+      aliceCollapsed ? 'LOCKED: |0⟩' : 'SUPERPOSITION',
+      aliceCollapsed
+    );
+
+    drawBlochSphere(
+      800, 685, 160,
+      bobTheta, bobPhi,
+      C.emerald, 'BOB',
+      bobLocked ? 'LOCKED: |0⟩' : 'WAITING...',
+      bobLocked
+    );
+
+    if (t >= 14.91 && t < 15.50) {
+      drawSparks(280, 685, t - 14.91, 0.55, 1.0, C.cyan);
+    }
+    if (t >= 16.32 && t < 16.95) {
+      drawSparks(800, 685, t - 16.32, 0.55, 1.1, C.emerald);
+    }
+
+    // Bottom status card
+    const isFinalLock = t >= 18.5;
+    drawCard(96, 1020, 888, 285, 28, bobLocked ? C.emerald : C.cyan, 'rgba(14, 20, 34, 0.94)', bobLocked ? C.emerald : null, 3);
+    if (!aliceCollapsed) {
+      txt('MEASURING ALICE...', 540, 1110, '700 32px JetBrainsMono', C.cyan, 'center', 'middle');
+      txt('WAVEFUNCTION READY', 540, 1190, '800 44px InterTight', C.white, 'center', 'middle');
+    } else if (!bobLocked) {
+      txt('ALICE COLLAPSED TO |0⟩!', 540, 1105, '700 30px JetBrainsMono', C.gold, 'center', 'middle');
+      txt('CORRELATION PROPAGATING...', 540, 1190, '800 42px InterTight', C.cyan, 'center', 'middle');
+    } else {
+      txt('BOB INSTANTLY LOCKED TO |0⟩', 540, 1085, '700 28px JetBrainsMono', C.emerald, 'center', 'middle', 1.2);
+      txt('0.00 ms · NO WIRE · NO DELAY', 540, 1168, '800 48px InterTight', C.gold, 'center', 'middle', 0.5, C.gold, 20);
+      txt(isFinalLock ? 'INSTANT NON-LOCAL CORRELATION' : 'ZERO PHYSICAL CONNECTION NEEDED', 540, 1242, '600 24px Inter', C.muted, 'center', 'middle', 1.2);
+    }
+
+    ctx.restore();
+  }
+
+  // Scene 5: 22.15 - 32.25s — Bell State Circuit Builder
+  function sceneCircuit(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    drawPill(540, 232, 340, 48, 'HOW DO WE BUILD IT?', C.gold, 'rgba(255, 209, 102, 0.12)', C.gold, '700 21px JetBrainsMono', C.gold);
+    txt('BELL STATE CIRCUIT', 540, 310, '800 56px InterTight', C.white, 'center', 'middle', 0.5, C.cyan, 18);
+
+    // Circuit Box (y = 375..755)
+    const boxX = 88;
+    const boxY = 375;
+    const boxW = 904;
+    const boxH = 380;
+    drawCard(boxX, boxY, boxW, boxH, 28, C.cyan, 'rgba(12, 18, 30, 0.95)', C.cyan, 2.5);
+
+    const q0Y = boxY + 125;
+    const q1Y = boxY + 265;
+    const wireStart = boxX + 145;
+    const wireEnd = boxX + 835;
+    const hX = boxX + 340;
+    const cnotX = boxX + 620;
+
+    // Qubit initial labels
+    txt('q0  |0⟩', boxX + 46, q0Y + 2, '700 30px JetBrainsMono', C.cyan, 'left', 'middle');
+    txt('q1  |0⟩', boxX + 46, q1Y + 2, '700 30px JetBrainsMono', C.emerald, 'left', 'middle');
+
+    // Horizontal quantum wires
+    ctx.save();
+    ctx.strokeStyle = 'rgba(200, 220, 255, 0.42)';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(wireStart, q0Y);
+    ctx.lineTo(wireEnd, q0Y);
+    ctx.moveTo(wireStart, q1Y);
+    ctx.lineTo(wireEnd, q1Y);
+    ctx.stroke();
+    ctx.restore();
+
+    // Gate states
+    const hActive = t >= 23.43;
+    const hPulse = hActive ? easeOut(clamp((t - 23.43) / 0.4)) : 0;
+    const cnotActive = t >= 25.17;
+    const cnotPulse = cnotActive ? easeOut(clamp((t - 25.17) / 0.4)) : 0;
+
+    // Traveling signal dot along q0 before/after H
+    if (hActive && !cnotActive) {
+      const pSig = clamp((t - 23.43) / (25.17 - 23.43));
+      const sx = lerp(hX + 55, cnotX, pSig);
+      ctx.save();
+      ctx.fillStyle = C.cyan;
+      ctx.shadowColor = C.cyan;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(sx, q0Y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Hadamard Gate [H]
+    drawCard(
+      hX - 50, q0Y - 50, 100, 100, 18,
+      hActive ? C.cyan : C.muted,
+      hActive ? 'rgba(44, 230, 255, 0.24)' : 'rgba(24, 34, 52, 0.95)',
+      hActive ? C.cyan : null,
+      hActive ? 3.5 : 2
+    );
+    txt('H', hX, q0Y + 3, '800 50px InterTight', hActive ? C.white : C.muted, 'center', 'middle');
+    if (hActive) {
+      txt('SUPERPOSITION', hX, q0Y - 74, '700 18px JetBrainsMono', C.cyan, 'center', 'middle', 1);
+    }
+
+    // CNOT vertical control line + pulse
+    ctx.save();
+    ctx.strokeStyle = cnotActive ? C.gold : 'rgba(200, 220, 255, 0.35)';
+    ctx.lineWidth = cnotActive ? 5 : 3.5;
+    if (cnotActive) {
+      ctx.shadowColor = C.gold;
+      ctx.shadowBlur = 18;
+    }
+    ctx.beginPath();
+    ctx.moveTo(cnotX, q0Y);
+    ctx.lineTo(cnotX, q1Y);
+    ctx.stroke();
+
+    if (cnotActive && t < 26.2) {
+      const py = lerp(q0Y, q1Y, clamp((t - 25.17) / 0.35));
+      ctx.fillStyle = C.gold;
+      ctx.beginPath();
+      ctx.arc(cnotX, py, 11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Control dot on q0
+    ctx.save();
+    ctx.fillStyle = cnotActive ? C.gold : C.muted;
+    ctx.beginPath();
+    ctx.arc(cnotX, q0Y, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Target (⊕) on q1
+    ctx.save();
+    ctx.strokeStyle = cnotActive ? C.emerald : C.muted;
+    ctx.fillStyle = 'rgba(12, 18, 30, 0.95)';
+    ctx.lineWidth = cnotActive ? 4 : 2.5;
+    if (cnotActive) {
+      ctx.shadowColor = C.emerald;
+      ctx.shadowBlur = 18;
+    }
+    ctx.beginPath();
+    ctx.arc(cnotX, q1Y, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cnotX - 34, q1Y);
+    ctx.lineTo(cnotX + 34, q1Y);
+    ctx.moveTo(cnotX, q1Y - 34);
+    ctx.lineTo(cnotX, q1Y + 34);
+    ctx.stroke();
+    ctx.restore();
+
+    if (cnotActive) {
+      txt('ENTANGLER', cnotX, q0Y - 74, '700 18px JetBrainsMono', C.gold, 'center', 'middle', 1);
+    }
+
+    if (t >= 25.17 && t < 25.75) {
+      drawSparks(cnotX, q1Y, t - 25.17, 0.55, 0.9, C.gold);
+    }
+
+    // Bottom Hero Formula Card: |Φ⁺⟩ = (|00⟩ + |11⟩) / √2
+    const phiReady = t >= 27.31;
+    const phiAnim = phiReady ? spring(clamp((t - 27.31) / 0.55)) : clamp(hPulse * 0.4 + cnotPulse * 0.4);
+    ctx.save();
+    ctx.globalAlpha = alpha * (phiReady ? 1 : 0.72);
+    drawCard(88, 800, 904, 495, 30, phiReady ? C.gold : C.line, 'rgba(14, 20, 34, 0.94)', phiReady ? C.gold : null, phiReady ? 3.5 : 2);
+
+    if (!phiReady) {
+      const stepTxt = !hActive ? 'STEP 1: APPLY HADAMARD ON q0' : (!cnotActive ? 'STEP 2: APPLY CNOT (q0 → q1)' : 'BUILDING BELL STATE...');
+      txt(stepTxt, 540, 945, '700 30px JetBrainsMono', C.cyan, 'center', 'middle', 1.2);
+      txt(hActive ? '(|0⟩ + |1⟩)/√2  ⊗  |0⟩' : '|00⟩  INPUT STATE', 540, 1055, '800 46px JetBrainsMono', C.white, 'center', 'middle');
+    } else {
+      ctx.save();
+      ctx.translate(540, 1045);
+      const sc = lerp(0.92, 1.0, phiAnim);
+      ctx.scale(sc, sc);
+      ctx.translate(-540, -1045);
+
+      drawPill(540, 862, 340, 44, 'BELL STATE · PHI PLUS', C.gold, 'rgba(255, 209, 102, 0.14)', C.gold, '700 20px JetBrainsMono');
+      txt('|Φ⁺⟩ = (|00⟩ + |11⟩) / √2', 540, 965, '800 50px JetBrainsMono', C.white, 'center', 'middle', 0, C.gold, 20);
+
+      // Probability bars
+      const bars = [
+        { lbl: '|00⟩', pct: '50%', w: 320, col: C.cyan },
+        { lbl: '|11⟩', pct: '50%', w: 320, col: C.emerald },
+        { lbl: '|01⟩ / |10⟩', pct: '0%', w: 0, col: C.crimson },
+      ];
+      bars.forEach((b, i) => {
+        const by = 1068 + i * 62;
+        txt(b.lbl, 165, by, '700 24px JetBrainsMono', C.white, 'left', 'middle');
+        drawCard(335, by - 14, 420, 28, 14, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.05)', null, 1);
+        if (b.w > 0) {
+          drawCard(335, by - 14, b.w * clamp(phiAnim), 28, 14, b.col, b.col, b.col, 1);
+        }
+        txt(b.pct, 785, by, '700 24px JetBrainsMono', b.col, 'left', 'middle');
+      });
+
+      ctx.restore();
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // Scene 6: 32.25 - 40.25s — 4-Mark Exam Blueprint
+  function sceneExam(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Top NON-SEPARABLE & 4 MARKS EXAM ★ header
+    drawPill(320, 232, 340, 48, '🔒 NON-SEPARABLE', C.crimson, 'rgba(255, 71, 105, 0.14)', C.crimson, '700 21px JetBrainsMono', C.crimson);
+    drawPill(760, 232, 340, 48, '4 MARKS EXAM ★', C.gold, 'rgba(255, 209, 102, 0.16)', C.gold, '700 21px JetBrainsMono', C.gold);
+
+    txt('ALL 4 BELL STATES', 540, 326, '800 58px InterTight', C.white, 'center', 'middle', 0.5, C.cyan, 18);
+
+    const states = [
+      { sym: '|Φ⁺⟩', eq: '(|00⟩ + |11⟩) / √2', sub: 'SAME PARITY · +', col: C.cyan },
+      { sym: '|Φ⁻⟩', eq: '(|00⟩ − |11⟩) / √2', sub: 'SAME PARITY · −', col: C.emerald },
+      { sym: '|Ψ⁺⟩', eq: '(|01⟩ + |10⟩) / √2', sub: 'OPPOSITE · +', col: C.gold },
+      { sym: '|Ψ⁻⟩', eq: '(|01⟩ − |10⟩) / √2', sub: 'OPPOSITE · −', col: C.amber },
+    ];
+
+    const cardW = 452;
+    const cardH = 380;
+    const gap = 32;
+    const startX = 72;
+    const startY = 395;
+
+    // Sequential highlight sweep across the 4 cards
+    const activeCard = Math.floor(clamp((t - 33.5) / 1.5)) % 4;
+
+    states.forEach((st, i) => {
+      const colIdx = i % 2;
+      const rowIdx = Math.floor(i / 2);
+      const x = startX + colIdx * (cardW + gap);
+      const y = startY + rowIdx * (cardH + gap);
+      const isHi = t >= 33.5 && activeCard === i;
+
+      drawCard(
+        x, y, cardW, cardH, 26,
+        st.col,
+        isHi ? 'rgba(22, 32, 50, 0.96)' : 'rgba(14, 20, 34, 0.90)',
+        isHi ? st.col : null,
+        isHi ? 3.5 : 2
+      );
+
+      txt(st.sym, x + cardW / 2, y + 108, '800 74px JetBrainsMono', st.col, 'center', 'middle', 0, st.col, isHi ? 24 : 10);
+      txt(st.eq, x + cardW / 2, y + 225, '700 32px JetBrainsMono', C.white, 'center', 'middle');
+      drawPill(x + cardW / 2, y + 314, 300, 42, st.sub, `${st.col}88`, 'rgba(255,255,255,0.04)', st.col, '700 18px JetBrainsMono');
+    });
+
+    // Bottom exam checklist bar
+    drawCard(72, 1225, 936, 98, 22, C.gold, 'rgba(16, 22, 34, 0.94)', null, 2);
+    txt('EXAM CHECKLIST:  CIRCUIT  +  FORMULA  +  4 BELL STATES', 540, 1276, '700 23px JetBrainsMono', C.gold, 'center', 'middle', 1);
+
+    ctx.restore();
+  }
+
+  // Scene 7: 40.25 - 49.60s — Puzzle & CTA
+  function scenePuzzle(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    const isWhisper = t < 41.55;
+    const isCTA = t >= 45.30;
+
+    drawPill(540, 232, 320, 48, 'QUICK PUZZLE...', C.gold, 'rgba(255, 209, 102, 0.14)', C.gold, '700 22px JetBrainsMono', C.gold);
+
+    if (isWhisper) {
+      const pulse = 1 + 0.06 * Math.sin(t * 9);
+      drawGlowOrb(540, 620, 145 * pulse, C.gold, '?', 'TEST YOUR INTUITION');
+      txt('READY FOR THE CHALLENGE?', 540, 910, '800 44px InterTight', C.white, 'center', 'middle');
+      ctx.restore();
+      return;
+    }
+
+    // Main puzzle prompt card
+    drawCard(88, 298, 904, 240, 28, C.cyan, 'rgba(14, 20, 34, 0.94)', C.cyan, 2.5);
+    txt('GIVEN BELL STATE |Φ⁺⟩', 540, 355, '700 22px JetBrainsMono', C.muted, 'center', 'middle', 1.4);
+    txt('Alice = |1⟩   →   Bob = ?', 540, 442, '800 60px InterTight', C.white, 'center', 'middle', 0.5, C.gold, 18);
+
+    // Two glowing choice cards: 0 vs 1
+    const choiceY = 585;
+    const choiceH = 335;
+    const pulse0 = 0.5 + 0.5 * Math.sin(t * 6);
+    const pulse1 = 0.5 + 0.5 * Math.cos(t * 6);
+
+    drawCard(88, choiceY, 428, choiceH, 28, C.cyan, 'rgba(14, 22, 36, 0.94)', pulse0 > 0.5 ? C.cyan : null, 3);
+    txt('0', 302, choiceY + 145, '800 135px InterTight', C.cyan, 'center', 'middle', 0, C.cyan, 22);
+    drawPill(302, choiceY + 265, 220, 44, 'OPTION A: |0⟩', C.cyan, 'rgba(44, 230, 255, 0.12)', C.cyan, '700 20px JetBrainsMono');
+
+    drawCard(564, choiceY, 428, choiceH, 28, C.emerald, 'rgba(14, 22, 36, 0.94)', pulse1 > 0.5 ? C.emerald : null, 3);
+    txt('1', 778, choiceY + 145, '800 135px InterTight', C.emerald, 'center', 'middle', 0, C.emerald, 22);
+    drawPill(778, choiceY + 265, 220, 44, 'OPTION B: |1⟩', C.emerald, 'rgba(46, 229, 157, 0.12)', C.emerald, '700 20px JetBrainsMono');
+
+    // Bottom Comment + CTA Card
+    const ctaAlpha = isCTA ? 1 : 0.55;
+    ctx.save();
+    ctx.globalAlpha = alpha * ctaAlpha;
+    drawCard(88, 975, 904, 315, 28, isCTA ? C.gold : C.line, 'rgba(16, 22, 36, 0.96)', isCTA ? C.gold : null, isCTA ? 3.5 : 2);
+    txt('COMMENT YOUR ANSWER!', 540, 1055, '800 46px InterTight', C.white, 'center', 'middle', 0.5, C.cyan, 14);
+    drawPill(540, 1152, 680, 68, 'FOLLOW @bro.dev404 · WRITE "NOTES"', C.gold, 'rgba(255, 209, 102, 0.16)', C.gold, '700 26px JetBrainsMono', C.gold);
+    txt('FREE QUANTUM COMPUTING PDF NOTES', 540, 1238, '600 22px Inter', C.muted, 'center', 'middle', 1.2);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function renderFrame(tRaw) {
+    const t = clamp(tRaw, 0, DURATION);
+    const danger = (t >= 2.60 && t < 5.65) || (t >= 32.25 && t < 35.00) ? 1 : 0;
+    const sh = fe.getShake(t, SHAKE_BEATS);
+
+    fe.drawBackground(t, C.cyan, danger);
+
+    ctx.save();
+    ctx.translate(sh.x, sh.y);
+
+    const s1 = 1 - smooth(5.40, 5.72, t);
+    const s2 = smooth(5.48, 5.80, t) * (1 - smooth(8.75, 9.08, t));
+    const s3 = smooth(8.84, 9.16, t) * (1 - smooth(14.55, 14.88, t));
+    const s4 = smooth(14.64, 14.96, t) * (1 - smooth(21.90, 22.22, t));
+    const s5 = smooth(21.98, 22.30, t) * (1 - smooth(32.00, 32.32, t));
+    const s6 = smooth(32.08, 32.40, t) * (1 - smooth(40.00, 40.32, t));
+    const s7 = smooth(40.08, 40.40, t);
+
+    if (s1 > 0.005) sceneHook(t, s1);
+    if (s2 > 0.005) sceneReveal(t, s2);
+    if (s3 > 0.005) sceneComparison(t, s3);
+    if (s4 > 0.005) sceneCollapse(t, s4);
+    if (s5 > 0.005) sceneCircuit(t, s5);
+    if (s6 > 0.005) sceneExam(t, s6);
+    if (s7 > 0.005) scenePuzzle(t, s7);
+
+    ctx.restore();
+
+    fe.drawChrome(t, {
+      title: 'QC · UNIT 2 · ENTANGLEMENT',
+      sectionBreaks: [5.65, 9.00, 14.80, 22.15, 32.25, 40.25],
+      sectionCount: 7,
+      footerLeft: 'BELL STATES · NON-SEPARABLE',
+      footerRight: '@BRO.DEV404',
+    });
+
+    fe.drawCaptions(t, CAPTIONS);
+  }
+
+  window.renderFrame = renderFrame;
+
+  window.__ready = (async () => {
+    await document.fonts.ready;
+    renderFrame(2.0);
+    return true;
+  })();
+})();
+</script>
+</body>
+</html>

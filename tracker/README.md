@@ -17,8 +17,8 @@ Is folder me **poora official RTMNU IV Sem (NEP) Syllabus + GNIT Time Table** (G
 - **[assets-map.md](assets-map.md)** — Links to root `../videos/`, `../assets/`, `../voices/`.
 
 ## Official Syllabus & IG Progress Snapshot (`39` tracked items)
-- **Live on Instagram (`9` verified via `@bro.dev404`):**
-  - `OS-U3-A` (`Dhm1KF2B2vR`, Fusion v3 60 fps · YT Public `XNkj9_9As4w` · Note `os-q8`) · `OS-U2-P2` (`DhiP7h9Pjan`, Evolved Fusion v2 60 fps · YT Public `MD8uXdDuffg` · Note `os-q9`) · `QC-U2-A` (`DhftT4my69x`, Evolved Fusion 60 fps · YT Public `cP8VoTPgVbo`) · `QC-U1-A` (`DhdIQDTJwti`, Bunty v4 3D · YT Public `8VDv9tp6Yxg`) · `AI-U2-P3` (`Dhc7hVmBdx1`, Bunty 3D · Note `ai-q4`) · `AI-U1-P1` (`DhcwLO_SOBr`, Bunty 3D) · `AI-U2-P2` (`DhcK3KDy8LJ`, BFS/DFS/A\*) · `OS-U2-P1` (`DhaeCKDtdP7`, CPU Scheduling) · `OS-U1-P1` (`DhZ-tO0SWSJ`, What is an OS?)
+- **Live on Instagram (`10` verified via `@bro.dev404`):**
+  - `QC-U2-B` (`DhnbEGABgbT`, Fusion Engine 60 fps · YT Public `ehALQuSIrsY` · Note `qc-q3`) · `OS-U3-A` (`Dhm1KF2B2vR`, Fusion v3 60 fps · YT Public `XNkj9_9As4w` · Note `os-q8`) · `OS-U2-P2` (`DhiP7h9Pjan`, Evolved Fusion v2 60 fps · YT Public `MD8uXdDuffg` · Note `os-q9`) · `QC-U2-A` (`DhftT4my69x`, Evolved Fusion 60 fps · YT Public `cP8VoTPgVbo`) · `QC-U1-A` (`DhdIQDTJwti`, Bunty v4 3D · YT Public `8VDv9tp6Yxg`) · `AI-U2-P3` (`Dhc7hVmBdx1`, Bunty 3D · Note `ai-q4`) · `AI-U1-P1` (`DhcwLO_SOBr`, Bunty 3D) · `AI-U2-P2` (`DhcK3KDy8LJ`, BFS/DFS/A\*) · `OS-U2-P1` (`DhaeCKDtdP7`, CPU Scheduling) · `OS-U1-P1` (`DhZ-tO0SWSJ`, What is an OS?)
 - **Video Ready, NOT Posted to IG Yet (`2`):** `OS-U1-P2` (`os_part2.mp4`, live on YT) · `OS-U1-P3` (`os_part3.mp4`)
-- **Note Ready, Reel Pending (`2`):** `AI-U4-A` (`ai-q1` PEAS), `QC-U2-B` (`qc-q3`)
+- **Note Ready, Reel Pending (`1`):** `AI-U4-A` (`ai-q1` PEAS)
 - **Not Started (`26`):** Remaining OS (`U3-B`, `U4–U5`), AI (`U3`, `U4-B`, `U5`), QC (`U1-B`, `U2-C`, `U3–U4`), TRW (`4`), EE (`4`), UHV (`4`), `OE-II`, `3` Labs (OS, AI, H&N)

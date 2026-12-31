@@ -46,7 +46,7 @@ Sources from Google Drive:
 
 ### Quantum Computing (`BMD4T14` · Prof. Manisha Mahule `MM`)
 - [~] **Unit 1 — Basic Concepts (8 hrs):** Complex Numbers, Linear Algebra, Matrices & Operators, Postulates of QM, Qubits & Superposition (**`qc_part1.mp4` Bunty v4 3D LIVE ON IG `/reel/DhdIQDTJwti/` & YT Public `8VDv9tp6Yxg`**, note `qc-q1` DONE)
-- [~] **Unit 2 — Quantum Gates & Circuits (7 hrs):** Universal Logic Gates, Single & Multi-Qubit Gates (`X, H, CNOT` — **`qc_part2.mp4` Evolved Fusion 60 fps LIVE `/reel/DhftT4my69x/` & YT `cP8VoTPgVbo`**), Entanglement, Circuit Dev, Quantum Error Correction (**Notes `qc-q2`, `qc-q3` DONE, `QC-U2-B` Reel & QEC Pending**)
+- [~] **Unit 2 — Quantum Gates & Circuits (7 hrs):** Universal Logic Gates, Single & Multi-Qubit Gates (`X, H, CNOT` — **`qc_part2.mp4` Evolved Fusion 60 fps LIVE `/reel/DhftT4my69x/` & YT `cP8VoTPgVbo`**), Entanglement & Bell States (**`qc_part3.mp4` Fusion Engine 60 fps LIVE `/reel/DhnbEGABgbT/` & YT `ehALQuSIrsY`**, note `qc-q3` DONE), Circuit Dev & Quantum Error Correction (**Pending**)
 - [ ] **Unit 3 — Quantum Algorithms (8 hrs):** Quantum Parallelism, Deutsch & Deutsch–Jozsa, QFT, Grover's Search Algorithm
 - [ ] **Unit 4 — Quantum Information Theory (8 hrs):** Data Compression, Shannon's & Schumacher's Noiseless Coding Theorems, Noisy Quantum Channels
 
