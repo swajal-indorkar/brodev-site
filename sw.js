@@ -1,5 +1,5 @@
-const SHELL_CACHE = "brodev-shell-v3";
-const ASSET_CACHE = "brodev-assets-v3";
+const SHELL_CACHE = "brodev-shell-v4";
+const ASSET_CACHE = "brodev-assets-v4";
 
 const SHELL_URLS = [
   "./",

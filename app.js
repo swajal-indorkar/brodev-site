@@ -400,10 +400,18 @@ function selectReel(id, autoplay = false) {
   if (sbTime) sbTime.textContent = `0:00 / ${r.duration}`;
 
   if (autoplay) {
-    sbVideo.play().catch(() => {
-      sbVideo.muted = true;
-      sbVideo.play().catch(() => {});
-    });
+    const trySidebarPlay = () => {
+      sbVideo.play().catch(() => {
+        sbVideo.muted = true;
+        sbVideo.play().catch(() => {});
+      });
+    };
+    if (sbVideo.readyState >= 2) {
+      trySidebarPlay();
+    } else {
+      sbVideo.addEventListener("canplay", trySidebarPlay, { once: true });
+      trySidebarPlay();
+    }
   }
 
   const tag = document.getElementById("sidebar-index-tag");
@@ -429,6 +437,7 @@ function selectReel(id, autoplay = false) {
   }
 
   renderQueue();
+  document.querySelector("#reel-queue .queue-item.active")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   updateSidebarPlayUI();
 }
 
@@ -776,12 +785,15 @@ function goToReelIndex(idx) {
   const target = document.querySelector(`#ro-feed [data-slide="${targetId}"]`);
   if (!target) return;
   pauseAllOverlayVideos({ resetOthers: true, keepId: null });
+  const targetVid = target.querySelector("video");
+  if (targetVid && targetVid.preload !== "auto") targetVid.preload = "auto";
+  userPausedReels.delete(targetId);
   updateOverlayHeader(clamped);
   target.scrollIntoView({ behavior: "smooth", block: "start" });
   clearTimeout(overlayScrollTimer);
   overlayScrollTimer = setTimeout(() => {
-    if (overlayOpen && !lbOpen) playOverlaySlide(findClosestSlideId());
-  }, 420);
+    if (overlayOpen && !lbOpen) playOverlaySlide(targetId, { forcePlay: true, resetTime: true });
+  }, 460);
 }
 
 function bindOverlayScrollSync() {
@@ -1122,12 +1134,11 @@ function renderReelsOverlay() {
     });
     v.addEventListener("ended", () => {
       if (!overlayOpen || lbOpen || id !== activeReelId) return;
-      if (autoNext) {
+      if (autoNext && REELS.length > 1) {
         const idx = REELS.findIndex((x) => x.id === id);
-        if (idx < REELS.length - 1) {
-          goToReelIndex(idx + 1);
-          return;
-        }
+        const nextIdx = (idx + 1) % REELS.length;
+        goToReelIndex(nextIdx);
+        return;
       }
       v.currentTime = 0;
       playVideoSafely(v, id, { forceUnmuteFallback: true });
