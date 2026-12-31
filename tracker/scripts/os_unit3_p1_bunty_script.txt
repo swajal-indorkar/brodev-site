@@ -1,0 +1,11 @@
+[curious] Do threads ek saath ek hi bank balance update karein, toh paisa gayab kyun ho jaata hai? [pause] Isi bug ko OS me Race Condition kehte hain.
+
+[serious] Maano balance hai ek hazaar. Core A ne padha ek hazaar, do sau nikaale... par save karne se pehle hi Core B ne bhi wahi ek hazaar padh liya. Ab dono apna apna result overwrite kar dete hain — ek update chupchaap lost.
+
+[curious] Jis code line me dono ek hi shared memory chhoote hain, woh hai Critical Section.
+
+[energetic] Solution? Mutex Lock. [pause] Matlab shared memory par ek simple metal gate. Core A andar gaya, gate lock. Core B ko bahar wait karna padega — jab tak A kaam khatam karke unlock na kare.
+
+[serious] Exam me chaar lines yaad rakho: Race Condition matlab simultaneous conflict, Critical Section matlab shared resource zone, Mutex matlab binary lock — sirf ek process ek baar me.
+
+[curious] Iske clean diagram notes chahiye? Follow karo aur comment me likho MUTEX — main DM kar dunga.

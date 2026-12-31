@@ -10,8 +10,8 @@ Sources from Google Drive:
 ## 1. Overall Status Summary (`bro.dev`)
 | Subject | Code | Units | Video Status | Notes Status |
 | --- | --- | --- | --- | --- |
-| **Operating System** | `BCSE4T12` *(TH says BCSE4T11)* | 5 | **U1: P1 Posted, P2 & P3 Ready (not on IG)** · **U2: CPU Sched Posted** · U3–U5 Pending | **7/7** U1+U2(Sched) Done |
-| **Artificial Intelligence** | `BCSE4T13` *(TH says BCSE4T12)* | 5 | **U1 Posted (Bunty 3D)** · **U2-A Posted (BFS/DFS/A\*)** · **U2-B Posted (`Dhc7hVmBdx1`)** · U3–U5 Pending | **3** Done (`ai-q3` U1, `ai-q2` U2, `ai-q1` U4) |
+| **Operating System** | `BCSE4T12` *(TH says BCSE4T11)* | 5 | **U1: P1 Posted, P2 & P3 Ready (not on IG)** · **U2: CPU Sched Posted + P2 Posted (`/reel/DhiP7h9Pjan/` · YT `MD8uXdDuffg`)** · **U3-A Posted (`/reel/Dhm1KF2B2vR/` · YT `XNkj9_9As4w`)** · U3-B, U4–U5 Pending | **9** Done (`os-q1..q9`) |
+| **Artificial Intelligence** | `BCSE4T13` *(TH says BCSE4T12)* | 5 | **U1 Posted (Bunty 3D)** · **U2-A Posted (BFS/DFS/A\*)** · **U2-B Posted (`Dhc7hVmBdx1`)** · U3–U5 Pending | **4** Done (`ai-q3` U1, `ai-q2` & `ai-q4` U2, `ai-q1` U4) |
 | **Quantum Computing** | `BMD4T14` | 4 | **U1-A Posted (`/reel/DhdIQDTJwti/`)** · **U2-A Posted (`/reel/DhftT4my69x/` · YT `cP8VoTPgVbo`)** · U1-B, U2-B/C, U3–U4 Pending | **3** Done (`qc-q1` U1, `qc-q2/q3` U2) |
 | **Technical Report Writing** | `BAE4T02` | 4 | 0/4 Pending | Pending |
 | **Economics & Entrepreneurship** | `BHM4T02` | 4 | 0/4 Pending | Pending |
@@ -22,7 +22,7 @@ Sources from Google Drive:
 | **Hardware & Networking Lab** | `BVE4P02` | 12 exp | Pending | Pending |
 
 > **Important discrepancies noticed in official docs:**
-> 1. **Intelligent Agents & PEAS (`ai-q1`)** is actually in **AI Unit 4** in the official syllabus (currently labeled `Unit 1` in `app.js`).
+> 1. **Intelligent Agents & PEAS (`ai-q1`)** is actually in **AI Unit 4** in the official syllabus (**fixed** — `data.js` already places `ai-q1` in `Unit 4`).
 > 2. **OE-II mismatch:** College Timetable lists **Biomedical Engineering (`BE`, Prof. Jagruti Ghatole)**, while the generic syllabus PDF basket lists Computer Networks (`BOE4T01`), Cyber Laws (`BOE4T02`), Operating System (`BOE4T03`).
 > 3. **Subject code typo in syllabus PDF:** Scheme page uses `BCSE4T12` (OS) / `BCSE4T13` (AI), while individual syllabus pages print `BCSE4T11` / `BCSE4T12`.
 
@@ -32,14 +32,14 @@ Sources from Google Drive:
 
 ### Operating System (`BCSE4T12` · Prof. Isha Gotmare `IG`)
 - [x] **Unit 1 — Overview of OS (8 hrs):** Objectives & Functions, Evolution, Modern OS, Processes, Files, System Calls, Shells, Kernel Architectures (Monolithic, Micro, Layered), Kernel Mode — **DONE** (`os_part1..3.mp4`, notes `os-q1..q6`; *Pre-Bunty voice*)
-- [~] **Unit 2 — Process Management (7 hrs):** Process States, PCB, Threads, Thread Management *(Pending)* · CPU Scheduling: Types & Comparison (`os_unit2_p1.mp4`, note `os-q7` **DONE**) — **PARTIAL**
-- [ ] **Unit 3 — Process Co-ordination (7 hrs):** Concurrency, Race Condition, Critical Section, Mutual Exclusion (HW/SW), Semaphores, Monitors, Message Passing, Deadlock (Producer-Consumer, Detection, Avoidance, Prevention)
+- [x] **Unit 2 — Process Management (7 hrs):** Process States, PCB, Threads, Thread Management (**`os_unit2_p2.mp4` Evolved Fusion v2 60 fps LIVE `/reel/DhiP7h9Pjan/` & YT `MD8uXdDuffg`**, note `os-q9` **DONE**) · CPU Scheduling: Types & Comparison (`os_unit2_p1.mp4`, note `os-q7` **DONE**) — **VIDEOS COMPLETE**
+- [~] **Unit 3 — Process Co-ordination (7 hrs):** Concurrency, Race Condition, Critical Section, Mutual Exclusion / Mutex (**`os_unit3_p1_fusion_v3.mp4` Fusion v3 60 fps LIVE `/reel/Dhm1KF2B2vR/` & YT `XNkj9_9As4w`**, note `os-q8` **DONE**), Semaphores, Monitors, Message Passing, Deadlock (Producer-Consumer, Detection, Avoidance, Prevention) *(Pending)*
 - [ ] **Unit 4 — Memory Management (7 hrs):** Partitioning, Virtual Memory, Paging, Segmentation, Page Replacement Policies, Page Faults
 - [ ] **Unit 5 — I/O Management (7 hrs):** I/O Devices, I/O Function, Design Issues, Buffering, Disk Scheduling Algorithms, Disk Cache, Producer-Consumer
 
 ### Artificial Intelligence (`BCSE4T13` · Prof. Shrutika Sonkusare `SS`)
 - [x] **Unit 1 — Introduction to AI (8 hrs):** What is AI, 4 Views, History & Applications, Turing Test, Representation & Search, Production System, State Space — **DONE** (`ai_part1.mp4` **Bunty v4 3D**, note `ai-q3`)
-- [x] **Unit 2 — Search Techniques (7 hrs):** Uninformed (BFS/DFS) & A\* (`ai_part2.mp4` **Bunty 3D**, note `ai-q2`) · Generate & Test, Hill-Climbing, Best-First Search, Problem Reduction (AO\*), Constraint Satisfaction (`ai_part3.mp4` **Bunty v4 3D**, **LIVE ON IG `/reel/Dhc7hVmBdx1/`**) — **VIDEOS COMPLETE**
+- [x] **Unit 2 — Search Techniques (7 hrs):** Uninformed (BFS/DFS) & A\* (`ai_part2.mp4` **Bunty 3D**, note `ai-q2`) · Generate & Test, Hill-Climbing, Best-First Search, Problem Reduction (AO\*), Constraint Satisfaction (`ai_part3.mp4` **Bunty v4 3D**, **LIVE ON IG `/reel/Dhc7hVmBdx1/`**, note `ai-q4` **DONE**) — **VIDEOS COMPLETE**
 - [ ] **Unit 3 — Knowledge Representation (7 hrs):** KR Issues, First-Order / Predicate Logic, Backward Chaining, Resolution, Semantic Nets, Frames, Scripts, Ontology
 - [~] **Unit 4 — Uncertain Knowledge & Intelligent Agents (7 hrs):** Probability, Bayes' Rule, Bayesian Networks, Inference, Fuzzy Logic *(Pending)* · Intelligent Agents & Types / PEAS (**Note `ai-q1` DONE, Reel Pending**)
 - [ ] **Unit 5 — Knowledge & Learning (7 hrs):** Learning in Problem Solving, Probabilistic Models, Expert Systems, Knowledge Engineering & Acquisition, Basic NLP

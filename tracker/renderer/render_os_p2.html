@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-Regular.otf') format('opentype'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-Medium.otf') format('opentype'); font-weight: 500; }
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-SemiBold.otf') format('opentype'); font-weight: 600; }
+  @font-face { font-family: 'Inter'; src: url('file:///home/swajal/Downloads/brodev-site/assets/Inter-Bold.otf') format('opentype'); font-weight: 700; }
+  @font-face { font-family: 'InterTight'; src: url('file:///home/swajal/Downloads/brodev-site/assets/inter-tight-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
+  @font-face { font-family: 'Montserrat'; src: url('file:///home/swajal/Downloads/brodev-site/assets/montserrat-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
+  @font-face { font-family: 'JetBrainsMono'; src: url('file:///home/swajal/Downloads/brodev-site/assets/JetBrainsMono-Medium.ttf') format('truetype'); font-weight: 500; }
+  @font-face { font-family: 'JetBrainsMono'; src: url('file:///home/swajal/Downloads/brodev-site/assets/JetBrainsMono-Bold.ttf') format('truetype'); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #02050B; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  const W = 1080, H = 1920;
+  const DURATION = 66.68;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  // Baked subtle film grain (eliminates dark gradient banding!)
+  const grainCanvas = document.createElement('canvas');
+  grainCanvas.width = 256; grainCanvas.height = 256;
+  const gctx = grainCanvas.getContext('2d');
+  const gimg = gctx.createImageData(256, 256);
+  let gsd = 404777;
+  const grng = () => { gsd = (gsd * 1664525 + 1013904223) >>> 0; return gsd / 4294967296; };
+  for (let i = 0; i < gimg.data.length; i += 4) {
+    const v = Math.floor(grng() * 255);
+    gimg.data[i] = v; gimg.data[i + 1] = v; gimg.data[i + 2] = v; gimg.data[i + 3] = 9;
+  }
+  gctx.putImageData(gimg, 0, 0);
+  const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
+
+  // OS Kernel Palette (distinct from QC Cyan/Gold while staying pure bro.dev Obsidian!)
+  const C = {
+    white: '#F8FAFC',
+    sub: '#94A3B8',
+    dim: '#475569',
+    blue: '#3B82F6',
+    blueHi: '#60A5FA',
+    cyan: '#22D3EE',
+    amber: '#F59E0B',
+    amberHi: '#FCD34D',
+    emerald: '#10B981',
+    emeraldHi: '#34D399',
+    coral: '#F43F5E',
+    coralHi: '#FB7185',
+    violet: '#8B5CF6',
+    violetHi: '#A78BFA',
+  };
+
+  // Easing & helpers
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const inv = (a, b, v) => clamp((v - a) / Math.max(1e-6, b - a));
+  const eOut = t => 1 - Math.pow(1 - clamp(t), 3);
+  const eOut5 = t => 1 - Math.pow(1 - clamp(t), 5);
+  const eIO = t => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  const eSpring = t => {
+    t = clamp(t);
+    if (t === 0 || t === 1) return t;
+    return 1 - Math.pow(2, -9.2 * t) * Math.cos(t * Math.PI * 3.0);
+  };
+  const ePop = t => {
+    t = clamp(t);
+    if (t === 0 || t === 1) return t;
+    return 1 - Math.pow(2, -10.5 * t) * Math.cos(t * Math.PI * 2.5);
+  };
+  const rgba = (hex, a) => {
+    const h = hex.replace('#', '');
+    return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${clamp(a, 0, 1).toFixed(4)})`;
+  };
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function qBez(p0, cp, p1, t) {
+    const u = 1 - t;
+    return {
+      x: u * u * p0.x + 2 * u * t * cp.x + t * t * p1.x,
+      y: u * u * p0.y + 2 * u * t * cp.y + t * t * p1.y,
+    };
+  }
+
+  // Depth motes
+  let sd = 20261228;
+  const rng = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  const motes = Array.from({ length: 105 }, () => ({
+    x: rng() * W, y: rng() * H, z: 0.35 + rng() * 0.9,
+    r: 0.9 + rng() * 2.2, sp: 11 + rng() * 22, ph: rng() * Math.PI * 2,
+    col: rng() < 0.48 ? C.blueHi : (rng() < 0.78 ? C.amberHi : C.emeraldHi),
+  }));
+
+  // Exact word-synced kinetic caption timeline (matched to 37 Bunty v4 segments!)
+  const CAPS = [
+    { a: 0.00, b: 4.50, w: [['Chrome · Spotify ·', C.blueHi], ['VS Code ek saath?', C.white]] },
+    { a: 4.50, b: 7.90, w: [['OS ke', C.sub], ['5 PROCESS STATES', C.amberHi]] },
+    { a: 7.90, b: 10.25, w: [['Exam mein', C.sub], ['POORA 7 MARKS!', C.amberHi]] },
+
+    { a: 10.25, b: 12.60, w: [['Har Process:', C.sub], ['5 STAGES', C.blueHi]] },
+    { a: 12.60, b: 14.05, w: [['01 · NEW =', C.violetHi], ['JANAM!', C.white]] },
+    { a: 14.05, b: 15.80, w: [['02 · READY =', C.amberHi], ['QUEUE LINE', C.white]] },
+    { a: 15.80, b: 17.60, w: [['03 · RUNNING =', C.emeraldHi], ['CPU MILA! ⚡', C.white]] },
+    { a: 17.60, b: 19.60, w: [['I/O aaya →', C.sub], ['04 · WAITING', C.blueHi]] },
+    { a: 19.60, b: 21.45, w: [['Kaam khatam →', C.sub], ['TERMINATED ✓', C.coralHi]] },
+
+    { a: 21.45, b: 24.75, w: [['OS ko data', C.sub], ['KAISE YAAD?', C.amberHi]] },
+    { a: 24.75, b: 27.30, w: [['PCB:', C.amberHi], ['Process Control Block', C.white]] },
+    { a: 27.30, b: 29.50, w: [['Process ka', C.sub], ['AADHAAR CARD!', C.emeraldHi]] },
+    { a: 29.50, b: 31.05, w: [['1 ·', C.sub], ['PID', C.violetHi], ['(Unique ID)', C.white]] },
+    { a: 31.05, b: 31.90, w: [['2 ·', C.sub], ['CURRENT STATE', C.amberHi]] },
+    { a: 31.90, b: 32.92, w: [['3 ·', C.sub], ['PROGRAM COUNTER', C.blueHi]] },
+    { a: 32.92, b: 34.85, w: [['4 · REGISTERS', C.emeraldHi], ['· 5 · MEMORY', C.coralHi]] },
+
+    { a: 34.85, b: 36.75, w: [['Asli', C.sub], ['SPEED SECRET...', C.amberHi]] },
+    { a: 36.75, b: 38.75, w: [['PROCESS', C.amberHi], ['vs', C.sub], ['THREAD', C.emeraldHi]] },
+    { a: 38.75, b: 42.10, w: [['Process =', C.white], ['HEAVY HOUSE', C.amberHi]] },
+    { a: 42.10, b: 45.20, w: [['Thread =', C.white], ['LIGHT WORKERS ⚡', C.emeraldHi]] },
+    { a: 45.20, b: 47.40, w: [['Shared Memory ·', C.blueHi], ['ZERO COPY', C.emeraldHi]] },
+    { a: 47.40, b: 49.85, w: [['Context Switch:', C.sub], ['LIGHTNING FAST! ⚡', C.emeraldHi]] },
+
+    { a: 49.85, b: 51.35, w: [['Exam', C.sub], ['CHEAT-CODE:', C.amberHi]] },
+    { a: 51.35, b: 52.85, w: [['✓', C.emeraldHi], ['5-STATE DIAGRAM', C.white]] },
+    { a: 52.85, b: 54.60, w: [['✓', C.emeraldHi], ['PCB KE 5 FIELDS', C.white]] },
+    { a: 54.60, b: 57.10, w: [['✓', C.emeraldHi], ['THREAD = LWP', C.emeraldHi]] },
+    { a: 57.10, b: 58.65, w: [['POORE', C.white], ['7 MARKS PAKKE! ★', C.amberHi]] },
+
+    { a: 58.65, b: 61.55, w: [['Diagram Notes', C.blueHi], ['+ PYQ Blueprint?', C.white]] },
+    { a: 61.55, b: 62.62, w: [['Pehle', C.white], ['FOLLOW', C.emeraldHi]] },
+    { a: 62.62, b: 64.70, w: [['Comment', C.white], ['"PROCESS"', C.amberHi]] },
+    { a: 64.70, b: 66.68, w: [['Seedha', C.white], ['DM mein! ✓', C.emeraldHi]] },
+  ];
+
+  // Camera shake on impacts
+  function getShake(t) {
+    let sx = 0, sy = 0;
+    const hit = (t0, dur, amp) => {
+      if (t >= t0 && t < t0 + dur) {
+        const k = 1 - (t - t0) / dur;
+        sx += Math.sin(t * 118) * amp * k * k;
+        sy += Math.cos(t * 95) * amp * k * k;
+      }
+    };
+    hit(8.05, 0.28, 7);
+    hit(36.90, 0.30, 9);
+    hit(47.50, 0.48, 18);
+    hit(57.23, 0.36, 11);
+    return [sx, sy];
+  }
+
+  // Atmospheric Obsidian-Kernel Background
+  function drawBackground(t, accent = C.blueHi, warmth = 0.0) {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#02050B');
+    bg.addColorStop(0.52, '#060F22');
+    bg.addColorStop(1, '#020408');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const dx = Math.sin(t * 0.36) * 65, dy = Math.cos(t * 0.27) * 35;
+    const key = ctx.createRadialGradient(540 + dx, 780 + dy, 30, 540 + dx, 780 + dy, 780);
+    key.addColorStop(0, rgba(accent, 0.21));
+    key.addColorStop(0.45, rgba(accent, 0.06));
+    key.addColorStop(1, rgba(accent, 0));
+    ctx.fillStyle = key; ctx.fillRect(0, 0, W, H);
+
+    if (warmth > 0.01) {
+      const wg = ctx.createRadialGradient(540, 1080, 20, 540, 1080, 700);
+      wg.addColorStop(0, rgba(C.amber, 0.16 * warmth));
+      wg.addColorStop(1, rgba(C.amber, 0));
+      ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
+    }
+
+    // Subtle upper blueprint ticks
+    ctx.save();
+    ctx.strokeStyle = rgba('#CBD5E1', 0.042);
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 90) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H * 0.78); ctx.stroke(); }
+    for (let y = 0; y <= H * 0.78; y += 90) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Receding perspective kernel plane
+    const hy = 1235;
+    ctx.lineWidth = 1.25;
+    for (let i = -9; i <= 9; i++) {
+      ctx.strokeStyle = rgba(accent, 0.12);
+      ctx.beginPath(); ctx.moveTo(540 + i * 38, hy); ctx.lineTo(540 + i * 198, H + 100); ctx.stroke();
+    }
+    const scroll = (t * 0.25) % 1;
+    for (let j = 0; j < 10; j++) {
+      const p = (j + scroll) / 10;
+      const y = hy + Math.pow(p, 1.95) * (H - hy + 120);
+      ctx.strokeStyle = rgba(accent, 0.16 * p);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    const hfade = ctx.createLinearGradient(0, hy - 90, 0, hy + 140);
+    hfade.addColorStop(0, rgba('#060F22', 0));
+    hfade.addColorStop(0.45, rgba('#060F22', 0.56));
+    hfade.addColorStop(1, rgba('#060F22', 0));
+    ctx.fillStyle = hfade; ctx.fillRect(0, hy - 90, W, 230);
+
+    for (const m of motes) {
+      const y = (m.y - t * m.sp * m.z) % (H + 60);
+      const yy = y < -30 ? y + H + 60 : y;
+      const xx = m.x + Math.sin(t * 0.72 + m.ph) * 18 * m.z;
+      const tw = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(t * 2.2 + m.ph));
+      ctx.fillStyle = rgba(m.col, tw * 0.34 * m.z);
+      ctx.beginPath(); ctx.arc(xx, yy, m.r * m.z, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawEyebrow(y, num, title, col = C.blueHi, a = 1) {
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = '700 24px JetBrainsMono';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = col;
+    ctx.fillText(`${num}  ·  ${title}`, 540, y);
+    const w = 138;
+    const g = ctx.createLinearGradient(540 - w, y + 18, 540 + w, y + 18);
+    g.addColorStop(0, rgba(col, 0)); g.addColorStop(0.5, rgba(col, 0.82)); g.addColorStop(1, rgba(col, 0));
+    ctx.strokeStyle = g; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(540 - w, y + 18); ctx.lineTo(540 + w, y + 18); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHUD(t) {
+    const p = clamp(t / DURATION);
+    ctx.fillStyle = 'rgba(255,255,255,0.09)';
+    ctx.fillRect(72, 92, W - 144, 4);
+    const pg = ctx.createLinearGradient(72, 92, W - 72, 92);
+    pg.addColorStop(0, C.blueHi); pg.addColorStop(0.55, C.emeraldHi); pg.addColorStop(1, C.amberHi);
+    ctx.fillStyle = pg;
+    ctx.fillRect(72, 92, (W - 144) * p, 4);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = C.blueHi; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(72 + (W - 144) * p, 94, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.font = '700 22px JetBrainsMono';
+    ctx.fillStyle = C.sub;
+    ctx.textAlign = 'left';
+    ctx.fillText('BCSE4T12 · OS · U02 P02', 74, 134);
+
+    const scenes = [0, 10.25, 21.45, 34.85, 49.85, 58.65];
+    let cur = 0;
+    for (let i = 0; i < scenes.length; i++) if (t >= scenes[i]) cur = i;
+    for (let i = 0; i < scenes.length; i++) {
+      const dx = W - 76 - (scenes.length - 1 - i) * 24;
+      const active = i === cur;
+      ctx.fillStyle = active ? C.amberHi : (i < cur ? C.blueHi : 'rgba(255,255,255,0.18)');
+      ctx.beginPath(); ctx.arc(dx, 126, active ? 6.5 : 4.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawCaptions(t) {
+    const cap = CAPS.find(c => t >= c.a && t < c.b);
+    if (!cap) return;
+    const dur = cap.b - cap.a, el = t - cap.a;
+    const exit = inv(cap.b - 0.14, cap.b, t);
+    const enter = ePop(inv(0, 0.22, el));
+    const n = cap.w.length;
+
+    ctx.save();
+    ctx.font = '800 50px InterTight';
+    const gap = 20;
+    const widths = cap.w.map(([txt]) => ctx.measureText(txt).width);
+    const totalW = widths.reduce((a, b) => a + b, 0) + gap * (n - 1);
+    const maxScale = totalW > 880 ? 880 / totalW : 1;
+
+    ctx.translate(540, 1485 + (1 - enter) * 18);
+    ctx.scale(maxScale * lerp(0.94, 1, enter), maxScale * lerp(0.94, 1, enter));
+    ctx.globalAlpha = (1 - exit) * clamp(el / 0.08);
+
+    rr(-totalW / 2 - 36, -50, totalW + 72, 100, 50);
+    ctx.fillStyle = 'rgba(2, 6, 18, 0.74)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.13)'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    const segP = el / Math.max(0.25, dur * 0.78);
+    let x = -totalW / 2;
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < n; i++) {
+      const [txt, col] = cap.w[i];
+      const active = segP >= i / n && segP < (i + 1) / n;
+      const wIn = eOut(inv((i / n) * 0.85, (i / n) * 0.85 + 0.18, segP));
+      ctx.save();
+      ctx.translate(x + widths[i] / 2, 0);
+      ctx.scale(active ? 1.07 : 1, active ? 1.07 : 1);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = col === C.sub ? (active ? C.white : C.sub) : col;
+      ctx.globalAlpha *= lerp(0.7, 1, wIn);
+      if (col !== C.white && col !== C.sub) { ctx.shadowColor = col; ctx.shadowBlur = active ? 20 : 9; }
+      ctx.fillText(txt, 0, 2);
+      ctx.restore();
+      x += widths[i] + gap;
+    }
+    ctx.restore();
+  }
+
+  function drawWipe(t) {
+    for (const ct of [10.25, 21.45, 34.85, 49.85, 58.65]) {
+      if (Math.abs(t - ct) < 0.32) {
+        const p = inv(ct - 0.32, ct + 0.32, t);
+        const rx = lerp(-240, W + 240, eIO(p));
+        const g = ctx.createLinearGradient(rx - 220, 0, rx + 220, 0);
+        g.addColorStop(0, 'rgba(59,130,246,0)');
+        g.addColorStop(0.5, rgba(C.blueHi, 0.32 * Math.sin(p * Math.PI)));
+        g.addColorStop(1, 'rgba(59,130,246,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+    }
+  }
+
+  // Spinning CPU Core emblem
+  function drawCPUCore(cx, cy, r, t, accent = C.blueHi) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    // Glow aura
+    const g = ctx.createRadialGradient(0, 0, r * 0.25, 0, 0, r * 1.9);
+    g.addColorStop(0, rgba(accent, 0.34));
+    g.addColorStop(0.55, rgba(accent, 0.08));
+    g.addColorStop(1, rgba(accent, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2); ctx.fill();
+
+    // Orbiting rings
+    ctx.save(); ctx.rotate(t * 0.85);
+    ctx.strokeStyle = rgba(accent, 0.55); ctx.lineWidth = 3;
+    ctx.setLineDash([28, 18]);
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.32, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    ctx.save(); ctx.rotate(-t * 1.15);
+    ctx.strokeStyle = rgba(C.emeraldHi, 0.45); ctx.lineWidth = 2;
+    ctx.setLineDash([12, 22]);
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.52, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // Chip pins
+    ctx.strokeStyle = rgba(accent, 0.72); ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (let k = -2; k <= 2; k++) {
+      const d = k * (r * 0.28);
+      ctx.beginPath();
+      ctx.moveTo(d, -r * 0.96); ctx.lineTo(d, -r * 1.15);
+      ctx.moveTo(d, r * 0.96); ctx.lineTo(d, r * 1.15);
+      ctx.moveTo(-r * 0.96, d); ctx.lineTo(-r * 1.15, d);
+      ctx.moveTo(r * 0.96, d); ctx.lineTo(r * 1.15, d);
+      ctx.stroke();
+    }
+
+    // Beveled metallic die
+    rr(-r * 0.92, -r * 0.92, r * 1.84, r * 1.84, r * 0.28);
+    const face = ctx.createLinearGradient(-r, -r, r, r);
+    face.addColorStop(0, '#132443'); face.addColorStop(0.5, '#09142B'); face.addColorStop(1, '#040914');
+    ctx.fillStyle = face; ctx.fill();
+    ctx.strokeStyle = accent; ctx.lineWidth = 4; ctx.stroke();
+
+    rr(-r * 0.56, -r * 0.56, r * 1.12, r * 1.12, r * 0.16);
+    ctx.fillStyle = rgba(accent, 0.16); ctx.fill();
+    ctx.strokeStyle = rgba('#FFFFFF', 0.35); ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.font = `800 ${Math.round(r * 0.42)}px JetBrainsMono`;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = accent; ctx.shadowBlur = 16;
+    ctx.fillText('CPU', 0, 2);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SCENE 0: HOOK (0.00 - 10.25s) — Frame-0 CPU Core + 3 Orbiting App Orbs
+  // =========================================================================
+  function sceneHook(t) {
+    drawBackground(t, t > 7.5 ? C.amberHi : C.blueHi, inv(7.0, 9.2, t));
+    drawEyebrow(230, 'OS · UNIT 02', 'PROCESS STATES · PCB · THREADS', C.blueHi, 1);
+
+    const hZ = lerp(1.03, 1.0, eOut5(inv(0, 0.55, t)));
+    ctx.save();
+    ctx.translate(540, 365); ctx.scale(hZ, hZ);
+    ctx.textAlign = 'center';
+    ctx.font = '800 54px InterTight';
+    ctx.fillStyle = C.white;
+    ctx.fillText('3 APPS · 1 CPU', 0, -34);
+
+    const tg = ctx.createLinearGradient(-340, 30, 340, 30);
+    tg.addColorStop(0, C.blueHi); tg.addColorStop(0.55, C.emeraldHi); tg.addColorStop(1, C.amberHi);
+    ctx.font = '800 92px Montserrat';
+    ctx.fillStyle = tg;
+    ctx.shadowColor = C.blue; ctx.shadowBlur = 24;
+    ctx.fillText('HOW?!', 0, 56);
+    ctx.restore();
+
+    // Central spinning CPU Kernel Core
+    drawCPUCore(540, 815, 118, t, t > 7.6 ? C.amberHi : C.blueHi);
+
+    // 3 orbiting App Nodes (Chrome, Spotify, VS Code) feeding live data pulses!
+    const apps = [
+      { lbl: 'CHROME', short: 'C', col: C.amberHi, a0: -Math.PI * 0.85, enter: -0.4 },
+      { lbl: 'SPOTIFY', short: 'S', col: C.emeraldHi, a0: -Math.PI * 0.15, enter: -0.1 },
+      { lbl: 'VS CODE', short: '</>', col: C.blueHi, a0: Math.PI * 0.5, enter: 0.15 },
+    ];
+    for (let i = 0; i < apps.length; i++) {
+      const ap = apps[i];
+      const ang = ap.a0 + t * 0.55;
+      const rx = 315, ry = 230;
+      const ox = 540 + Math.cos(ang) * rx;
+      const oy = 815 + Math.sin(ang) * ry;
+      const inP = eSpring(inv(ap.enter, ap.enter + 0.55, t));
+      if (inP <= 0.01) continue;
+
+      // Energy data beam -> CPU core
+      ctx.save();
+      ctx.strokeStyle = rgba(ap.col, 0.35 * inP);
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 12]);
+      ctx.lineDashOffset = -t * 90;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(540, 815); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Moving packet dot into core
+      const pk = (t * 0.9 + i * 0.33) % 1;
+      const px = lerp(ox, 540, pk), py = lerp(oy, 815, pk);
+      ctx.fillStyle = '#FFFFFF'; ctx.shadowColor = ap.col; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Glass chip orb
+      ctx.translate(ox, oy); ctx.scale(inP, inP);
+      rr(-76, -54, 152, 108, 28);
+      ctx.fillStyle = 'rgba(7, 15, 34, 0.92)'; ctx.fill();
+      ctx.strokeStyle = ap.col; ctx.lineWidth = 3;
+      ctx.shadowColor = ap.col; ctx.shadowBlur = 18; ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.font = '800 32px JetBrainsMono';
+      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(ap.short, 0, -10);
+      ctx.font = '700 18px JetBrainsMono';
+      ctx.fillStyle = ap.col;
+      ctx.fillText(ap.lbl, 0, 28);
+      ctx.restore();
+    }
+
+    // 5 STATES pill teaser (4.65s+)
+    const stP = eSpring(inv(4.65, 5.25, t));
+    if (stP > 0.01) {
+      ctx.save();
+      ctx.translate(540, 1185); ctx.scale(stP, stP);
+      rr(-330, -38, 660, 76, 38);
+      ctx.fillStyle = 'rgba(59,130,246,0.16)'; ctx.fill();
+      ctx.strokeStyle = C.blueHi; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.font = '800 28px JetBrainsMono';
+      ctx.fillStyle = C.white; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('NEW · READY · RUN · WAIT · EXIT', 0, 2);
+      ctx.restore();
+    }
+
+    // 7 MARKS slam (7.95s+)
+    const mIn = eSpring(inv(7.90, 8.45, t));
+    if (mIn > 0.01) {
+      ctx.save();
+      ctx.translate(540, 1320); ctx.scale(mIn, mIn);
+      rr(-305, -45, 610, 90, 45);
+      ctx.fillStyle = rgba(C.amber, 0.24); ctx.fill();
+      ctx.strokeStyle = C.amberHi; ctx.lineWidth = 3;
+      ctx.shadowColor = C.amber; ctx.shadowBlur = 20; ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.font = '800 38px Montserrat';
+      ctx.fillStyle = C.amberHi; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('★  7 MARKS IN EXAM  ★', 0, 2);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // SCENE 1: 5 PROCESS STATES (10.25 - 21.45s) — Live Racing State Diagram!
+  // =========================================================================
+  function sceneStates(t) {
+    const lt = t - 10.25;
+    // Active state index exact sync!
+    const active = t >= 20.45 ? 4 : (t >= 17.60 ? 3 : (t >= 15.80 ? 2 : (t >= 14.05 ? 1 : 0)));
+    const accentList = [C.violetHi, C.amberHi, C.emeraldHi, C.blueHi, C.coralHi];
+    drawBackground(t, accentList[active], 0.14);
+    drawEyebrow(228, 'TOPIC 01', '5-STATE PROCESS LIFECYCLE', accentList[active], eOut(inv(0, 0.45, lt)));
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '800 76px Montserrat';
+    ctx.fillStyle = C.white;
+    ctx.fillText('5 Process States', 540, 336);
+    ctx.font = '600 28px Inter';
+    ctx.fillStyle = C.sub;
+    ctx.fillText('Textbook RTMNU Exam Diagram · Draw arrows + labels!', 540, 388);
+    ctx.restore();
+
+    // 5 Nodes arranged cleanly inside IG safe zones (x: 195..885, y: 550..1110)
+    const N = [
+      { id: 'NEW',        sub: 'Created',     x: 245, y: 585, col: C.violetHi, t0: 12.70 },
+      { id: 'READY',      sub: 'In Queue',    x: 275, y: 865, col: C.amberHi,  t0: 14.05 },
+      { id: 'RUNNING',    sub: 'On CPU ⚡',   x: 785, y: 695, col: C.emeraldHi,t0: 15.85 },
+      { id: 'WAITING',    sub: 'I/O Blocked', x: 540, y: 1125,col: C.blueHi,   t0: 17.65 },
+      { id: 'TERMINATED', sub: 'Finished ✓',  x: 825, y: 1010,col: C.coralHi,  t0: 20.50 },
+    ];
+
+    // Curved edges with labels
+    const edges = [
+      { a: 0, b: 1, cx: 185, cy: 730, lbl: 'Admit',     lx: 162, ly: 725, col: C.amberHi,  t0: 13.7 },
+      { a: 1, b: 2, cx: 525, cy: 710, lbl: 'Dispatch',  lx: 515, ly: 696, col: C.emeraldHi,t0: 15.4 },
+      { a: 2, b: 1, cx: 580, cy: 905, lbl: 'Interrupt', lx: 542, ly: 912, col: C.sub,      t0: 16.5, dash: true },
+      { a: 2, b: 3, cx: 695, cy: 965, lbl: 'I/O Wait',  lx: 738, ly: 960, col: C.blueHi,   t0: 17.3 },
+      { a: 3, b: 1, cx: 340, cy: 1075,lbl: 'I/O Done',  lx: 326, ly: 1066,col: C.amberHi,  t0: 18.8, dash: true },
+      { a: 2, b: 4, cx: 880, cy: 860, lbl: 'Exit',      lx: 922, ly: 858, col: C.coralHi,  t0: 20.1 },
+    ];
+
+    // Draw edges + animated directional arrows
+    for (const e of edges) {
+      const pA = N[e.a], pB = N[e.b], cp = { x: e.cx, y: e.cy };
+      const lit = t >= e.t0;
+      ctx.save();
+      ctx.strokeStyle = lit ? rgba(e.col, 0.85) : 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = lit ? 4.5 : 2.6;
+      if (e.dash) ctx.setLineDash([10, 10]);
+      if (lit && !e.dash) { ctx.shadowColor = e.col; ctx.shadowBlur = 12; }
+      ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.quadraticCurveTo(cp.x, cp.y, pB.x, pB.y); ctx.stroke();
+      ctx.setLineDash([]); ctx.shadowBlur = 0;
+
+      // Tiny arrow mid-point
+      const mid = qBez(pA, cp, pB, 0.56);
+      const mid2 = qBez(pA, cp, pB, 0.62);
+      const ang = Math.atan2(mid2.y - mid.y, mid2.x - mid.x);
+      ctx.save();
+      ctx.translate(mid.x, mid.y); ctx.rotate(ang);
+      ctx.fillStyle = lit ? e.col : 'rgba(148,163,184,0.35)';
+      ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-9, -7); ctx.lineTo(-9, 7); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // Label
+      ctx.font = '700 21px JetBrainsMono';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = lit ? e.col : C.dim;
+      ctx.fillText(e.lbl, e.lx, e.ly - 14);
+      ctx.restore();
+    }
+
+    // Glowing Process Token racing along active transitions!
+    let tokPos = { x: N[0].x, y: N[0].y, col: C.violetHi };
+    if (t >= 13.7 && t < 14.35) {
+      const p = qBez(N[0], { x: 185, y: 730 }, N[1], eIO(inv(13.7, 14.35, t)));
+      tokPos = { x: p.x, y: p.y, col: C.amberHi };
+    } else if (t >= 14.35 && t < 15.4) {
+      tokPos = { x: N[1].x, y: N[1].y, col: C.amberHi };
+    } else if (t >= 15.4 && t < 16.15) {
+      const p = qBez(N[1], { x: 525, y: 710 }, N[2], eIO(inv(15.4, 16.15, t)));
+      tokPos = { x: p.x, y: p.y, col: C.emeraldHi };
+    } else if (t >= 16.15 && t < 17.3) {
+      tokPos = { x: N[2].x, y: N[2].y, col: C.emeraldHi };
+    } else if (t >= 17.3 && t < 18.0) {
+      const p = qBez(N[2], { x: 695, y: 965 }, N[3], eIO(inv(17.3, 18.0, t)));
+      tokPos = { x: p.x, y: p.y, col: C.blueHi };
+    } else if (t >= 18.0 && t < 20.1) {
+      tokPos = { x: N[3].x, y: N[3].y, col: C.blueHi };
+    } else if (t >= 20.1 && t < 20.75) {
+      const p = qBez(N[2], { x: 880, y: 860 }, N[4], eIO(inv(20.1, 20.75, t)));
+      tokPos = { x: p.x, y: p.y, col: C.coralHi };
+    } else if (t >= 20.75) {
+      tokPos = { x: N[4].x, y: N[4].y, col: C.coralHi };
+    }
+
+    // Draw 5 crisp glowing pill nodes
+    for (let i = 0; i < N.length; i++) {
+      const nd = N[i];
+      const enter = eSpring(inv(0.15 + i * 0.14, 0.72 + i * 0.14, lt));
+      const isHot = i === active;
+      const pulse = isHot ? (1.06 + Math.sin(t * 10) * 0.03) : 1;
+      const w = i === 4 ? 228 : 196, h = 84;
+      ctx.save();
+      ctx.translate(nd.x, nd.y);
+      ctx.scale(enter * pulse, enter * pulse);
+      if (isHot) {
+        const hg = ctx.createRadialGradient(0, 0, 12, 0, 0, 155);
+        hg.addColorStop(0, rgba(nd.col, 0.40)); hg.addColorStop(1, rgba(nd.col, 0));
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 155, 0, Math.PI * 2); ctx.fill();
+      }
+      rr(-w / 2, -h / 2, w, h, 26);
+      ctx.fillStyle = isHot ? '#0B241E' : '#070F22';
+      ctx.fill();
+      if (isHot) {
+        ctx.fillStyle = rgba(nd.col, 0.22);
+        ctx.fill();
+      }
+      ctx.strokeStyle = isHot ? nd.col : rgba(nd.col, t >= nd.t0 ? 0.72 : 0.30);
+      ctx.lineWidth = isHot ? 4 : 2.5;
+      ctx.stroke();
+
+      ctx.font = i === 4 ? '800 28px JetBrainsMono' : '800 30px JetBrainsMono';
+      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(nd.id, 0, -10);
+      ctx.font = '600 18px Inter';
+      ctx.fillStyle = nd.col;
+      ctx.fillText(nd.sub, 0, 22);
+      ctx.restore();
+    }
+
+    // Traveling glowing Process Token orb
+    const tg = ctx.createRadialGradient(tokPos.x, tokPos.y - 54, 4, tokPos.x, tokPos.y - 54, 34);
+    tg.addColorStop(0, '#FFFFFF'); tg.addColorStop(0.35, tokPos.col); tg.addColorStop(1, rgba(tokPos.col, 0));
+    ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(tokPos.x, tokPos.y - 54, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(tokPos.x, tokPos.y - 54, 7, 0, Math.PI * 2); ctx.fill();
+
+    // Live status strip below diagram
+    const labels = [
+      'STEP 1/5  ·  Program loaded into RAM → NEW',
+      'STEP 2/5  ·  Waiting in READY Queue for CPU turn',
+      'STEP 3/5  ·  CPU executing instructions → RUNNING',
+      'STEP 4/5  ·  Waiting for Disk / Keyboard I/O → WAITING',
+      'STEP 5/5  ·  Resources freed → TERMINATED ✓',
+    ];
+    ctx.save();
+    ctx.font = '700 25px JetBrainsMono';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = accentList[active];
+    ctx.fillText(labels[active], 540, 1298);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SCENE 2: PCB — 3D ISOMETRIC EXPLODED STACK (21.45 - 34.85s)
+  // =========================================================================
+  function scenePCB(t) {
+    const lt = t - 21.45;
+    const exp = eIO(inv(29.10, 30.05, t));
+    drawBackground(t, C.amberHi, 0.35);
+    drawEyebrow(228, 'TOPIC 02', 'PROCESS CONTROL BLOCK (PCB)', C.amberHi, eOut(inv(0, 0.45, lt)));
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '800 84px Montserrat';
+    ctx.fillStyle = C.white;
+    ctx.fillText('PCB Stack', 540, 338);
+    ctx.font = '600 30px Inter';
+    ctx.fillStyle = t >= 27.3 ? C.emeraldHi : C.sub;
+    ctx.fillText(t >= 27.3 ? '“Process ka Aadhaar Card!” — OS Data Sheet' : 'How OS remembers every single running process', 540, 392);
+    ctx.restore();
+
+    const fields = [
+      { k: '01 · PID',             v: 'Process ID  (#404)',        col: C.violetHi, t0: 29.60 },
+      { k: '02 · PROCESS STATE',   v: 'New / Ready / Run / Wait',  col: C.amberHi,  t0: 31.05 },
+      { k: '03 · PROGRAM COUNTER', v: 'Next Instruction Address',  col: C.blueHi,   t0: 31.92 },
+      { k: '04 · CPU REGISTERS',   v: 'Saved Accumulator & SP',    col: C.emeraldHi,t0: 32.92 },
+      { k: '05 · MEMORY INFO',     v: 'Page Tables · Base / Limit',col: C.coralHi,  t0: 33.65 },
+    ];
+
+    // Draw exploded vertical stack of isometric-feel 3D glass slabs!
+    const baseY = 855;
+    const spreadY = lerp(24, 152, exp);
+    for (let i = fields.length - 1; i >= 0; i--) {
+      const f = fields[i];
+      const hot = t >= f.t0 && (i === fields.length - 1 || t < fields[i + 1].t0);
+      const lit = t >= f.t0;
+      const enter = eSpring(inv(0.15 + i * 0.08, 0.72 + i * 0.08, lt));
+      const cy = baseY + (i - 2) * spreadY + (hot ? -10 : 0);
+      const skewX = lerp(0.0, 0.06, exp);
+      const w = 740, h = 114;
+      const push = hot ? 1.05 : 1.0;
+
+      ctx.save();
+      ctx.translate(540 + (hot ? 12 : 0), cy);
+      ctx.scale(enter * push, enter * push);
+
+      // 3D bottom extrusion slab
+      rr(-w / 2, -h / 2 + 16, w, h, 24);
+      ctx.fillStyle = rgba(f.col, hot ? 0.34 : 0.14);
+      ctx.fill();
+
+      // Main glass face
+      rr(-w / 2, -h / 2, w, h, 24);
+      const fg = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+      fg.addColorStop(0, hot ? rgba(f.col, 0.30) : '#101D38');
+      fg.addColorStop(1, '#060D1E');
+      ctx.fillStyle = fg; ctx.fill();
+      ctx.strokeStyle = hot ? f.col : rgba(f.col, lit ? 0.72 : 0.32);
+      ctx.lineWidth = hot ? 4 : 2.2;
+      if (hot) { ctx.shadowColor = f.col; ctx.shadowBlur = 22; }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      if (exp > 0.25 || i === 0) {
+        ctx.globalAlpha = exp > 0.25 ? clamp(exp * 1.4) : 1;
+        // Left chip accent bar
+        rr(-w / 2 + 22, -h / 2 + 22, 10, h - 44, 5);
+        ctx.fillStyle = f.col; ctx.fill();
+
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = '800 31px JetBrainsMono';
+        ctx.fillStyle = hot ? '#FFFFFF' : f.col;
+        ctx.fillText(exp > 0.25 ? f.k : 'PCB · PID #404', -w / 2 + 54, -14);
+
+        ctx.font = '600 26px Inter';
+        ctx.fillStyle = hot ? '#FFFFFF' : C.sub;
+        ctx.fillText(exp > 0.25 ? f.v : 'Process Control Block · 5 Core Fields', -w / 2 + 54, 22);
+
+        // Right badge check
+        ctx.textAlign = 'right';
+        ctx.font = '800 24px JetBrainsMono';
+        ctx.fillStyle = exp > 0.25 ? (lit ? C.emeraldHi : C.dim) : C.amberHi;
+        ctx.fillText(exp > 0.25 ? (lit ? 'STORED ✓' : 'FIELD') : 'KERNEL', w / 2 - 30, 0);
+      }
+      ctx.restore();
+    }
+
+    // Aadhaar Card stamp flash (27.3 - 29.1s before explode)
+    const aadA = inv(27.25, 27.65, t) * (1 - inv(29.0, 29.4, t));
+    if (aadA > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = aadA;
+      ctx.translate(540, 1215);
+      rr(-290, -40, 580, 80, 40);
+      ctx.fillStyle = rgba(C.emerald, 0.20); ctx.fill();
+      ctx.strokeStyle = C.emeraldHi; ctx.lineWidth = 3; ctx.stroke();
+      ctx.font = '800 30px Montserrat';
+      ctx.fillStyle = C.emeraldHi; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🪪  OS KA AADHAAR CARD', 0, 2);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // SCENE 3: PROCESS vs THREAD SPEED DUEL (34.85 - 49.85s)
+  // =========================================================================
+  function sceneThread(t) {
+    const lt = t - 34.85;
+    const fast = t >= 47.45;
+    drawBackground(t, fast ? C.emeraldHi : C.blueHi, t < 42.1 ? 0.32 : 0.08);
+    drawEyebrow(228, 'TOPIC 03', 'SPEED SECRET  ·  PROCESS vs THREAD', fast ? C.emeraldHi : C.amberHi, 1);
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '800 72px Montserrat';
+    ctx.fillStyle = C.white;
+    ctx.fillText('Process vs Thread', 540, 336);
+    ctx.font = '600 28px Inter';
+    ctx.fillStyle = C.sub;
+    ctx.fillText('Isolated heavy copy  vs  shared lightweight speed', 540, 388);
+    ctx.restore();
+
+    // Left House: HEAVY PROCESS (38.7s+)
+    const pIn = eSpring(inv(36.75, 37.35, t));
+    const lx = 300, cy = 770, bw = 390, bh = 560;
+    ctx.save();
+    ctx.translate(lx, cy); ctx.scale(pIn, pIn);
+    rr(-bw / 2, -bh / 2, bw, bh, 32);
+    ctx.fillStyle = 'rgba(20, 14, 8, 0.90)'; ctx.fill();
+    ctx.strokeStyle = C.amberHi; ctx.lineWidth = 3.5; ctx.stroke();
+
+    ctx.font = '800 32px Montserrat'; ctx.fillStyle = C.amberHi; ctx.textAlign = 'center';
+    ctx.fillText('PROCESS', 0, -bh / 2 + 52);
+    ctx.font = '700 20px JetBrainsMono'; ctx.fillStyle = C.sub;
+    ctx.fillText('HEAVY · ISOLATED', 0, -bh / 2 + 86);
+
+    const blocks = ['CODE', 'DATA', 'HEAP', 'STACK'];
+    for (let i = 0; i < 4; i++) {
+      const by = -140 + i * 86;
+      rr(-148, by, 296, 68, 16);
+      ctx.fillStyle = rgba(C.amber, 0.14 + i * 0.03); ctx.fill();
+      ctx.strokeStyle = rgba(C.amberHi, 0.65); ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '800 26px JetBrainsMono'; ctx.fillStyle = '#FFFFFF'; ctx.textBaseline = 'middle';
+      ctx.fillText(blocks[i], 0, by + 35);
+    }
+
+    // Slow copy warning pill
+    rr(-152, bh / 2 - 76, 304, 48, 24);
+    ctx.fillStyle = rgba(C.coral, 0.22); ctx.fill();
+    ctx.font = '800 20px JetBrainsMono'; ctx.fillStyle = C.coralHi;
+    ctx.fillText('HEAVY COPY · SLOW', 0, bh / 2 - 51);
+    ctx.restore();
+
+    // Right House: THREADS (42.1s+!)
+    const tIn = eSpring(inv(42.05, 42.65, t));
+    const rx = 780;
+    ctx.save();
+    ctx.translate(rx, cy); ctx.scale(Math.max(0.01, tIn), Math.max(0.01, tIn));
+    if (fast) {
+      const fg = ctx.createRadialGradient(0, 0, 40, 0, 0, 320);
+      fg.addColorStop(0, rgba(C.emeraldHi, 0.35)); fg.addColorStop(1, rgba(C.emeraldHi, 0));
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, 320, 0, Math.PI * 2); ctx.fill();
+    }
+    rr(-bw / 2, -bh / 2, bw, bh, 32);
+    ctx.fillStyle = 'rgba(6, 22, 18, 0.92)'; ctx.fill();
+    ctx.strokeStyle = C.emeraldHi; ctx.lineWidth = fast ? 5 : 3.5;
+    if (fast) { ctx.shadowColor = C.emerald; ctx.shadowBlur = 26; }
+    ctx.stroke(); ctx.shadowBlur = 0;
+
+    ctx.font = '800 32px Montserrat'; ctx.fillStyle = C.emeraldHi; ctx.textAlign = 'center';
+    ctx.fillText('THREADS', 0, -bh / 2 + 52);
+    ctx.font = '700 20px JetBrainsMono'; ctx.fillStyle = C.sub;
+    ctx.fillText('LIGHT · SHARED RAM', 0, -bh / 2 + 86);
+
+    // One shared memory slab
+    rr(-150, -142, 300, 178, 22);
+    ctx.fillStyle = rgba(C.emerald, 0.16); ctx.fill();
+    ctx.strokeStyle = rgba(C.emeraldHi, 0.8); ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.font = '800 24px JetBrainsMono'; ctx.fillStyle = C.emeraldHi; ctx.textBaseline = 'middle';
+    ctx.fillText('SHARED MEMORY', 0, -96);
+    ctx.font = '700 22px JetBrainsMono'; ctx.fillStyle = '#FFFFFF';
+    ctx.fillText('CODE · DATA · HEAP', 0, -34);
+
+    // 3 blazing lightweight worker threads!
+    for (let i = 0; i < 3; i++) {
+      const tx = -104 + i * 104;
+      const bounce = Math.sin(t * (fast ? 16 : 6) + i * 2.1) * (fast ? 12 : 5);
+      rr(tx - 42, 62, 84, 108, 16);
+      ctx.fillStyle = rgba(C.blueHi, 0.18); ctx.fill();
+      ctx.strokeStyle = C.blueHi; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.font = '800 22px JetBrainsMono'; ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(`T${i + 1}`, tx, 134);
+
+      // Blazing orb above stack
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = C.emeraldHi; ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.arc(tx, 90 + bounce, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    rr(-152, bh / 2 - 76, 304, 48, 24);
+    ctx.fillStyle = rgba(C.emerald, 0.25); ctx.fill();
+    ctx.font = '800 20px JetBrainsMono'; ctx.fillStyle = C.emeraldHi;
+    ctx.fillText('ZERO COPY · FAST ⚡', 0, bh / 2 - 51);
+    ctx.restore();
+
+    // Context-Switch Speed Race Bar Comparison (45.2s+)
+    const raceA = eOut(inv(45.1, 45.7, t));
+    if (raceA > 0.01) {
+      const pSlow = clamp(inv(45.5, 49.4, t) * 0.45);
+      const pFast = fast ? 1.0 : clamp(inv(45.5, 47.45, t) * 0.92);
+      ctx.save();
+      ctx.globalAlpha = raceA;
+      ctx.font = '700 23px JetBrainsMono'; ctx.textAlign = 'center';
+      ctx.fillStyle = C.sub;
+      ctx.fillText('CONTEXT SWITCH SPEED', 540, 1126);
+
+      const drawBar = (y, lbl, pct, col, val) => {
+        ctx.font = '700 24px JetBrainsMono'; ctx.fillStyle = col;
+        ctx.textAlign = 'left'; ctx.fillText(lbl, 135, y);
+        ctx.textAlign = 'right'; ctx.fillText(val, 945, y);
+        rr(135, y + 18, 810, 28, 14);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
+        rr(135, y + 18, Math.max(24, 810 * pct), 28, 14);
+        ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0;
+      };
+      drawBar(1176, 'PROCESS', pSlow, C.amberHi, '~SLOW COPY');
+      drawBar(1270, 'THREAD', pFast, C.emeraldHi, fast ? 'LIGHTNING FAST ⚡' : 'SHARED…');
+      ctx.restore();
+    }
+
+    // Shockwave flash at 47.50s!
+    if (t >= 47.50 && t < 48.25) {
+      const sp = inv(47.50, 48.25, t);
+      ctx.save();
+      ctx.strokeStyle = rgba(C.emeraldHi, (1 - sp) * 0.85);
+      ctx.lineWidth = lerp(18, 2, sp);
+      ctx.beginPath(); ctx.arc(780, 770, lerp(30, 820, eOut(sp)), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // SCENE 4: 7M EXAM CHEAT-CODE (49.85 - 58.65s)
+  // =========================================================================
+  function sceneBlueprint(t) {
+    drawBackground(t, C.amberHi, 0.42);
+    drawEyebrow(228, 'EXAM JACKPOT', 'RTMNU 7-MARK CHEAT-CODE', C.amberHi, 1);
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '800 76px Montserrat';
+    ctx.fillStyle = C.white;
+    ctx.fillText('3 Steps = 7 Marks', 540, 342);
+    ctx.font = '600 28px Inter';
+    ctx.fillStyle = C.sub;
+    ctx.fillText('Write these exact 3 blocks in your answer sheet', 540, 396);
+    ctx.restore();
+
+    const items = [
+      { n: '01', title: '5-State Diagram', sub: 'New → Ready → Run → Wait → Exit (+ labels)', col: C.violetHi, t0: 51.40 },
+      { n: '02', title: 'PCB · 5 Fields',  sub: 'PID · State · PC · Registers · Memory Info', col: C.blueHi,   t0: 52.88 },
+      { n: '03', title: 'Thread = LWP',    sub: 'Shared Code/Data/Heap → fast context switch', col: C.emeraldHi,t0: 54.62 },
+    ];
+    for (let i = 0; i < 3; i++) {
+      const it = items[i];
+      const enter = eSpring(inv(it.t0, it.t0 + 0.55, t));
+      if (enter <= 0.01) continue;
+      const cy = 620 + i * 215;
+      ctx.save();
+      ctx.translate(540, cy); ctx.scale(enter, enter);
+      rr(-410, -78, 820, 156, 30);
+      ctx.fillStyle = 'rgba(7, 15, 34, 0.92)'; ctx.fill();
+      ctx.strokeStyle = it.col; ctx.lineWidth = 3.2;
+      ctx.shadowColor = it.col; ctx.shadowBlur = 16; ctx.stroke(); ctx.shadowBlur = 0;
+
+      // Number badge
+      rr(-380, -48, 96, 96, 24);
+      ctx.fillStyle = rgba(it.col, 0.22); ctx.fill();
+      ctx.font = '800 40px JetBrainsMono'; ctx.fillStyle = it.col;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(it.n, -332, 2);
+
+      ctx.textAlign = 'left';
+      ctx.font = '800 40px InterTight'; ctx.fillStyle = C.white;
+      ctx.fillText(it.title, -256, -16);
+      ctx.font = '600 24px Inter'; ctx.fillStyle = C.sub;
+      ctx.fillText(it.sub, -256, 26);
+
+      ctx.textAlign = 'right';
+      ctx.font = '800 42px Montserrat'; ctx.fillStyle = C.emeraldHi;
+      ctx.fillText('✓', 370, 2);
+      ctx.restore();
+    }
+
+    const s7 = eSpring(inv(57.12, 57.72, t));
+    if (s7 > 0.01) {
+      ctx.save();
+      ctx.translate(540, 1278); ctx.scale(s7, s7);
+      rr(-305, -48, 610, 96, 48);
+      ctx.fillStyle = rgba(C.amber, 0.26); ctx.fill();
+      ctx.strokeStyle = C.amberHi; ctx.lineWidth = 3.5;
+      ctx.shadowColor = C.amber; ctx.shadowBlur = 24; ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.font = '800 40px Montserrat';
+      ctx.fillStyle = C.amberHi; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('★  7 MARKS LOCKED  ✓', 0, 2);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // SCENE 5: OUTRO CTA (58.65 - 66.68s) — Custom Cream-Paper OS Note Card!
+  // =========================================================================
+  function sceneOutro(t) {
+    const lt = t - 58.65;
+    drawBackground(t, C.emeraldHi, 0.28);
+    drawEyebrow(225, 'FREE NOTE', 'BRO.DEV  ·  OS-U2-P2 CHEAT SHEET', C.emeraldHi, eOut(inv(0, 0.45, lt)));
+
+    // Tilted Archival Cream-Paper Cheat-Sheet Card (matches real assets/notes/*.webp!)
+    const cIn = eSpring(inv(0.1, 0.8, lt));
+    const bob = Math.sin(t * 2.2) * 8;
+    ctx.save();
+    ctx.translate(540, 622 + bob);
+    ctx.rotate(lerp(-0.08, -0.022, eOut(inv(0.1, 0.95, lt))));
+    ctx.scale(cIn, cIn);
+
+    const nw = 720, nh = 560;
+    ctx.shadowColor = 'rgba(0,0,0,0.68)'; ctx.shadowBlur = 46; ctx.shadowOffsetY = 22;
+    rr(-nw / 2, -nh / 2, nw, nh, 24);
+    ctx.fillStyle = '#F5EFE2'; ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+    // Header strip on note card
+    ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(-nw / 2 + 28, -nh / 2 + 28, nw - 56, 48);
+    ctx.font = '700 18px JetBrainsMono'; ctx.fillStyle = '#1E293B';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('BCSE4T12 · OS · UNIT 02', -nw / 2 + 44, -nh / 2 + 52);
+    rr(nw / 2 - 140, -nh / 2 + 37, 96, 30, 6);
+    ctx.fillStyle = '#1D4ED8'; ctx.fill();
+    ctx.font = '800 15px JetBrainsMono'; ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center';
+    ctx.fillText('7 MARKS', nw / 2 - 92, -nh / 2 + 52);
+
+    ctx.textAlign = 'left';
+    ctx.font = '800 40px InterTight'; ctx.fillStyle = '#1E3A8A';
+    ctx.fillText('Process States, PCB & Threads', -nw / 2 + 30, -nh / 2 + 122);
+
+    // Mini 5-state pill strip inside note card
+    const ms = ['NEW', 'READY', 'RUN', 'WAIT', 'EXIT'];
+    const mc = ['#6D28D9', '#B45309', '#047857', '#1D4ED8', '#BE123C'];
+    for (let i = 0; i < 5; i++) {
+      const mx = -nw / 2 + 34 + i * 134;
+      rr(mx, -nh / 2 + 172, 114, 58, 12);
+      ctx.fillStyle = '#FFFDF7'; ctx.fill();
+      ctx.strokeStyle = mc[i]; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.font = '800 19px JetBrainsMono'; ctx.fillStyle = mc[i]; ctx.textAlign = 'center';
+      ctx.fillText(ms[i], mx + 57, -nh / 2 + 202);
+      if (i < 4) {
+        ctx.font = '800 18px JetBrainsMono'; ctx.fillStyle = '#475569';
+        ctx.fillText('→', mx + 124, -nh / 2 + 202);
+      }
+    }
+
+    // Two mini columns: PCB + Thread
+    rr(-nw / 2 + 30, -nh / 2 + 260, 316, 178, 14);
+    ctx.fillStyle = '#FEF3C7'; ctx.fill(); ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.font = '800 20px JetBrainsMono'; ctx.fillStyle = '#92400E';
+    ctx.fillText('PCB (Aadhaar Card)', -nw / 2 + 52, -nh / 2 + 294);
+    ctx.font = '600 19px Inter'; ctx.fillStyle = '#1E293B';
+    ctx.fillText('• PID & Current State', -nw / 2 + 52, -nh / 2 + 332);
+    ctx.fillText('• Program Counter (PC)', -nw / 2 + 52, -nh / 2 + 364);
+    ctx.fillText('• Registers & Memory', -nw / 2 + 52, -nh / 2 + 396);
+
+    rr(14, -nh / 2 + 260, 316, 178, 14);
+    ctx.fillStyle = '#D1FAE5'; ctx.fill(); ctx.strokeStyle = '#059669'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = '800 20px JetBrainsMono'; ctx.fillStyle = '#065F46';
+    ctx.fillText('Process vs Thread', 36, -nh / 2 + 294);
+    ctx.font = '600 19px Inter'; ctx.fillStyle = '#1E293B';
+    ctx.fillText('• Process = Heavy Copy', 36, -nh / 2 + 332);
+    ctx.fillText('• Thread = Shared RAM', 36, -nh / 2 + 364);
+    ctx.fillText('• Switch = Zero Copy ⚡', 36, -nh / 2 + 396);
+
+    // Bottom punchline bar
+    rr(-nw / 2 + 30, nh / 2 - 92, nw - 60, 56, 12);
+    ctx.fillStyle = '#0F172A'; ctx.fill();
+    ctx.font = '700 20px JetBrainsMono'; ctx.fillStyle = '#FCD34D'; ctx.textAlign = 'center';
+    ctx.fillText('5-State Diagram + PCB + Thread = 7M LOCKED!', 0, nh / 2 - 64);
+
+    // Gloss sheen sweep
+    ctx.save();
+    rr(-nw / 2, -nh / 2, nw, nh, 24); ctx.clip();
+    const sx = lerp(-nw, nw * 1.4, (t * 0.44) % 1);
+    const sh = ctx.createLinearGradient(sx - 120, -nh / 2, sx + 120, nh / 2);
+    sh.addColorStop(0, 'rgba(255,255,255,0)');
+    sh.addColorStop(0.5, 'rgba(255,255,255,0.28)');
+    sh.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sh; ctx.fillRect(-nw / 2, -nh / 2, nw, nh);
+    ctx.restore();
+    ctx.restore();
+
+    // 2 CTA Pills + DM Toast
+    const fIn = eSpring(inv(61.55, 62.10, t));
+    const pIn = eSpring(inv(62.65, 63.25, t));
+    const dIn = eSpring(inv(64.75, 65.25, t));
+
+    ctx.save();
+    ctx.translate(540, 1055);
+    ctx.scale(Math.max(0.86, fIn), Math.max(0.86, fIn));
+    ctx.globalAlpha = clamp(0.45 + 0.55 * fIn);
+    rr(-365, -48, 730, 96, 48);
+    ctx.fillStyle = fIn > 0.2 ? rgba(C.emerald, 0.22) : 'rgba(255,255,255,0.06)'; ctx.fill();
+    ctx.strokeStyle = fIn > 0.2 ? C.emeraldHi : 'rgba(255,255,255,0.18)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.font = '800 38px InterTight'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = fIn > 0.2 ? C.emeraldHi : C.white;
+    ctx.fillText('1.  Follow  @bro.dev404', 0, 2);
+    ctx.restore();
+
+    ctx.save();
+    const pulse = pIn > 0.3 ? (1 + Math.sin(t * 9.5) * 0.025) : 1;
+    ctx.translate(540, 1178);
+    ctx.scale(Math.max(0.86, pIn) * pulse, Math.max(0.86, pIn) * pulse);
+    ctx.globalAlpha = clamp(0.45 + 0.55 * pIn);
+    rr(-365, -48, 730, 96, 48);
+    ctx.fillStyle = pIn > 0.2 ? rgba(C.amber, 0.25) : 'rgba(255,255,255,0.06)'; ctx.fill();
+    ctx.strokeStyle = pIn > 0.2 ? C.amberHi : 'rgba(255,255,255,0.18)'; ctx.lineWidth = 3.4;
+    if (pIn > 0.2) { ctx.shadowColor = C.amber; ctx.shadowBlur = 22; }
+    ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.font = '800 38px Montserrat'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = pIn > 0.2 ? C.amberHi : C.white;
+    ctx.fillText('2.  Comment  "PROCESS"', 0, 2);
+    ctx.restore();
+
+    if (dIn > 0.01) {
+      ctx.save();
+      ctx.translate(540, lerp(1345, 1296, eOut(dIn)));
+      ctx.globalAlpha = clamp(dIn);
+      rr(-325, -34, 650, 68, 34);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.19)'; ctx.fill();
+      ctx.strokeStyle = C.emeraldHi; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.font = '700 25px JetBrainsMono'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = C.emeraldHi;
+      ctx.fillText('✓  Sent OS Notes + Site Link in DM', 0, 1);
+      ctx.restore();
+    }
+  }
+
+  function renderFrame(t) {
+    t = clamp(t, 0, DURATION);
+    ctx.save();
+    const [sx, sy] = getShake(t);
+    const camZ = 1 + Math.sin(t * 0.24) * 0.008;
+    ctx.translate(W / 2 + sx, H / 2 + sy);
+    ctx.scale(camZ, camZ);
+    ctx.translate(-W / 2, -H / 2);
+
+    if (t < 10.25) sceneHook(t);
+    else if (t < 21.45) sceneStates(t);
+    else if (t < 34.85) scenePCB(t);
+    else if (t < 49.85) sceneThread(t);
+    else if (t < 58.65) sceneBlueprint(t);
+    else sceneOutro(t);
+
+    drawWipe(t);
+    ctx.restore();
+
+    ctx.fillStyle = grainPattern;
+    ctx.fillRect(0, 0, W, H);
+
+    drawHUD(t);
+    drawCaptions(t);
+
+    if (t > DURATION - 0.35) {
+      ctx.fillStyle = `rgba(2, 5, 11, ${inv(DURATION - 0.35, DURATION, t) * 0.72})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  window.DURATION = DURATION;
+  window.renderFrame = renderFrame;
+  window.__ready = document.fonts.ready.then(() => { renderFrame(0); return true; });
+})();
+</script>
+</body>
+</html>

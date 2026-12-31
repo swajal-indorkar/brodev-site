@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>bro.dev · OS-U3-A Fusion v3</title>
+<style>
+  @font-face { font-family: 'InterTight'; src: url('../../assets/inter-tight-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; }
+  @font-face { font-family: 'InterTight'; src: url('../../assets/inter-tight-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-style: normal; }
+  @font-face { font-family: 'Inter'; src: url('../../assets/Inter-Medium.otf') format('opentype'); font-weight: 500; font-style: normal; }
+  @font-face { font-family: 'Inter'; src: url('../../assets/Inter-SemiBold.otf') format('opentype'); font-weight: 600; font-style: normal; }
+  @font-face { font-family: 'Inter'; src: url('../../assets/Inter-Bold.otf') format('opentype'); font-weight: 700; font-style: normal; }
+  @font-face { font-family: 'JetBrainsMono'; src: url('../../assets/JetBrainsMono-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; }
+  @font-face { font-family: 'JetBrainsMono'; src: url('../../assets/JetBrainsMono-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070A10; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  const W = 1080, H = 1920;
+  const DURATION = 58.381;
+  window.DURATION = DURATION;
+
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d', { alpha: false });
+
+  // Fusion v3 Palette — Crisp High-Contrast Obsidian + Cyan / Emerald / Gold / Crimson
+  const C = {
+    bg:      '#070A10',
+    panel:   'rgba(16, 22, 34, 0.90)',
+    panelHi: 'rgba(22, 30, 46, 0.95)',
+    line:    'rgba(180, 205, 255, 0.14)',
+    white:   '#F6F8FC',
+    muted:   '#8E9BB2',
+    cyan:    '#2CE6FF',
+    emerald: '#2EE59D',
+    gold:    '#FFD166',
+    amber:   '#FF9F43',
+    crimson: '#FF4769',
+    steel1:  '#243044',
+    steel2:  '#111827',
+  };
+
+  // Pre-rendered subtle texture grain (zero runtime cost!)
+  const grainCv = document.createElement('canvas');
+  grainCv.width = 270; grainCv.height = 480;
+  const gctx = grainCv.getContext('2d');
+  const gimg = gctx.createImageData(270, 480);
+  let sd = 99241;
+  const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  for (let i = 0; i < gimg.data.length; i += 4) {
+    const v = 128 + (rnd() - 0.5) * 60;
+    gimg.data[i] = gimg.data[i+1] = gimg.data[i+2] = v;
+    gimg.data[i+3] = 10;
+  }
+  gctx.putImageData(gimg, 0, 0);
+
+  // Ambient deterministic drifting orbs (depth!)
+  const motes = Array.from({ length: 42 }, (_, i) => ({
+    x: rnd() * W,
+    y: rnd() * H,
+    r: 1.2 + rnd() * 2.4,
+    sp: 12 + rnd() * 26,
+    ph: rnd() * Math.PI * 2,
+    col: i % 3 === 0 ? C.cyan : (i % 3 === 1 ? C.gold : C.emerald),
+  }));
+
+  // Deterministic spark burst helper
+  const sparkSeed = Array.from({ length: 28 }, (_, i) => ({
+    ang: (i / 28) * Math.PI * 2 + (rnd() - 0.5) * 0.25,
+    spd: 140 + rnd() * 340,
+    len: 12 + rnd() * 28,
+    col: i % 2 === 0 ? C.gold : C.crimson,
+  }));
+
+  // Math helpers
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, t) => { const x = clamp((t - a) / Math.max(1e-5, b - a)); return x * x * (3 - 2 * x); };
+  const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+  const easeOutQuint = x => 1 - Math.pow(1 - clamp(x), 5);
+  const spring = x => {
+    const t = clamp(x);
+    if (t === 0 || t === 1) return t;
+    return 1 - Math.exp(-7.0 * t) * Math.cos(11.0 * t);
+  };
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function txt(str, x, y, font, color = C.white, align = 'left', baseline = 'alphabetic', ls = 0, glow = null, glowBlur = 18) {
+    ctx.save();
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    if (ls && 'letterSpacing' in ctx) ctx.letterSpacing = `${ls}px`;
+    if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = glowBlur; }
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+
+  function drawCard(x, y, w, h, r, borderCol, fillCol = C.panel, glow = null, lw = 2.5) {
+    ctx.save();
+    if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 28; }
+    rr(x, y, w, h, r);
+    ctx.fillStyle = fillCol;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGlowOrb(x, y, r, color, label = '', sub = '') {
+    ctx.save();
+    const g = ctx.createRadialGradient(x, y, r * 0.1, x, y, r * 2.2);
+    g.addColorStop(0, color);
+    g.addColorStop(0.45, color + '88');
+    g.addColorStop(1, color + '00');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+
+    const body = ctx.createRadialGradient(x - r * 0.28, y - r * 0.28, r * 0.08, x, y, r);
+    body.addColorStop(0, '#FFFFFF');
+    body.addColorStop(0.32, color);
+    body.addColorStop(1, '#09101A');
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    if (label) {
+      txt(label, x, y + (sub ? -2 : 2), `800 ${Math.round(r * 0.62)}px InterTight`, '#070A10', 'center', 'middle');
+    }
+    if (sub) {
+      txt(sub, x, y + r + 30, '700 22px JetBrainsMono', color, 'center', 'alphabetic', 1.2);
+    }
+    ctx.restore();
+  }
+
+  function drawSparks(cx, cy, age, maxAge = 0.55, scale = 1.0, colOverride = null) {
+    if (age < 0 || age > maxAge) return;
+    const p = age / maxAge;
+    ctx.save();
+    ctx.globalAlpha = 1 - p;
+    sparkSeed.forEach(s => {
+      const dist = s.spd * scale * easeOut(p);
+      const x1 = cx + Math.cos(s.ang) * dist;
+      const y1 = cy + Math.sin(s.ang) * dist;
+      const x0 = x1 - Math.cos(s.ang) * s.len * (1 - p * 0.5);
+      const y0 = y1 - Math.sin(s.ang) * s.len * (1 - p * 0.5);
+      ctx.strokeStyle = colOverride || s.col;
+      ctx.lineWidth = 3.5 * (1 - p * 0.6);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    });
+    // Expanding shock ring
+    ctx.strokeStyle = colOverride || C.crimson;
+    ctx.lineWidth = 5 * (1 - p);
+    ctx.beginPath(); ctx.arc(cx, cy, 40 + 260 * scale * easeOut(p), 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBackground(t, accentCol = C.cyan, danger = 0) {
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Rich animated atmospheric pools (NOT flat black void!)
+    const px1 = W * 0.25 + Math.sin(t * 0.45) * 90;
+    const py1 = H * 0.32 + Math.cos(t * 0.35) * 70;
+    const g1 = ctx.createRadialGradient(px1, py1, 40, px1, py1, 680);
+    g1.addColorStop(0, danger > 0.2 ? 'rgba(255,71,105,0.22)' : 'rgba(44,230,255,0.14)');
+    g1.addColorStop(1, 'rgba(7,10,16,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+    const px2 = W * 0.78 + Math.cos(t * 0.40) * 80;
+    const py2 = H * 0.62 + Math.sin(t * 0.50) * 60;
+    const g2 = ctx.createRadialGradient(px2, py2, 40, px2, py2, 620);
+    g2.addColorStop(0, danger > 0.2 ? 'rgba(255,159,67,0.18)' : 'rgba(46,229,157,0.12)');
+    g2.addColorStop(1, 'rgba(7,10,16,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+    // Subtle moving perspective floor grid (depth cue like QC-U2-A, cleaner!)
+    ctx.save();
+    ctx.strokeStyle = danger > 0.2 ? 'rgba(255,71,105,0.11)' : 'rgba(44,230,255,0.08)';
+    ctx.lineWidth = 1.4;
+    const horizY = 1280;
+    for (let i = -8; i <= 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(W / 2 + i * 48, horizY);
+      ctx.lineTo(W / 2 + i * 190, H);
+      ctx.stroke();
+    }
+    const scroll = (t * 42) % 64;
+    for (let k = 0; k < 12; k++) {
+      const f = Math.pow((k * 64 + scroll) / (12 * 64), 1.65);
+      const y = horizY + f * (H - horizY);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Subtle floating data motes
+    ctx.save();
+    motes.forEach(m => {
+      const my = (m.y - t * m.sp + H * 2) % H;
+      const mx = m.x + Math.sin(t * 0.9 + m.ph) * 20;
+      ctx.globalAlpha = 0.22 + 0.14 * Math.sin(t * 2 + m.ph);
+      ctx.fillStyle = m.col;
+      ctx.beginPath(); ctx.arc(mx, my, m.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+
+    ctx.drawImage(grainCv, 0, 0, W, H);
+  }
+
+  // Exact 28-segment captions synced tightly to Bunty v4 MP3!
+  const CAPTIONS = [
+    { s: 0.00, e: 3.25, words: ['Do', 'threads', 'ek', 'saath', 'balance', 'update', 'karein,'], hi: ['threads', 'balance'] },
+    { s: 3.30, e: 5.20, words: ['toh', 'paisa', 'GAYAB', 'kyun', 'ho', 'jaata', 'hai?'], hi: ['GAYAB'] },
+    { s: 5.80, e: 8.85, words: ['Isi', 'bug', 'ko', 'kehte', 'hain', 'RACE', 'CONDITION!'], hi: ['RACE', 'CONDITION!'] },
+    { s: 9.08, e: 10.95, words: ['Maano', 'balance', 'hai', '₹1,000.'], hi: ['₹1,000.'] },
+    { s: 11.08, e: 12.82, words: ['Core', 'A', 'ne', 'padha', '₹1,000,'], hi: ['Core', 'A', '₹1,000,'] },
+    { s: 12.88, e: 13.95, words: ['₹200', 'nikaale...'], hi: ['₹200'] },
+    { s: 14.02, e: 17.80, words: ['save', 'se', 'pehle', 'Core', 'B', 'ne', 'bhi', '₹1,000', 'padh', 'liya!'], hi: ['Core', 'B', '₹1,000'] },
+    { s: 17.92, e: 20.68, words: ['Dono', 'apna', 'result', 'OVERWRITE', 'karte', 'hain', '—'], hi: ['OVERWRITE'] },
+    { s: 20.80, e: 22.98, words: ['ek', 'update', 'chupchaap', 'LOST!'], hi: ['LOST!'] },
+    { s: 23.16, e: 26.18, words: ['Jis', 'line', 'me', 'shared', 'memory', 'chhoote', 'hain,'], hi: ['shared', 'memory'] },
+    { s: 26.22, e: 27.72, words: ['woh', 'hai', 'CRITICAL', 'SECTION.'], hi: ['CRITICAL', 'SECTION.'] },
+    { s: 27.90, e: 29.88, words: ['Solution?', 'MUTEX', 'LOCK!'], hi: ['MUTEX', 'LOCK!'] },
+    { s: 30.02, e: 32.95, words: ['Shared', 'memory', 'par', 'ek', 'metal', 'GATE.'], hi: ['metal', 'GATE.'] },
+    { s: 33.04, e: 35.18, words: ['Core', 'A', 'andar', 'gaya,', 'gate', 'LOCK!'], hi: ['Core', 'A', 'LOCK!'] },
+    { s: 35.28, e: 37.42, words: ['Core', 'B', 'ko', 'bahar', 'WAIT', 'karna', 'padega'], hi: ['Core', 'B', 'WAIT'] },
+    { s: 37.48, e: 40.20, words: ['jab', 'tak', 'A', 'UNLOCK', 'na', 'kare.'], hi: ['UNLOCK'] },
+    { s: 40.42, e: 42.48, words: ['Exam', 'me', '4', 'LINES', 'yaad', 'rakho:'], hi: ['4', 'LINES'] },
+    { s: 42.66, e: 45.32, words: ['Race', 'Condition', '=', 'simultaneous', 'conflict,'], hi: ['Race', 'Condition'] },
+    { s: 45.45, e: 48.10, words: ['Critical', 'Section', '=', 'shared', 'zone,'], hi: ['Critical', 'Section'] },
+    { s: 48.25, e: 50.10, words: ['Mutex', '=', 'BINARY', 'LOCK'], hi: ['Mutex', 'BINARY', 'LOCK'] },
+    { s: 50.16, e: 52.22, words: ['sirf', '1', 'process', 'ek', 'baar', 'me!'], hi: ['1', 'process'] },
+    { s: 52.50, e: 54.48, words: ['Clean', 'diagram', 'notes', 'chahiye?'], hi: ['notes'] },
+    { s: 54.60, e: 56.92, words: ['Follow', 'karo,', 'comment', 'likho', 'MUTEX'], hi: ['MUTEX'] },
+    { s: 56.98, e: 58.20, words: ['seedha', 'DM', 'kar', 'dunga!'], hi: ['DM'] },
+  ];
+
+  function drawCaptions(t) {
+    const cap = CAPTIONS.find(c => t >= c.s && t <= c.e);
+    if (!cap) return;
+    const enter = smooth(cap.s, cap.s + 0.12, t);
+    const exit = 1 - smooth(cap.e - 0.10, cap.e, t);
+    const a = Math.min(enter, exit);
+    const prog = clamp((t - cap.s) / Math.max(0.05, cap.e - cap.s));
+    const activeIdx = Math.min(cap.words.length - 1, Math.floor(prog * cap.words.length));
+
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = '800 46px InterTight';
+    const sp = 14, maxW = 910;
+    const lines = [[]];
+    let lw = 0;
+    cap.words.forEach((w, idx) => {
+      const mw = ctx.measureText(w).width;
+      if (lw > 0 && lw + sp + mw > maxW) { lines.push([]); lw = 0; }
+      lines[lines.length - 1].push({ w, idx, mw });
+      lw += (lw > 0 ? sp : 0) + mw;
+    });
+
+    const boxH = lines.length === 1 ? 94 : 148;
+    const boxY = 1522 - (lines.length === 2 ? 22 : 0);
+    // Clean sleek dark glass caption strip (high contrast over moving floor grid!)
+    drawCard(64, boxY, 952, boxH, 24, 'rgba(255,255,255,0.12)', 'rgba(8,12,20,0.82)', null, 1.5);
+
+    const startY = boxY + (lines.length === 1 ? 62 : 58);
+    lines.forEach((ln, li) => {
+      const totW = ln.reduce((s, o, i) => s + o.mw + (i > 0 ? sp : 0), 0);
+      let x = W / 2 - totW / 2;
+      const y = startY + li * 58;
+      ln.forEach(o => {
+        const isHi = cap.hi.includes(o.w);
+        const isAct = o.idx === activeIdx;
+        const col = isHi ? C.gold : (isAct ? C.cyan : (o.idx < activeIdx ? C.white : 'rgba(246,248,252,0.52)'));
+        ctx.fillStyle = col;
+        ctx.shadowColor = isHi ? C.gold : (isAct ? C.cyan : 'transparent');
+        ctx.shadowBlur = (isHi || isAct) ? 16 : 0;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(o.w, x, y);
+        ctx.shadowBlur = 0;
+        x += o.mw + sp;
+      });
+    });
+    ctx.restore();
+  }
+
+  function drawChrome(t) {
+    // Sleek minimal progress track (just like QC-U2-A!)
+    const p = clamp(t / DURATION);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(72, 108, 936, 4);
+    const pg = ctx.createLinearGradient(72, 0, 1008, 0);
+    pg.addColorStop(0, C.cyan);
+    pg.addColorStop(0.55, C.gold);
+    pg.addColorStop(1, C.emerald);
+    ctx.fillStyle = pg;
+    ctx.fillRect(72, 108, 936 * p, 4);
+    // Glowing progress dot
+    ctx.save();
+    ctx.shadowColor = C.gold; ctx.shadowBlur = 12;
+    ctx.fillStyle = C.white;
+    ctx.beginPath(); ctx.arc(72 + 936 * p, 110, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    const sec = t < 8.95 ? 0 : t < 23.0 ? 1 : t < 27.75 ? 2 : t < 40.25 ? 3 : t < 52.3 ? 4 : 5;
+    txt('OS · RACE CONDITION & MUTEX', 72, 148, '700 20px JetBrainsMono', C.muted, 'left', 'alphabetic', 1.6);
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i === sec ? C.gold : 'rgba(255,255,255,0.20)';
+      ctx.beginPath(); ctx.arc(898 + i * 22, 141, i === sec ? 5.5 : 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    txt('RTMNU · BCSE4T12 · 7M PYQ', 72, 1742, '500 17px JetBrainsMono', 'rgba(255,255,255,0.28)', 'left', 'alphabetic', 1.4);
+    txt('@BRO.DEV404', 1008, 1742, '700 17px JetBrainsMono', 'rgba(255,209,102,0.52)', 'right', 'alphabetic', 1.6);
+  }
+
+  // Camera shake on impact beats!
+  function getShake(t) {
+    let amp = 0;
+    if (t >= 5.82 && t < 6.32) amp = Math.max(amp, 12 * Math.exp(-(t - 5.82) * 9));
+    if (t >= 18.00 && t < 18.55) amp = Math.max(amp, 14 * Math.exp(-(t - 18.00) * 8.5));
+    if (t >= 20.86 && t < 21.35) amp = Math.max(amp, 11 * Math.exp(-(t - 20.86) * 9));
+    if (t >= 34.30 && t < 34.90) amp = Math.max(amp, 18 * Math.exp(-(t - 34.30) * 8.0));
+    if (t >= 35.63 && t < 36.00) amp = Math.max(amp, 8 * Math.exp(-(t - 35.63) * 12));
+    if (amp < 0.2) return { x: 0, y: 0 };
+    return { x: Math.sin(t * 95) * amp, y: Math.cos(t * 117) * amp * 0.7 };
+  }
+
+  // =========================================================================
+  // SCENE 1 · SHOCK HOOK: ₹600 vs ₹800 CLASH (0.00 -> 8.95s)
+  // Modeled directly on QC-U1-A's 622-view "10,000 YEARS vs 3 MINUTES" shock hook!
+  // =========================================================================
+  function sceneHook(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    const slam = smooth(5.78, 6.28, t);
+
+    // Phase 1A: Giant FULL-BLEED comparison clash (Frame 0 instant energy!)
+    if (slam < 0.99) {
+      ctx.save();
+      ctx.globalAlpha *= (1 - slam);
+
+      txt('BANK BALANCE GLITCH', 540, 260, '700 22px JetBrainsMono', C.cyan, 'center', 'alphabetic', 3.0);
+      txt('₹1,000 − 200 − 200 =', 540, 344, '800 66px InterTight', C.white, 'center', 'alphabetic');
+      txt('WHERE DID ₹200 GO?!', 540, 422, '800 62px InterTight', C.gold, 'center', 'alphabetic', 0.5, C.gold, 24);
+
+      // Top giant bar card: EXPECTED ₹600
+      const pTop = easeOut(smooth(0.0, 1.3, t));
+      drawCard(72, 505, 936, 265, 28, C.emerald, 'rgba(10,32,26,0.92)', C.emerald + '55', 3);
+      txt('EXPECTED BALANCE (NO BUG)', 116, 566, '700 23px JetBrainsMono', C.emerald, 'left', 'alphabetic', 1.8);
+      const expVal = Math.round(lerp(1000, 600, pTop));
+      txt(`₹${expVal.toLocaleString('en-IN')}`, 116, 682, '800 108px InterTight', C.white, 'left', 'alphabetic', 0, C.emerald, 14);
+      txt('−₹200  ·  −₹200', 964, 668, '700 28px JetBrainsMono', C.emerald, 'right', 'alphabetic');
+      // Animated bar
+      rr(116, 712, 848, 28, 14); ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill();
+      rr(116, 712, 848 * lerp(1.0, 0.60, pTop), 28, 14); ctx.fillStyle = C.emerald; ctx.fill();
+
+      // Glowing VS badge between giant cards
+      ctx.save();
+      ctx.shadowColor = C.gold; ctx.shadowBlur = 24;
+      ctx.fillStyle = C.gold;
+      ctx.beginPath(); ctx.arc(540, 816, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      txt('VS', 540, 818, '800 30px InterTight', '#070A10', 'center', 'middle');
+
+      // Bottom giant bar card: ACTUAL ₹800!
+      const pBot = easeOut(smooth(0.15, 1.55, t));
+      const pulse = 0.72 + 0.28 * Math.sin(t * 10);
+      drawCard(72, 862, 936, 265, 28, C.crimson, 'rgba(38,12,20,0.92)', C.crimson + '77', 3.5);
+      txt('ACTUAL BALANCE (TWO THREADS)', 116, 922, '700 23px JetBrainsMono', C.crimson, 'left', 'alphabetic', 1.8);
+      const actVal = Math.round(lerp(1000, 800, pBot));
+      txt(`₹${actVal.toLocaleString('en-IN')}!`, 116, 1038, '800 108px InterTight', C.white, 'left', 'alphabetic', 0, C.crimson, 20);
+      if (t > 1.0) {
+        const bIn = spring(smooth(1.0, 1.45, t));
+        ctx.save();
+        ctx.translate(808, 1004);
+        ctx.scale(bIn, bIn);
+        rr(-154, -36, 308, 72, 16);
+        ctx.fillStyle = `rgba(255,71,105,${(0.24 + 0.14 * pulse).toFixed(2)})`; ctx.fill();
+        ctx.strokeStyle = C.crimson; ctx.lineWidth = 2.5; ctx.stroke();
+        txt('₹200 VANISHED?!', 0, 2, '800 28px JetBrainsMono', C.crimson, 'center', 'middle', 1);
+        ctx.restore();
+      }
+      rr(116, 1068, 848, 28, 14); ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill();
+      rr(116, 1068, 848 * lerp(1.0, 0.80, pBot), 28, 14); ctx.fillStyle = C.crimson; ctx.fill();
+
+      // Animated colliding orbs bouncing cleanly off SHARED core (ZERO label overlap!)
+      const race = clamp((t % 2.4) / 2.4);
+      const bounce = race < 0.55 ? easeOut(race / 0.55) : 1 - easeOut((race - 0.55) / 0.45) * 0.55;
+      const ax = lerp(190, 442, bounce);
+      const bx = lerp(890, 638, bounce);
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(190, 1300); ctx.lineTo(890, 1300); ctx.stroke();
+      drawGlowOrb(540, 1300, 46, C.gold, '₹', 'SHARED');
+      drawGlowOrb(ax, 1300, 34, C.cyan, 'T1', '');
+      drawGlowOrb(bx, 1300, 34, C.amber, 'T2', '');
+      txt('CORE A', 190, 1368, '700 20px JetBrainsMono', C.cyan, 'center', 'alphabetic', 1.2);
+      txt('CORE B', 890, 1368, '700 20px JetBrainsMono', C.amber, 'center', 'alphabetic', 1.2);
+      if (race > 0.50) drawSparks(540, 1300, (race - 0.50) * 1.1, 0.45, 0.72, C.crimson);
+
+      ctx.restore();
+    }
+
+    // Phase 1B: Collision Slam -> Giant RACE CONDITION Hero!
+    if (slam > 0.01) {
+      ctx.save();
+      ctx.globalAlpha *= slam;
+      const sc = lerp(1.18, 1.0, easeOutQuint(slam));
+      ctx.translate(540, 740);
+      ctx.scale(sc, sc);
+      ctx.translate(-540, -740);
+
+      // Giant pulsing collision core
+      drawGlowOrb(540, 620, 118, C.crimson, '!', '');
+      drawGlowOrb(330 + Math.sin(t * 7) * 18, 620, 54, C.cyan, 'T1', 'CORE A');
+      drawGlowOrb(750 - Math.sin(t * 7) * 18, 620, 54, C.amber, 'T2', 'CORE B');
+      drawSparks(540, 620, t - 5.84, 0.9, 1.45, C.crimson);
+
+      txt('OS CONCURRENCY BUG · 7M PYQ', 540, 910, '700 24px JetBrainsMono', C.gold, 'center', 'alphabetic', 2.6);
+      txt('RACE', 540, 1052, '800 132px InterTight', C.white, 'center', 'alphabetic', 2, C.crimson, 30);
+      txt('CONDITION', 540, 1178, '800 116px InterTight', C.crimson, 'center', 'alphabetic', 2, C.crimson, 32);
+
+      drawCard(220, 1254, 640, 78, 39, C.gold, 'rgba(38,28,10,0.85)', C.gold + '44', 2.5);
+      txt('★  2 THREADS · 1 SHARED MEMORY  ★', 540, 1302, '700 24px JetBrainsMono', C.gold, 'center', 'alphabetic', 1.4);
+
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SCENE 2 · LIVE COLLISION RACE SIMULATOR (8.95 -> 23.00s)
+  // =========================================================================
+  function sceneRace(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    txt('SIMULTANEOUS OVERWRITE', 540, 232, '700 22px JetBrainsMono', C.crimson, 'center', 'alphabetic', 2.8);
+    txt('Watch ₹200 Vanish Live', 540, 306, '800 66px InterTight', C.white, 'center', 'alphabetic');
+
+    // Stage: Giant Vault Center + Core A Left + Core B Right (y=380..910)
+    const vx = 540, vy = 625;
+    const staleAlert = smooth(14.05, 14.50, t);
+    const crashed = t >= 18.00;
+    const lost = t >= 20.85;
+
+    // Fiber data tracks linking Core A -> Vault <- Core B
+    ctx.save();
+    ctx.strokeStyle = 'rgba(44,230,255,0.28)'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(195, vy); ctx.lineTo(vx - 115, vy); ctx.stroke();
+    ctx.strokeStyle = staleAlert > 0.2 ? 'rgba(255,71,105,0.45)' : 'rgba(255,159,67,0.28)'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(885, vy); ctx.lineTo(vx + 115, vy); ctx.stroke();
+    ctx.restore();
+
+    // Central Giant Bank Vault
+    const vCol = lost ? C.crimson : (staleAlert > 0.2 ? C.amber : C.gold);
+    const vScale = crashed && t < 18.5 ? 1 + Math.sin((t - 18.0) * 40) * Math.exp(-(t - 18.0) * 9) * 0.12 : 1.0;
+    ctx.save();
+    ctx.translate(vx, vy);
+    ctx.scale(vScale, vScale);
+    ctx.strokeStyle = vCol + '55'; ctx.lineWidth = 6;
+    ctx.setLineDash([16, 12]);
+    ctx.rotate(t * 0.4);
+    ctx.beginPath(); ctx.arc(0, 0, 152, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.rotate(-t * 0.4);
+    drawCard(-132, -132, 264, 264, 42, vCol, '#0E1522', vCol + '66', 4.5);
+    txt('VAULT', 0, -68, '700 22px JetBrainsMono', C.muted, 'center', 'alphabetic', 2.4);
+    const dispBal = crashed ? '₹800' : '₹1,000';
+    txt(dispBal, 0, 18, '800 72px InterTight', lost ? C.crimson : C.white, 'center', 'middle', 0, vCol, 18);
+    txt(lost ? 'UPDATE LOST!' : (staleAlert > 0.2 ? 'NO LOCK!' : 'SHARED RAM'), 0, 88, '700 21px JetBrainsMono', vCol, 'center', 'alphabetic', 1.4);
+    ctx.restore();
+
+    // Core A & Core B Stations
+    drawGlowOrb(165, vy, 58, C.cyan, 'A', 'CORE A');
+    drawGlowOrb(915, vy, 58, C.amber, 'B', 'CORE B');
+
+    // Moving Token Physics synced to Bunty's narration!
+    // Core A reads at 11.13 -> arrives home 12.1 -> computes 800 -> shoots back at 17.3->18.0!
+    if (t >= 11.0 && t < 18.15) {
+      let ax, labelA = '₹1,000';
+      if (t < 11.95) ax = lerp(vx - 110, 225, easeOut(smooth(11.05, 11.95, t)));
+      else if (t < 17.15) { ax = 225; labelA = t >= 12.95 ? '₹800' : '₹1,000'; }
+      else { ax = lerp(225, vx - 70, easeOut(smooth(17.15, 18.02, t))); labelA = '₹800'; }
+      drawCard(ax - 70, vy - 118, 140, 56, 14, C.cyan, '#09222D', C.cyan + '66', 2.5);
+      txt(labelA, ax, vy - 82, '800 28px JetBrainsMono', C.cyan, 'center', 'alphabetic');
+      ctx.fillStyle = C.cyan;
+      ctx.beginPath(); ctx.arc(ax, vy, 16, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Core B reads STALE ₹1,000 at 14.08 -> shoots back & OVERWRITES at 18.02!
+    if (t >= 14.0 && t < 18.25) {
+      let bx, labelB = '₹1,000!';
+      if (t < 15.2) bx = lerp(vx + 110, 855, easeOut(smooth(14.05, 15.2, t)));
+      else if (t < 17.25) { bx = 855; labelB = t >= 16.0 ? '₹800' : 'STALE ₹1K!'; }
+      else { bx = lerp(855, vx + 70, easeOut(smooth(17.25, 18.08, t))); labelB = '₹800'; }
+      drawCard(bx - 88, vy - 118, 176, 56, 14, C.crimson, '#2D0D17', C.crimson + '77', 2.5);
+      txt(labelB, bx, vy - 82, '800 26px JetBrainsMono', C.crimson, 'center', 'alphabetic');
+      ctx.fillStyle = C.amber;
+      ctx.beginPath(); ctx.arc(bx, vy, 16, 0, Math.PI * 2); ctx.fill();
+    }
+
+    drawSparks(vx, vy, t - 18.02, 0.72, 1.35, C.crimson);
+    drawSparks(vx, vy, t - 20.88, 0.65, 1.15, C.gold);
+
+    // Big readable Live Trace Ledger right below vault (y=935..1435)
+    drawCard(72, 932, 936, 496, 26, 'rgba(255,255,255,0.14)', 'rgba(11,16,26,0.92)', null, 2);
+    txt('STEP', 112, 988, '700 20px JetBrainsMono', C.muted, 'left', 'alphabetic', 1.4);
+    txt('CORE A (T1)', 215, 988, '700 20px JetBrainsMono', C.cyan, 'left', 'alphabetic', 1.4);
+    txt('CORE B (T2)', 520, 988, '700 20px JetBrainsMono', C.amber, 'left', 'alphabetic', 1.4);
+    txt('DB', 964, 988, '700 20px JetBrainsMono', C.gold, 'right', 'alphabetic', 1.4);
+    ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(72, 1006, 936, 2);
+
+    const rows = [
+      { t0: 9.14,  n: '01', a: 'READ → ₹1,000',  b: 'idle',            db: '₹1,000', hi: false },
+      { t0: 12.95, n: '02', a: 'SUB 200 → ₹800', b: 'idle',            db: '₹1,000', hi: false },
+      { t0: 14.08, n: '03', a: '(not saved)',    b: 'READ → ₹1,000!',  db: '₹1,000', hi: true  },
+      { t0: 17.99, n: '04', a: 'WRITE → ₹800',   b: 'OVERWRITE ₹800!', db: '₹800 !', hi: true  },
+    ];
+    rows.forEach((r, i) => {
+      const a = easeOut(smooth(r.t0, r.t0 + 0.30, t));
+      if (a <= 0.01) return;
+      const ry = 1008 + i * 76;
+      ctx.save();
+      ctx.globalAlpha *= a;
+      if (r.hi) { ctx.fillStyle = 'rgba(255,71,105,0.14)'; ctx.fillRect(74, ry + 2, 932, 72); }
+      if (i > 0) { ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(96, ry, 888, 1.5); }
+      const ty = ry + 48;
+      txt(r.n, 112, ty, '700 24px JetBrainsMono', C.muted);
+      txt(r.a, 215, ty, '700 25px JetBrainsMono', C.white);
+      txt(r.b, 520, ty, '700 25px JetBrainsMono', r.hi ? C.crimson : C.muted);
+      txt(r.db, 964, ty, '800 28px JetBrainsMono', r.hi ? C.crimson : C.gold, 'right');
+      ctx.restore();
+    });
+
+    if (lost) {
+      const vIn = spring(smooth(20.75, 21.20, t));
+      ctx.save();
+      ctx.translate(540, 1372);
+      ctx.scale(vIn, vIn);
+      rr(-452, -48, 904, 96, 18);
+      ctx.fillStyle = C.crimson; ctx.fill();
+      txt('EXPECTED ₹600  ·  ACTUAL ₹800  ·  −₹200 LOST', 0, 3, '800 29px JetBrainsMono', C.white, 'center', 'middle', 0.8);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SCENE 3 · CRITICAL SECTION LASER VAULT (23.00 -> 27.75s)
+  // =========================================================================
+  function sceneCritical(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    txt('THE DANGER ZONE', 540, 232, '700 22px JetBrainsMono', C.gold, 'center', 'alphabetic', 2.8);
+    txt('CRITICAL SECTION', 540, 316, '800 78px InterTight', C.gold, 'center', 'alphabetic', 1, C.gold, 26);
+
+    // Huge pulsing Hazard Shared Memory Vault (y=390..870)
+    const pulse = 0.65 + 0.35 * Math.sin(t * 9);
+    const vx = 540, vy = 630;
+    ctx.save();
+    // Diagonal warning chevrons clipped cleanly inside outer band
+    rr(112, 392, 856, 468, 36);
+    ctx.fillStyle = 'rgba(30,22,10,0.88)'; ctx.fill();
+    ctx.clip();
+    ctx.strokeStyle = `rgba(255,209,102,${(0.16 * pulse).toFixed(2)})`;
+    ctx.lineWidth = 28;
+    const shift = (t * 60) % 72;
+    for (let x = -400; x < 1400; x += 72) {
+      ctx.beginPath(); ctx.moveTo(x + shift, 380); ctx.lineTo(x + shift - 220, 880); ctx.stroke();
+    }
+    ctx.restore();
+    rr(112, 392, 856, 468, 36);
+    ctx.strokeStyle = C.gold; ctx.lineWidth = 4; ctx.stroke();
+
+    drawGlowOrb(vx, vy, 96, C.gold, 'RAM', '');
+    drawGlowOrb(235 + Math.sin(t * 6) * 20, vy, 46, C.cyan, 'T1', '');
+    drawGlowOrb(845 - Math.sin(t * 6) * 20, vy, 46, C.amber, 'T2', '');
+    // Animated red dashed arrows pointing right into gold core
+    ctx.save();
+    ctx.strokeStyle = C.crimson; ctx.lineWidth = 5; ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.moveTo(295, vy); ctx.lineTo(422, vy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(785, vy); ctx.lineTo(658, vy); ctx.stroke();
+    ctx.restore();
+    txt('balance = ₹1,000', 540, 808, '800 38px JetBrainsMono', C.gold, 'center', 'alphabetic');
+
+    // Giant crisp live-scanning C Code Card below!
+    drawCard(72, 926, 936, 470, 26, C.crimson, 'rgba(12,16,26,0.95)', C.crimson + '44', 3);
+    txt('withdraw.c', 118, 988, '700 22px JetBrainsMono', C.muted);
+    txt('⚠ ONLY 1 THREAD ALLOWED', 962, 988, '700 21px JetBrainsMono', C.crimson, 'right', 'alphabetic', 1.2);
+    ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(72, 1012, 936, 2);
+
+    const scanY = 1138 + Math.sin((t - 23.0) * 3.8) * 52;
+    ctx.fillStyle = 'rgba(255,71,105,0.18)';
+    ctx.fillRect(76, 1110, 928, 178);
+    ctx.fillStyle = C.crimson;
+    ctx.fillRect(76, 1110, 10, 178);
+    // Moving laser scanline
+    const lg = ctx.createLinearGradient(0, scanY - 12, 0, scanY + 12);
+    lg.addColorStop(0, 'rgba(255,71,105,0)');
+    lg.addColorStop(0.5, 'rgba(255,71,105,0.45)');
+    lg.addColorStop(1, 'rgba(255,71,105,0)');
+    ctx.fillStyle = lg; ctx.fillRect(76, scanY - 12, 928, 24);
+
+    txt('01  void withdraw(int amt) {', 118, 1078, '500 32px JetBrainsMono', C.muted);
+    txt('02    int tmp = balance;', 118, 1178, '700 35px JetBrainsMono', C.white);
+    txt('03    balance = tmp - amt;', 118, 1254, '800 35px JetBrainsMono', C.crimson, 'left', 'alphabetic', 0, C.crimson, 14);
+    txt('04  }', 118, 1344, '500 32px JetBrainsMono', C.muted);
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SCENE 4 · LIVE ANIMATED 3D STEEL MUTEX BLAST GATE (27.75 -> 40.25s)
+  // ZERO clipping — procedurally animated interlocking vault doors @ 60 fps!
+  // =========================================================================
+  function sceneMutex(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Beat 4A: Tension Drop Reveal ("Solution? Mutex Lock!")
+    if (t < 30.05) {
+      const outA = 1 - smooth(29.65, 30.05, t);
+      ctx.save();
+      ctx.globalAlpha *= outA;
+      const inB = spring(smooth(28.55, 29.15, t));
+
+      // Subtle glowing padlock emblem behind MUTEX LOCK reveal
+      ctx.save();
+      ctx.translate(540, 680);
+      ctx.globalAlpha *= 0.24 * clamp(inB);
+      ctx.strokeStyle = C.emerald; ctx.lineWidth = 24;
+      ctx.beginPath(); ctx.arc(0, -145, 110, Math.PI, 0); ctx.stroke();
+      rr(-165, -145, 330, 290, 44);
+      ctx.stroke();
+      ctx.restore();
+
+      txt('THE FIX', 540, 560, '700 26px JetBrainsMono', C.emerald, 'center', 'alphabetic', 4.0);
+      ctx.save();
+      ctx.translate(540, 720);
+      ctx.scale(inB, inB);
+      txt('MUTEX', 0, 0, '800 148px InterTight', C.white, 'center', 'middle', 2, C.emerald, 36);
+      txt('LOCK', 0, 128, '800 128px InterTight', C.emerald, 'center', 'middle', 3, C.emerald, 34);
+      ctx.restore();
+
+      drawCard(240, 990, 600, 86, 43, C.emerald, 'rgba(10,36,28,0.88)', C.emerald + '55', 3);
+      txt('BINARY GATE  ·  0 FREE / 1 LOCKED', 540, 1043, '700 25px JetBrainsMono', C.emerald, 'center', 'alphabetic', 1.4);
+      ctx.restore();
+    }
+
+    // Beat 4B: Live Physical Vault Gate Animation!
+    if (t >= 29.65) {
+      const inG = easeOut(smooth(29.65, 30.15, t));
+      ctx.save();
+      ctx.globalAlpha *= inG;
+
+      // Timeline:
+      // 30.00 - 33.10: Doors OPEN (LOCK=0)
+      // 33.10 - 34.28: Core A glides smoothly inside Vault!
+      // 34.31: Heavy STEEL BLAST DOORS SLAM SHUT (LOCK=1)!
+      // 35.65 & 37.10: Core B shoots in and PHYSICALLY BOUNCES off shield!
+      // 39.18: Core A finishes (₹800 ✓), Doors slide OPEN (LOCK=0), Core B enters -> ₹600 ✓!
+      const closeP = spring(smooth(34.18, 34.42, t));
+      const openP = easeOutQuint(smooth(39.05, 39.50, t));
+      const doorAmt = t < 39.05 ? clamp(closeP, 0, 1.04) : (1 - openP);
+      const isLocked = t >= 34.30 && t < 39.18;
+
+      txt(isLocked ? 'MUTEX HELD · LOCK = 1' : 'MUTEX FREE · LOCK = 0', 540, 228, '700 24px JetBrainsMono', isLocked ? C.crimson : C.emerald, 'center', 'alphabetic', 2.4);
+      txt(isLocked ? 'Core B Physically Blocked!' : (t >= 39.20 ? 'Unlocked — ₹600 Correct!' : 'Shared Memory Metal Gate'), 540, 304, '800 58px InterTight', C.white, 'center', 'alphabetic');
+
+      const vx = 540, vy = 770;
+      const vw = 430, vh = 480;
+
+      // Track lines leading into vault
+      ctx.strokeStyle = 'rgba(44,230,255,0.28)'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(80, vy); ctx.lineTo(vx - vw / 2, vy); ctx.stroke();
+      ctx.strokeStyle = isLocked ? 'rgba(255,71,105,0.38)' : 'rgba(255,159,67,0.30)'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(1000, vy); ctx.lineTo(vx + vw / 2, vy); ctx.stroke();
+
+      // Interior Vault Chamber (Critical Section!)
+      drawCard(vx - vw / 2, vy - vh / 2, vw, vh, 36, C.gold, '#0F1622', C.gold + '44', 4);
+      txt('CRITICAL SECTION', vx, vy - 170, '700 20px JetBrainsMono', C.gold, 'center', 'alphabetic', 1.8);
+      const finalBal = t >= 39.65 ? '₹600 ✓' : (t >= 37.8 ? '₹800 ✓' : '₹1,000');
+      txt(finalBal, vx, vy - 45, '800 78px InterTight', t >= 39.65 ? C.emerald : C.white, 'center', 'middle', 0, C.gold, 16);
+
+      // Core A Orb (moves inside lower chamber bay -> works -> exits!)
+      let ax = 155, ay = vy;
+      if (t >= 32.8 && t < 34.3) {
+        const p = easeOut(smooth(32.8, 33.9, t));
+        ax = lerp(155, vx - 30, p);
+        ay = lerp(vy, vy + 112, p);
+      } else if (t >= 34.3 && t < 38.9) { ax = vx; ay = vy + 112; }
+      else if (t >= 38.9) {
+        const p = easeOut(smooth(38.9, 39.6, t));
+        ax = lerp(vx, 155, p);
+        ay = lerp(vy + 112, vy, p);
+      }
+      drawGlowOrb(ax, ay, 48, C.cyan, 'A', t >= 34.3 && t < 38.9 ? 'WORKING…' : (t >= 38.9 ? 'DONE ✓' : 'CORE A'));
+
+      // Twin Heavy Steel Blast Doors (Left & Right halves sliding smoothly inside chamber frame!)
+      ctx.save();
+      rr(vx - vw / 2 + 4, vy - vh / 2 + 4, vw - 8, vh - 8, 32);
+      ctx.clip();
+      const halfW = (vw / 2) * clamp(doorAmt, 0, 1.0);
+      if (halfW > 2) {
+        // Left steel door
+        const lgL = ctx.createLinearGradient(vx - vw/2, 0, vx - vw/2 + halfW, 0);
+        lgL.addColorStop(0, '#1C2536'); lgL.addColorStop(0.85, '#2E3B52'); lgL.addColorStop(1, C.crimson);
+        ctx.fillStyle = lgL;
+        ctx.fillRect(vx - vw / 2, vy - vh / 2, halfW, vh);
+        // Right steel door
+        const lgR = ctx.createLinearGradient(vx + vw/2 - halfW, 0, vx + vw/2, 0);
+        lgR.addColorStop(0, C.crimson); lgR.addColorStop(0.15, '#2E3B52'); lgR.addColorStop(1, '#1C2536');
+        ctx.fillStyle = lgR;
+        ctx.fillRect(vx + vw / 2 - halfW, vy - vh / 2, halfW, vh);
+        // Diagonal industrial caution stripes across closed steel!
+        ctx.strokeStyle = 'rgba(255,71,105,0.22)'; ctx.lineWidth = 22;
+        for (let yy = -260; yy < 320; yy += 64) {
+          ctx.beginPath(); ctx.moveTo(vx - vw/2, vy + yy); ctx.lineTo(vx - vw/2 + halfW, vy + yy - 50); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(vx + vw/2 - halfW, vy + yy - 50); ctx.lineTo(vx + vw/2, vy + yy); ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Center glowing LOCK reactor ring on seam when locked!
+      if (isLocked) {
+        ctx.save();
+        ctx.shadowColor = C.crimson; ctx.shadowBlur = 34;
+        ctx.fillStyle = '#2A0D18';
+        ctx.beginPath(); ctx.arc(vx, vy, 74, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = C.crimson; ctx.lineWidth = 6; ctx.stroke();
+        ctx.restore();
+        txt('LOCK', vx, vy - 12, '800 32px JetBrainsMono', C.crimson, 'center', 'middle', 2);
+        txt('= 1', vx, vy + 24, '800 30px JetBrainsMono', C.white, 'center', 'middle');
+      }
+
+      // Core B Orb (launches -> PHYSICALLY BOUNCES off shield at 35.65 & 37.10 -> enters at 39.25!)
+      let bx = 925, by = vy;
+      if (t >= 35.1 && t < 35.65) bx = lerp(925, vx + vw / 2 + 52, easeOut(smooth(35.1, 35.65, t)));
+      else if (t >= 35.65 && t < 36.45) bx = lerp(vx + vw / 2 + 52, 915, easeOut(smooth(35.65, 36.45, t)));
+      else if (t >= 36.45 && t < 37.10) bx = lerp(915, vx + vw / 2 + 52, easeOut(smooth(36.45, 37.10, t)));
+      else if (t >= 37.10 && t < 39.18) { bx = lerp(vx + vw / 2 + 52, 920, easeOut(smooth(37.10, 37.85, t))); by = vy + Math.sin(t * 7) * 16; }
+      else if (t >= 39.18) {
+        const p = easeOut(smooth(39.18, 39.75, t));
+        bx = lerp(920, vx, p);
+        by = lerp(vy, vy + 112, p);
+      }
+      drawGlowOrb(bx, by, 48, C.amber, 'B', isLocked && t >= 35.3 ? 'BLOCKED!' : (t >= 39.3 ? 'ENTERING ✓' : 'CORE B'));
+
+      // Shield impact sparks on Slam & both Core B bounces!
+      drawSparks(vx, vy, t - 34.31, 0.72, 1.45, C.crimson);
+      drawSparks(vx + vw / 2, vy, t - 35.65, 0.50, 0.95, C.amber);
+      drawSparks(vx + vw / 2, vy, t - 37.10, 0.48, 0.85, C.amber);
+
+      // Big Status Pill Strip at Bottom Stage (y=1150..1380)
+      drawCard(72, 1138, 444, 152, 24, isLocked ? C.crimson : C.emerald, isLocked ? 'rgba(42,12,20,0.88)' : 'rgba(10,36,28,0.88)', null, 3);
+      txt('STATE', 112, 1192, '700 20px JetBrainsMono', C.muted);
+      txt(isLocked ? 'LOCKED (1)' : 'UNLOCKED (0)', 112, 1252, '800 44px InterTight', isLocked ? C.crimson : C.emerald);
+
+      drawCard(564, 1138, 444, 152, 24, C.gold, 'rgba(22,22,16,0.88)', null, 3);
+      txt('RULE', 604, 1192, '700 20px JetBrainsMono', C.muted);
+      txt(t >= 39.2 ? 'CORE B NEXT →' : '1 THREAD MAX', 604, 1252, '800 44px InterTight', C.gold);
+
+      txt(t >= 39.2 ? 'Zero lost update · Final = ₹600 ✓' : 'Each thread takes turns inside the gate.', 540, 1378, '700 26px Inter', C.emerald, 'center');
+
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SCENE 5 · 4-CARD RAPID EXAM SLAM (40.25 -> 52.30s)
+  // =========================================================================
+  function sceneExam(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    txt('7-MARK EXAM CHEAT-CODE', 540, 234, '700 24px JetBrainsMono', C.gold, 'center', 'alphabetic', 2.6);
+    txt('Remember These 4 Lines', 540, 314, '800 66px InterTight', C.white, 'center', 'alphabetic');
+
+    const cards = [
+      { t0: 42.68, n: '01', term: 'RACE CONDITION',   sub: 'Simultaneous conflict on shared data', col: C.crimson },
+      { t0: 45.46, n: '02', term: 'CRITICAL SECTION', sub: 'Code zone touching shared memory',     col: C.gold    },
+      { t0: 48.26, n: '03', term: 'MUTEX LOCK',       sub: 'Binary gate: 0 free  ·  1 locked',     col: C.cyan    },
+      { t0: 50.18, n: '04', term: 'MUTUAL EXCLUSION', sub: 'Strictly 1 process at a time ✓',       col: C.emerald },
+    ];
+
+    cards.forEach((it, i) => {
+      const y = 396 + i * 246;
+      const p = smooth(it.t0 - 0.14, it.t0 + 0.36, t);
+      const s = spring(p);
+      const baseA = 0.14 + 0.86 * clamp(p);
+      const slideX = p <= 0.01 ? 0 : (1 - clamp(s)) * (i % 2 === 0 ? -48 : 48);
+
+      ctx.save();
+      ctx.globalAlpha *= baseA;
+      ctx.translate(slideX, 0);
+      drawCard(72, y, 936, 206, 28, it.col, 'rgba(13,18,30,0.94)', s > 0.7 ? it.col + '55' : null, 3.5);
+      // Bold glowing left bar
+      ctx.fillStyle = it.col;
+      rr(72, y, 18, 206, 9); ctx.fill();
+
+      txt(it.n, 126, y + 116, '800 58px JetBrainsMono', it.col, 'left', 'middle');
+      txt(it.term, 240, y + 86, '800 50px InterTight', C.white, 'left', 'alphabetic');
+      txt(it.sub, 240, y + 144, '600 30px Inter', C.muted, 'left', 'alphabetic');
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // SCENE 6 · OUTRO + COMMENT PUZZLE HOOK (52.30 -> 58.381s)
+  // =========================================================================
+  function sceneOutro(t, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    txt('FREE NOTES + DIAGRAMS', 540, 238, '700 24px JetBrainsMono', C.emerald, 'center', 'alphabetic', 2.6);
+    txt('Crack OS Unit 3!', 540, 326, '800 76px InterTight', C.white, 'center', 'alphabetic', 0, C.cyan, 20);
+
+    // Tilted Dark Blueprint Card Preview
+    const cIn = spring(smooth(52.40, 53.20, t));
+    ctx.save();
+    ctx.translate(540, 668);
+    ctx.rotate(lerp(-0.06, -0.025, cIn));
+    ctx.scale(lerp(0.88, 1.0, cIn), lerp(0.88, 1.0, cIn));
+    drawCard(-390, -256, 780, 512, 32, C.cyan, 'rgba(12,18,30,0.96)', C.cyan + '55', 3.5);
+    txt('OS · UNIT 03 — MUTEX CHEAT SHEET', -340, -190, '700 22px JetBrainsMono', C.cyan, 'left', 'alphabetic', 1.6);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(-340, -166, 680, 2);
+
+    // Mini visual diagram inside card
+    drawGlowOrb(-210, -28, 44, C.cyan, 'A', '');
+    drawCard(-102, -92, 204, 128, 20, C.gold, '#151D2B', null, 3);
+    txt('LOCK = 1', 0, -34, '800 26px JetBrainsMono', C.gold, 'center', 'middle');
+    txt('₹600 ✓', 0, 12, '800 32px InterTight', C.emerald, 'center', 'middle');
+    drawGlowOrb(210, -28, 44, C.amber, 'B', 'WAIT');
+
+    txt('mutex_lock(&m);', -340, 114, '700 28px JetBrainsMono', C.crimson);
+    txt('balance = balance - 200;', -340, 160, '700 28px JetBrainsMono', C.white);
+    txt('mutex_unlock(&m);', -340, 206, '700 28px JetBrainsMono', C.emerald);
+    ctx.restore();
+
+    // Big Follow + Comment MUTEX CTA
+    const cta = spring(smooth(54.35, 55.10, t));
+    ctx.save();
+    ctx.translate(540, 1146);
+    ctx.scale(cta, cta);
+    txt('FOLLOW  @bro.dev404', 0, -64, '800 48px InterTight', C.white, 'center', 'alphabetic', 1);
+    drawCard(-340, -26, 680, 114, 57, C.gold, C.gold, C.gold + '88', 2);
+    txt('COMMENT  “MUTEX”', 0, 32, '800 50px InterTight', '#070A10', 'center', 'middle', 1.5);
+    ctx.restore();
+
+    // Bonus Organic Comment Puzzle Strip (drives REAL IG/YT comments!)
+    const pz = easeOut(smooth(55.4, 56.0, t));
+    ctx.save();
+    ctx.globalAlpha *= pz;
+    drawCard(104, 1300, 872, 116, 22, C.cyan, 'rgba(10,24,34,0.88)', null, 2);
+    txt('QUICK TEST:  Bina lock ke ₹1000 − 200 − 200 = ?', 540, 1348, '700 25px Inter', C.white, 'center');
+    txt('₹600 ya ₹800?  Comment mein answer batao! ↓', 540, 1388, '700 25px JetBrainsMono', C.cyan, 'center');
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function renderFrame(tRaw) {
+    const t = clamp(tRaw, 0, DURATION);
+    const danger = (t >= 5.75 && t < 8.95) || (t >= 14.0 && t < 23.0) || (t >= 34.3 && t < 39.2) ? 1 : 0;
+    const sh = getShake(t);
+
+    drawBackground(t, C.cyan, danger);
+
+    ctx.save();
+    ctx.translate(sh.x, sh.y);
+
+    const s1 = 1 - smooth(8.70, 9.02, t);
+    const s2 = smooth(8.78, 9.10, t) * (1 - smooth(22.74, 23.06, t));
+    const s3 = smooth(22.82, 23.14, t) * (1 - smooth(27.52, 27.84, t));
+    const s4 = smooth(27.60, 27.92, t) * (1 - smooth(40.00, 40.32, t));
+    const s5 = smooth(40.08, 40.40, t) * (1 - smooth(52.06, 52.38, t));
+    const s6 = smooth(52.14, 52.46, t);
+
+    if (s1 > 0.005) sceneHook(t, s1);
+    if (s2 > 0.005) sceneRace(t, s2);
+    if (s3 > 0.005) sceneCritical(t, s3);
+    if (s4 > 0.005) sceneMutex(t, s4);
+    if (s5 > 0.005) sceneExam(t, s5);
+    if (s6 > 0.005) sceneOutro(t, s6);
+
+    ctx.restore();
+
+    drawChrome(t);
+    drawCaptions(t);
+  }
+  window.renderFrame = renderFrame;
+
+  window.__ready = (async () => {
+    await document.fonts.ready;
+    renderFrame(2.2);
+    return true;
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[excited] Driverless Tesla को कैसे पता चलता है कि कब brake मारनी है और कब steer करना है? [pause] यही brain है AI का Intelligent Agent!
+
+[curious] हर Agent चलता है Sense, Think, Act loop पर — Sensors से देखो, Agent Program से सोचो, और Actuators से action करो!
+
+[energetic] Exam में सात marks का superstar framework है P-E-A-S! [pause] Automated Taxi का example देखो।
+
+[serious] P यानी Performance: safe, fast, legal ride, max profit। E यानी Environment: roads, signals, pedestrians, weather। A यानी Actuators: steering, brake, accelerator, horn। और S यानी Sensors: cameras, LiDAR, sonar, GPS!
+
+[curious] साथ में चार types लिख देना — Simple Reflex, Model-Based, Goal-Based, Utility-Based — सात marks पक्के!
+
+[whispers] Quick puzzle... [pause] [excited] इस Taxi में LiDAR क्या है — Actuator या Sensor? Comment में बताओ, और notes चाहिए तो follow करके लिखो NOTES!

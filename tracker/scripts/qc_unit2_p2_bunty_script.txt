@@ -1,0 +1,9 @@
+[excited] दो coins एक हज़ार किलोमीटर दूर हैं... फिर भी दोनों एक साथ same side कैसे गिरे? [pause] यही real-life magic है Quantum Entanglement!
+
+[curious] Normal coins को एक-दूसरे से कोई फ़र्क नहीं पड़ता। पर दो entangled qubits जुड़वाँ हैं! [pause] Alice को ज़ीरो मिला? तो हज़ार किलोमीटर दूर Bob का Qubit instantly ज़ीरो पर lock! कोई wire नहीं, कोई delay नहीं!
+
+[energetic] बनता कैसे है? Q-zero पर Hadamard gate, फिर दोनों पर CNOT! [pause] बन गई Bell State, Phi Plus — one by root two, ज़ीरो-ज़ीरो प्लस वन-वन!
+
+[serious] ये non-separable है — अलग नहीं तोड़ सकते। Exam में चार marks पक्के — ये circuit, formula, और चारों Bell states लिख दो!
+
+[whispers] Quick puzzle... [pause] [excited] Alice को वन मिला, तो Bob को क्या मिलेगा — ज़ीरो या वन? Comment में बताओ, और free notes चाहिए तो follow करके लिखो NOTES!
